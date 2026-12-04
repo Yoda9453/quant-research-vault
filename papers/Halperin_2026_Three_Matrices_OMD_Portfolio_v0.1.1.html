@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Are Three Matrices All You Need To Beat the Market? Observable Matrix Dynamics for Portfolio Optimization — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Igor Halperin</div><div class="meta-item"><strong>Date</strong>2026-07-31</div><div class="meta-item"><strong>Primary Topic</strong>Portfolio Construction &amp; Matrix Dynamics</div><div class="meta-item"><strong>Role</strong>portfolio construction</div><div class="meta-item"><strong>Horizon</strong>monthly</div><div class="meta-item"><strong>Universe</strong>S&amp;P 500 equities (plus CRSP daily panel 2015–2024 for volume/turnover study)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-warn" title="q3_testability: needs_review">Q3: needs_review</span> <span class="badge badge-warn" title="q4_traceability: needs_review">Q4: needs_review</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Geodesic Distance Matrix</span><span class="tag">Markov Transition Matrix</span><span class="tag">Conditional Logit</span><span class="tag">Transfer Entropy</span><span class="tag">Entropy Production</span><span class="tag">Residual Distance Diversification</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="are-three-matrices-all-you-need-to-beat-the-market-observable-matrix-dynamics-for-portfolio-optimization">Are Three Matrices All You Need To Beat the Market? Observable Matrix Dynamics for Portfolio Optimization</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Can dynamic equity portfolio optimization beat the S&amp;P 500, minimum-variance, and maximum-diversification benchmarks using <em>only</em> daily prices, volumes, and market caps—represented by three fixed-size matrices with <strong>no covariance matrix inversion</strong> and <strong>no black-box ML</strong>? <em>(pp. 1–3)</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> Yes. Replacing Markowitz's $(\mu, \Sigma)$ with (1) an arccos correlation-distance matrix and (2–3) two covariate-conditioned Markov transition matrices for monthly return ranks and volatility ranks reveals that <strong>volatility rank is forecastable one step ahead while return rank is nearly unforecastable</strong> <em>(pp. 1, 4)</em>. Blending a market-neutral momentum long-short sleeve with an opportunistic long-only sleeve beats the market on two non-overlapping OOS windows—<strong>Jan 2022–Dec 2024</strong> (Sharpe <strong>1.06</strong> vs. market <strong>0.78</strong>) and <strong>Jan 2025–Jul 2026</strong> (Sharpe <strong>1.32</strong> vs. market <strong>1.14</strong>), net of 5 bps trading cost <em>(p. 1)</em>. Adding residual-distance diversification lifts Sharpe to <strong>1.08</strong> and <strong>1.44</strong> (annualized returns <strong>20%</strong> and <strong>56%</strong>) <em>(p. 1)</em>.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> Both OOS windows are very short (3 years and 1.5 years, totaling 4.5 years—primarily a concentrated mega-cap/momentum-friendly equity regime), and the paper's footnote discloses that all code, numerical analysis, and manuscript preparation were executed by an AI assistant under author supervision <em>(p. 1 fn.)</em>. Exact sleeve-blending weights, drawdown numbers, and full benchmark tables require full-PDF verification before coding.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Classical Markowitz optimization fails out-of-sample because raw return means are noisy and inverting sample covariance matrices amplifies estimation error. Converting correlations into a <strong>geodesic distance matrix</strong> ($M_{ij} = \arccos G_{ij}$) and raw returns/volatilities into <strong>ordinal decile ranks</strong> ($1 \dots 10$) makes the state representation outlier-robust and market-neutral by construction <em>(pp. 3–5)</em>. Conditioning the two Markov chains on market covariates (size, beta, Amihud illiquidity, momentum, reversal, multi-horizon volatility, plus 3 distance-matrix network features) via log-linear conditional logit reveals strong directional "arrow of time" (entropy production) in risk descriptors, making next-month volatility rank predictable even though return rank remains mostly noisy <em>(pp. 3–4)</em>.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> Stripping away the physics/information-theory framing (entropy production, transfer entropy, random distance matrices), the investable engine rests on three well-known practitioner pillars: (1) <strong>cross-sectional volatility is persistent and forecastable</strong>, whereas raw returns are noisy; (2) <strong>rank-based / correlation-distance diversification</strong> avoids unstable $\Sigma^{-1}$ inversions (conceptually akin to Hierarchical Risk Parity); and (3) <strong>regime-blending a market-neutral momentum sleeve with a directional long sleeve</strong> using recent market return sign captures upside beta in bull regimes while dampening drawdowns.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Universe &amp; Data:</strong> S&amp;P 500 constituents (daily prices, trading volumes, market caps; variable $N &lt; 500$ held fixed per lookback $L \in [6\text{m}, 2\text{y}]$ such that $N/L \gtrsim 1$, both $&gt; 100$) <em>(pp. 1, 5)</em>. In-sample calibration: <strong>2018–2021</strong>; OOS 1: <strong>Jan 2022–Dec 2024</strong>; clean forward OOS 2: <strong>Jan 2025–Jul 2026</strong> <em>(pp. 1, 4)</em>.
+* <strong>Matrix 1 — Geodesic Correlation-Distance Matrix <em>(pp. 4–5, Eq. 1)</em>:</strong>
+  $$M_{ij}(t) = \arccos G_{ij}(t), \quad G_{ij}(t) = \frac{C_{ij}(t)}{\sqrt{C_{ii}(t) C_{jj}(t)}} \in [-1, 1], \quad M_{ij} \in [0, \pi]$$
+  where $C(t)$ is the trailing $L$-day Pearson correlation matrix ($M_{ii}=0$, orthogonal $= \pi/2$, anticorrelated $= \pi$). Enters the pipeline three times: (1) leading eigenvector, row-mean centrality, and transfer-entropy lead-lag score as covariates; (2) market-mode-removed <strong>residual distance matrix</strong> to diversify the long sleeve; (3) transfer-entropy <strong>information-leader long-short overlay</strong> to insure the market-neutral sleeve <em>(p. 3)</em>.
+* <strong>Matrices 2 &amp; 3 — Return-Rank and Volatility-Rank Markov Chains <em>(p. 5, Eqs. 2–3)</em>:</strong>
+  * Trailing mean return $\bar{r}_i(t) = \frac{1}{\tau_R} \sum_{s=t-\tau_R+1}^t r_i(s)$ (rank 1 = highest return) and trailing realized volatility $\bar{v}_i(t)$ over $\tau_V$ (rank 1 = lowest volatility).
+  * Coarse-grained into $K=10$ equal cross-sectional deciles: $c_i(t) = \lceil K \cdot \text{rk}_i(t) / N \rceil \in \{1, \dots, 10\}$, yielding class processes $a_i^R(t)$ and $a_i^V(t)$ <em>(p. 5)</em>.
+* <strong>Covariate Conditioning <em>(pp. 3–4)</em>:</strong>
+  * Market covariates (all cross-sectionally decile-bucketed into $\{1, \dots, 10\}$): market cap, market beta, Amihud illiquidity, trailing momentum, short-term reversal, multi-window realized volatility, plus the 3 distance-matrix features.
+  * Transitions parameterized via a <strong>log-linear conditional-logit model</strong> nesting the unconditional Markov chain at zero coefficients <em>(p. 3)</em>.
+* <strong>Portfolio Architecture <em>(pp. 1, 3–4)</em>:</strong>
+  * Monthly-rebalanced blend of a market-neutral momentum long-short sleeve + an opportunistic long-only sleeve (regime weight driven by recent market return sign—spectral early-warning signals did not beat simple market-return sign in ablations) <em>(pp. 1, 4)</em>.
+  * Marked to market daily; net of <strong>5 bps</strong> trading cost <em>(p. 1)</em>.
+* <strong>Unresolved extraction details:</strong> Exact conditional-logit equations, exact lookback lengths $(\tau_R, \tau_V, L)$, exact adaptive sleeve-blending rule, exact residual-distance weighting formula, and Section 4–5 drawdown/turnover tables were not in retrieved snippets (<code>Pending source verification</code>).</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base OMD Portfolio (OOS 1)</td>
+<td>Sharpe <strong>1.06</strong>, Ann. Ret <strong>18%</strong></td>
+<td>Jan 2022–Dec 2024; Market Sharpe <strong>0.78</strong>; net of 5 bps</td>
+<td>Abstract, p. 1</td>
+</tr>
+<tr>
+<td>Base OMD Portfolio (OOS 2)</td>
+<td>Sharpe <strong>1.32</strong>, Ann. Ret <strong>44%</strong></td>
+<td>Jan 2025–Jul 2026; Market Sharpe <strong>1.14</strong> (~2× market return); net of 5 bps</td>
+<td>Abstract &amp; Sec. 1, pp. 1, 4</td>
+</tr>
+<tr>
+<td>+ Residual-Distance Diversification</td>
+<td>Sharpe <strong>1.08</strong> (OOS 1, <strong>20%</strong> ret) &amp; <strong>1.44</strong> (OOS 2, <strong>56%</strong> ret)</td>
+<td>Improves both OOS windows over base OMD</td>
+<td>Abstract, p. 1</td>
+</tr>
+<tr>
+<td>+ Information-Leader Overlay</td>
+<td>Shallower drawdown &amp; added convexity at small return cost; Sharpe unchanged</td>
+<td>Insures market-neutral sleeve</td>
+<td>Abstract &amp; Sec. 1, pp. 1, 4</td>
+</tr>
+<tr>
+<td>Classical Benchmarks Comparison</td>
+<td>Beats minimum-variance and maximum-diversification portfolios</td>
+<td>Exact benchmark Sharpe/DD values <code>Pending source verification</code></td>
+<td>Abstract &amp; Sec. 1, pp. 1, 4</td>
+</tr>
+<tr>
+<td>Fundamentals Ablation</td>
+<td>Value/quality leads return rank but adds little to directional book and nothing to market-neutral core</td>
+<td>Half-century ablation (Appendix A)</td>
+<td>Sec. 1, p. 3</td>
+</tr>
+<tr>
+<td>Volume / Turnover Information (Daily)</td>
+<td>Share turnover level: net TE = <strong>+15.8</strong>, OOS log-lik gain = <strong>+14.2</strong> ($\times 10^{-3}$ nats); gross daily Sharpe <strong>0.25</strong> → net <strong>-0.91</strong> (~400× ann. turnover)</td>
+<td>CRSP daily panel 2015–2024 (OOS 2022–2024); real info, untradeable net of cost</td>
+<td>Table 16 &amp; p. 48–49</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations / negative findings (<code>author_reported</code>):</strong>
+* Return rank stays close to unforecastable one step ahead; predictability lives primarily in the volatility rank <em>(pp. 1, 4)</em>.
+* Spectral early-warning signals from OMD-Stocks do <strong>not</strong> beat the simple sign of recent market returns for timing the regime weight <em>(p. 4)</em>.
+* Neither conviction sizing nor fragility sizing improves risk-adjusted performance <em>(p. 4)</em>.
+* Daily share turnover carries genuine OOS information about next-day return rank, but 400× annualized turnover destroys it net of costs (Sharpe -0.91) <em>(pp. 48–49)</em>.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Short OOS Horizon &amp; Bull-Market Tail:</strong> 4.5 years total OOS (2022–2026) with a 1.5-year second window where annualized return hits 44%–56% is far too short to distinguish structural alpha from a favorable S&amp;P 500 momentum/volatility regime.
+2. <strong>Survivorship &amp; Point-in-Time Universe Check Needed:</strong> Using S&amp;P 500 names with a fixed $N &lt; 500$ per window requires verifying that constituent lists are strictly point-in-time (no survivorship bias).
+3. <strong>5 bps Trading Cost Assumption:</strong> Reasonable for S&amp;P 500 monthly rebalancing, but short-borrow costs and market-neutral financing/cash-rate conventions need verification in Section 4.
+4. <strong>Complexity-to-Edge Ratio:</strong> Given the author's own honest ablations (return rank unforecastable; spectral EWS loses to simple market return sign), a key question is whether a much simpler <strong>vol-rank forecast + residual-correlation HRP + momentum L/S</strong> captures 95% of the edge without Markov conditional-logit machinery.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Cross-sectional <strong>volatility-rank forecasting</strong> (without covariance inversion) paired with <strong>market-mode-removed geodesic distance diversification</strong> ($M = \arccos C_{\text{resid}}$) outperforms classical minimum-variance and market benchmarks on S&amp;P 500 equities out-of-sample. The MVP preserves: (1) decile-rank discretization of return/vol and market covariates, (2) geodesic distance matrix without $\Sigma^{-1}$, and (3) monthly rebalancing net of costs—while stripping out the transfer-entropy overlay initially.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> Point-in-time S&amp;P 500 daily price/volume/market-cap panel (or liquid top-500 U.S. equities).</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> Compute trailing return/vol ranks, covariates, and 1-year correlation distance matrix at month-end close $t$; rebalance at $t+1$ close/VWAP.</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Long-only sleeve (100% invested) + dollar-neutral momentum L/S sleeve; charge 5 bps and 15 bps one-way cost + 50 bps/yr short borrow; daily mark-to-market.</li>
+<li><strong>Deviations from paper:</strong> Test over a <strong>longer 15–20 year OOS</strong> (e.g., 2006–2026 covering 2008 GFC, 2020 COVID, and 2022 bear market) rather than only 2022–2026; benchmark directly against Shrinkage Min-Var (Ledoit-Wolf) and HRP.</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> Does residual-distance diversification + forecasted low-volatility-rank selection outperform Ledoit-Wolf Minimum-Variance, HRP, and Equal-Weight S&amp;P 500 across a full 20-year cycle? ($H_0: \text{Sharpe}_{\text{OMD-MVP}} \le \text{Sharpe}_{\text{HRP}}$).</li>
+<li><strong>Market-data proxy and sample:</strong> Point-in-time S&amp;P 500 daily panel, 2004–2026 (rolling 4-year calibration, 2008–2026 OOS).</li>
+<li><strong>Signal and parameter specification:</strong> Monthly 10-decile volatility rank transition model conditioned on size, beta, trailing vol, and Amihud illiquidity (multinomial logit); residual correlation matrix $C_{\text{resid}}$ (1-factor SPY market mode removed) mapped to $M_{\text{resid}} = \arccos C_{\text{resid}}$ for inverse-centrality / distance-weighted long allocation.</li>
+<li><strong>Benchmark and position rule:</strong> Compare against (a) SPY buy-and-hold, (b) Ledoit-Wolf Min-Var, (c) HRP, and (d) simple trailing-vol ranking (no Markov model).</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> Expanding or 4-year rolling calibration; strictly T+1 execution after month-end; point-in-time constituents only.</li>
+<li><strong>Costs and primary metrics:</strong> Net Sharpe, Sortino, MaxDD, annualized turnover, Calmar ratio, and crisis-period drawdown (2008, 2020, 2022).</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue:</em> Beats both Ledoit-Wolf Min-Var and HRP by $\ge +0.15$ net Sharpe over 2008–2026 with lower MaxDD and comparable turnover.</li>
+<li><em>Stop / Kill:</em> If simple trailing-vol ranking + HRP matches the conditional-logit Markov chain within 0.05 Sharpe (indicating the Markov machinery adds complexity without incremental edge).</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued</strong> — exact replication requires author's private GitHub repo (<code>github.com/ighalp/omd_portfolio</code>) and full Section 4 equations not yet extracted.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence:</em> Extends Halperin's <em>OMD-Stocks</em> (<code>arXiv:2607.19005</code>) and builds on Fernholz's Stochastic Portfolio Theory (rank-based portfolios) <em>(pp. 2, 4)</em>.</li>
+<li><em>Proposal:</em> Strong conceptual bridge to <strong>Bai &amp; Pukthuanthong (2026)</strong> — both papers independently conclude that <strong>discretizing continuous financial variables into 10 cross-sectional deciles and modeling them with conditional/multinomial logit (cross-entropy)</strong> beats raw continuous Gaussian/MSE assumptions. Also directly relevant to covariance-shrinkage / condition-number portfolio work (Ledoit-Wolf / HRP) as a matrix-inversion-free alternative.</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> A 3-matrix rank-and-distance framework (no $\Sigma^{-1}$, price/volume data only) beats the S&amp;P 500, Min-Var, and Max-Diversification portfolios across 2022–2024 (Sharpe 1.08) and Jan 2025–Jul 2026 (Sharpe 1.44) net of 5 bps <em>(p. 1)</em>.</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Test the residual-distance long sleeve + vol-rank Markov forecast over a full 2008–2026 cycle against Ledoit-Wolf Min-Var and HRP to see if the edge survives outside 2022–2026.</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>High-interest portfolio-construction architecture.</strong> Refreshingly honest ablations (admitting where signals fail), but needs a longer OOS backtest and full Section 4 extraction before adoption.</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by portfolio construction, Markov chains, distance matrix, transfer entropy, S&amp;P 500.</td>
+<td>AI Draft / 2026-11-25</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture the 3-matrix intuition, equations (1)–(3), headline OOS results, and honest negative ablations.</td>
+<td>AI Draft / 2026-11-25</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>needs_review</td>
+<td>MVP defined, but exact Section 4 sleeve-blending &amp; residual-distance weight formulas pending full-PDF extraction.</td>
+<td>AI Draft / 2026-11-25</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>needs_review</td>
+<td>Abstract, Sec. 1–2, and Table 16 verified; Sec. 4–5 full performance/drawdown tables pending verification.</td>
+<td>AI Draft / 2026-11-25</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<ul>
+<li><strong>Source Drive ID / version:</strong> <code>Are Three Matrices All You Need To Beat the Market? Observable Matrix Dynamics for Portfolio Optimization.pdf</code> (<code>arXiv:2607.27461v1</code>, in <code>00_Inbox</code>)</li>
+<li><strong>Schema version:</strong> 0.1.1</li>
+<li><strong>Changes / reviewer:</strong> v0.1 initial draft created 2026-11-25 via scheduled brief; pending human review.</li>
+</ul>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-04 21:59 UTC+8</footer>
+</body>
+</html>

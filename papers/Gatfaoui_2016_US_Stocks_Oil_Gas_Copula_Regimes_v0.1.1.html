@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diversifying portfolios of U.S. stocks with crude oil and natural gas: A regime-dependent optimization with several risk measures — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Hayette Gatfaoui</div><div class="meta-item"><strong>Date</strong>2016</div><div class="meta-item"><strong>Primary Topic</strong>Multi-Asset Diversification &amp; Copula Regimes</div><div class="meta-item"><strong>Role</strong>portfolio construction</div><div class="meta-item"><strong>Horizon</strong>daily / regime-switching</div><div class="meta-item"><strong>Universe</strong>S&amp;P 500 Index, WTI Crude Oil, Henry Hub Natural Gas (1997–2013)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-warn" title="q3_testability: needs_review">Q3: needs_review</span> <span class="badge badge-warn" title="q4_traceability: needs_review">Q4: needs_review</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Time-Varying Multivariate Copula</span><span class="tag">Clayton / Gumbel / Frank / Student-t / Gauss Copulas</span><span class="tag">Variance Breakpoints</span><span class="tag">Semi-Variance Optimization</span><span class="tag">Tail-Risk Optimization</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="diversifying-portfolios-of-us-stocks-with-crude-oil-and-natural-gas-a-regime-dependent-optimization-with-several-risk-measures">Diversifying portfolios of U.S. stocks with crude oil and natural gas: A regime-dependent optimization with several risk measures</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> When diversifying a U.S. equity portfolio (S&amp;P 500) with WTI crude oil and Henry Hub natural gas across shifting volatility and copula-dependence regimes, which risk objective—<strong>variance</strong>, <strong>semi-variance</strong>, or <strong>tail risk</strong>—delivers the best risk-return tradeoff?</p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> Across 10 structural variance-regime subperiods from January 1997 to January 2013 (4,032 daily observations), the 3-asset joint dependence switches dramatically across Gumbel (upper tail), Clayton (lower tail), Gauss, Frank, and Student-t (symmetric tail) copulas, with correlation signs flipping across regimes. Optimizing portfolio weights separately per regime enables an enhanced active diversification strategy: <strong>adding an expected-return target constraint degrades optimal portfolio performance</strong>; <strong>semi-variance minimization</strong> delivers the best risk-return tradeoff <em>with</em> a return constraint, whereas <strong>tail-risk minimization</strong> (minimizing the probability of underperforming a return threshold) delivers the best tradeoff <em>without</em> a return constraint.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> Three major tradability/look-ahead red flags: (1) <strong>Ex-post structural breakpoints</strong>—the 10 variance regimes (Table 1–2) were detected over the full 1997–2013 sample in hindsight, so regime-specific optimization is <strong>in-sample</strong> unless replaced with a causal online regime filter; (2) <strong>spot prices vs. futures total return</strong>—Henry Hub spot gas and WTI oil prices ignore massive futures <strong>roll yield / contango drag</strong> (especially severe in natural gas); and (3) exact optimal weights and Sharpe tables from Section 4.2–5 were not in retrieved snippets (<code>Pending source verification</code>).</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Energy commodities serve as inflation hedges and equity diversifiers, while crude oil and natural gas are cointegrated in the long run yet decouple in the short run—creating shifting diversification and timing opportunities. However, financialization and crises (1997 Asian crisis, 1998 LTCM, 2000–2002 dotcom, 2006 Amaranth, 2007–2009 GFC) trigger structural variance breaks that flip both correlation signs and tail dependence (e.g., upper-tail Gumbel in 1997–2001, lower-tail Clayton in 2001–2003, symmetric Student-t in 2010–2013). Because returns are non-Gaussian and asymmetric, integrating the regime-specific copula density directly into downside risk objectives (semi-variance and tail risk) avoids the blind spots of static Gaussian Markowitz optimization.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> The paper's core empirical finding—that <strong>imposing an expected-return constraint hurts portfolio performance</strong> while <strong>unconstrained tail-risk minimization wins</strong>—echoes a classic institutional lesson: mean-return estimates are too noisy (especially in commodities), so risk-based objectives (tail risk / semi-variance) outperform return-targeted Markowitz. That said, in live multi-asset portfolios, natural gas futures (<code>UNG</code>/<code>NG</code>) carry structural contango bleed that spot Henry Hub prices completely hide, so any practical replication <em>must</em> use roll-adjusted futures total return indices.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Data &amp; Sample <em>(Sec. 3.1, p. 4)</em>:</strong> Daily log returns from <strong>Jan 8, 1997 – Jan 29, 2013</strong> ($N = 4,032$ observations per series): Henry Hub Gulf Coast Natural Gas Spot Price (EIA), WTI Crude Oil Fixed Order Book price, and S&amp;P 500 Index close (Datastream).
+* <strong>Univariate Variance Regimes <em>(Table 1, p. 4)</em>:</strong> Each asset exhibits 5 structural variance breakpoints (6 periods) classified into 4 variance states: Very Low (<code>VL</code>), Low (<code>L</code>), Medium (<code>M</code>), and High (<code>H</code>), while means remain single-regime.
+* <strong>Multivariate Copula Regimes <em>(Table 2, pp. 5–6)</em>:</strong> Combining univariate breaks yields <strong>10 periods</strong> (9 distinct variance regimes), each fitted to the optimal 3D copula among <code>{Clayton, Frank, Gauss, Gumbel, Student-t}</code>:
+  * Periods 1–2 (1997–2001): Gumbel (Upper tail, <code>+</code>); Period 3 (2001–2003): Clayton (Lower tail, <code>+</code>); Period 4 (2003–2007): Gauss (None); Period 5 (2007): Gumbel (Upper); Period 6 (2007–2008): Frank (None); Periods 7–8 (2008–2010): Gauss (None); Periods 9–10 (2010–2013): Student-t (Symmetric tail).
+* <strong>Copula-Based Portfolio Optimization <em>(Sec. 4.1, Eqs. 1–3, pp. 7–8)</em>:</strong>
+  * Portfolio return $R_P = w_1 R_{\text{SP500}} + w_2 R_{\text{Oil}} + w_3 R_{\text{Gas}}$, with $\sum w_i = 1$ (tested with/without expected-return constraint $E[R_P] = r$ and/or minimum U.S. stock allocation constraints).
+  * Three risk objectives evaluated via 3D copula density $c(u,v,w)$ and empirical marginal inverse CDFs $F_R^{-1}(\cdot)$:
+    1. <strong>Variance:</strong> $\min \text{Var}(R_P) = E[R_P^2] - (E[R_P])^2$ where $E[R_P^2] = \iiint_{[0,1]^3} \left(w_1 F_{\text{SP500}}^{-1}(u) + w_2 F_{\text{Oil}}^{-1}(v) + w_3 F_{\text{Gas}}^{-1}(w)\right)^2 c(u,v,w)\,du\,dv\,dw$.
+    2. <strong>Semi-variance:</strong> Downside variance below target return threshold <em>(Sec. 4.2, <code>Pending source verification</code>)</em>.
+    3. <strong>Tail risk:</strong> Probability of portfolio return falling below a specified loss threshold <em>(Sec. 4.3, <code>Pending source verification</code>)</em>.
+* <strong>Unresolved extraction details:</strong> Exact semi-variance and tail-risk threshold definitions, short-sale constraints tested, and Section 4–5 optimal weights &amp; performance tables are <code>Pending source verification</code>.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Structural Dependence Shifts</td>
+<td><strong>10 periods / 9 variance regimes</strong> switching across Gumbel, Clayton, Frank, Gauss, and Student-t copulas</td>
+<td>Jan 1997 – Jan 2013 (4,032 daily obs)</td>
+<td>Tables 1–2, pp. 4–6</td>
+</tr>
+<tr>
+<td>Correlation Sign Flips</td>
+<td>Period 4 (2003–07): $\rho(\text{SP500,Oil})&gt;0, \rho(\text{Oil,Gas})&lt;0$; Period 7 (GFC 2008–09): $\rho(\text{SP500,Oil})&lt;0, \rho(\text{SP500,Gas})&lt;0, \rho(\text{Oil,Gas})&gt;0$; Period 10 (2011–13): $\rho(\text{SP500,Oil})&gt;0, \rho(\text{SP500,Gas})&lt;0$</td>
+<td>3×3 correlation matrix signs across regimes</td>
+<td>Table 2 footnotes, p. 6</td>
+</tr>
+<tr>
+<td>Effect of Return Constraint</td>
+<td>Adding an expected-return target <strong>reduces optimal portfolio performance</strong></td>
+<td>Across all three risk objectives</td>
+<td>Abstract, p. 1</td>
+</tr>
+<tr>
+<td>Best Objective (With vs. Without Return Constraint)</td>
+<td><strong>Semi-variance</strong> wins <em>with</em> return constraint; <strong>Tail-risk minimization</strong> wins <em>without</em> return constraint</td>
+<td>Compared vs. Variance minimization</td>
+<td>Abstract &amp; Sec. 1, pp. 1–2</td>
+</tr>
+<tr>
+<td>Optimal Weights &amp; Performance Ratios</td>
+<td><code>Pending source verification</code> (Tables in Sec. 4–5 not in retrieved snippets)</td>
+<td>Regime-specific vs. static benchmarks</td>
+<td>Sec. 4–5</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* Diversification benefits of energy commodities vary sharply across stressed markets and vanish when stock–commodity correlations spike.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Ex-Post Regime Look-Ahead Bias:</strong> Because the 10 variance regimes were identified via retrospective structural-break tests (Gatfaoui, 2015), optimizing weights separately inside each regime uses future knowledge of when breaks start and end. A live strategy must use a <strong>causal rolling window or Hidden Markov / GARCH regime filter</strong>.
+2. <strong>Spot Commodity Return Illusion (Missing Roll Yield):</strong> Using EIA Henry Hub spot gas and WTI oil prices ignores futures roll costs/benefits. Natural gas futures have historically suffered severe structural contango bleed, which would drastically alter optimal gas weights in an investable portfolio.
+3. <strong>Sample Ends in Jan 2013:</strong> Misses the 2014–2016 oil crash, 2020 negative WTI oil shock, and the <strong>2022 inflation/Ukraine energy surge</strong> (when energy was the single strongest equity-bond diversifier).</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Using <strong>causal rolling copula/empirical-tail-risk minimization</strong> (without an expected-return constraint) to allocate across U.S. equities (<code>SPY</code>) and investable energy futures total-return proxies (WTI crude + natural gas or broad energy commodities) delivers better downside protection and risk-adjusted return out-of-sample than static variance minimization or 100% equities—particularly during inflation/energy shocks (2022).</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> Total-return futures indices or liquid ETFs (NOT spot prices): <code>SPY</code> (S&amp;P 500 TR), Bloomberg WTI Crude Oil Subindex TR (or <code>USO</code>/<code>DBO</code> with roll-yield awareness), Bloomberg Natural Gas Subindex TR (or <code>DBC</code>/<code>XLE</code> as a roll-drag-resistant energy proxy).</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> Fit rolling 252-day (or 504-day) empirical copula / Student-t copula (or 2-state causal Markov-switching variance filter) at month-end close $t$; rebalance at $t+1$ close.</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Long-only ($\sum w_i = 1, w_i \ge 0$), optional minimum equity floor ($w_{\text{SPY}} \ge 50\%$); charge 10 bps one-way transaction cost; compare <strong>unconstrained Tail-Risk (CVaR/exceedance prob) Minimization</strong> vs. <strong>Semi-Variance Minimization</strong> vs. <strong>Minimum-Variance</strong>.</li>
+<li><strong>Deviations from paper:</strong> Eliminates ex-post breakpoint look-ahead via causal rolling windows; uses roll-adjusted futures total return rather than spot prices; extends sample through <strong>2013–2026</strong> (strictly post-paper OOS, covering 2020 and 2022).</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> On investable roll-adjusted total-return series (<code>SPY</code> + WTI Futures TR + NatGas Futures TR) over <strong>2013–2026</strong> (strictly OOS, causal rolling estimation), does unconstrained <strong>Tail-Risk (or CVaR) Minimization</strong> outperform Minimum-Variance and 100% <code>SPY</code> net of costs? ($H_0: \text{Sharpe}_{\text{TailMin}} \le \text{Sharpe}_{\text{MinVar}}$ and $\text{MaxDD}$ not improved).</li>
+<li><strong>Market-data proxy and sample:</strong> Daily total-return <code>SPY</code>, Bloomberg WTI TR (<code>BCOMCLTR</code>), and Bloomberg NatGas TR (<code>BCOMNGTR</code>), <strong>2005–2026</strong> (causal rolling OOS <strong>2013–2026</strong>).</li>
+<li><strong>Signal and parameter specification:</strong> Rolling 252-day Student-t / empirical copula simulation (5,000 draws) optimizing: (A) Min-Variance, (B) Min Semi-Variance (below 0%), (C) Min Tail-Risk ($P(R_P &lt; -2\%)$ or 5% CVaR), all <em>without</em> return constraints (plus a version <em>with</em> a return constraint to verify Gatfaoui's finding).</li>
+<li><strong>Benchmark and position rule:</strong> Compare against (a) 100% <code>SPY</code>, (b) static 80/10/10 <code>SPY</code>/Oil/Gas, and (c) equal-risk-contribution (ERC).</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> Strictly causal rolling 252d estimation (no full-sample structural breaks); monthly rebalance at $t+1$ close.</li>
+<li><strong>Costs and primary metrics:</strong> Net Sharpe, Sortino, MaxDD, 2020 &amp; 2022 crisis returns, turnover, and realized commodity weight distribution (checking whether NatGas contango pushes optimal gas weight to 0%).</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue:</em> Causal Tail-Risk Minimization beats Min-Variance and 100% <code>SPY</code> on Sortino/MaxDD in 2013–2026 (especially 2022) with annualized turnover $&lt; 4\times$.</li>
+<li><em>Stop / Kill:</em> If futures roll drag destroys energy diversification value (forcing optimal weights to ~100% <code>SPY</code> or hurting net Sharpe vs. 100% <code>SPY</code>).</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued</strong> — 1997–2013 spot-price in-sample breakpoint replication has limited live investment value compared to a causal post-2013 futures TR test.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence:</em> Directly extends Gatfaoui (2015) on 3D energy–equity copula variance regimes and draws on Gorton &amp; Rouwenhorst (2006), Silvennoinen &amp; Thorp (2013), and Tang &amp; Xiong (2012).</li>
+<li><em>Proposal:</em> Connects directly to <strong>Das &amp; Fasen-Hartmann (2023)</strong> (still in <code>00_Inbox</code>, on heavy-tailed risks under Gaussian copulas) and <strong>BCA Research's TPA framework</strong>: Gatfaoui empirically demonstrates <em>why</em> BCA's Inflation/Commodity factor correlations flip signs across regimes (e.g., $\rho(\text{SP500, Oil})$ flipping from negative in 2008–2009 to positive in 2011–2013).</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> Equity–oil–gas dependence switches across 10 variance regimes and 5 copula families (1997–2013); removing noisy return constraints and minimizing <strong>tail risk</strong> (or <strong>semi-variance</strong> if a return target is required) produces the best regime-dependent diversification tradeoff.</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Test causal rolling Student-t/empirical copula Tail-Risk Minimization on roll-adjusted <code>SPY</code> + WTI + NatGas futures TR over <strong>2013–2026</strong> (covering 2020 and 2022) to see if the result survives without spot-price illusion or hindsight breakpoints.</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>Useful conceptual reminder on risk-only optimization &amp; shifting stock–commodity correlations, low direct replication priority.</strong> Worth keeping the takeaway ("drop return constraints; minimize tail risk/CVaR across regimes"), but test only on roll-adjusted futures total returns.</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by copula, variance regimes, oil/gas diversification, semi-variance, tail risk.</td>
+<td>AI Draft / 2026-12-01</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture 10 variance regimes, Table 2 copula/sign flips, Eq. (1)–(3), and spot/hindsight caveats.</td>
+<td>AI Draft / 2026-12-01</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>needs_review</td>
+<td>Causal post-2013 futures-TR MVP specified; exact Sec. 4.2–4.3 tail-risk threshold pending full-PDF read.</td>
+<td>AI Draft / 2026-12-01</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>needs_review</td>
+<td>Abstract, Sec. 1–4.1, and Tables 1–2 verified; Sec. 4.2–5 optimal weights &amp; performance tables pending full-PDF verification.</td>
+<td>AI Draft / 2026-12-01</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<ul>
+<li><strong>Source Drive ID / version:</strong> <code>Diversifying portfolios of U.S. stocks with crude oil and natural gas...pdf 的副本</code> (Hayette Gatfaoui, IÉSEG, in <code>00_Inbox</code>)</li>
+<li><strong>Schema version:</strong> 0.1.1</li>
+<li><strong>Changes / reviewer:</strong> v0.1 initial draft created 2026-12-01; pending human review.</li>
+</ul>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-04 21:59 UTC+8</footer>
+</body>
+</html>

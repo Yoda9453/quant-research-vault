@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Micro Alphas — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Blair Hull, Petra Bakosova, François Cocquemas, Euan Sinclair, Petri Fast</div><div class="meta-item"><strong>Date</strong>2024-11</div><div class="meta-item"><strong>Primary Topic</strong>Tactical Asset Allocation &amp; Market Timing</div><div class="meta-item"><strong>Role</strong>alpha</div><div class="meta-item"><strong>Horizon</strong>daily</div><div class="meta-item"><strong>Universe</strong>US Equities (SPY excess return over Fed Funds rate)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-warn" title="q3_testability: needs_review">Q3: needs_review</span> <span class="badge badge-warn" title="q4_traceability: needs_review">Q4: needs_review</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Elastic Net</span><span class="tag">LASSO</span><span class="tag">Ridge</span><span class="tag">Expanding Window</span><span class="tag">5-Fold Cross-Validation</span><span class="tag">Feature Transformation</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="micro-alphas">Micro Alphas</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Rather than searching for single, permanently significant predictors of the equity risk premium (the Goyal–Welch bar), can aggregating many individually weak, noisy signals ("micro alphas") via annual feature transformations and a monthly-refitted elastic net outperform buy-and-hold SPY out-of-sample? <em>(pp. 1–3)</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> Yes. Over the 2000–2024 out-of-sample period, the expanding-window elastic net achieves an overall daily OOS $R^2$ of <strong>1.33%</strong> (peaking above 3% during the 2008 GFC and post-2020 COVID) <em>(Fig. 1, pp. 3, 14)</em>. Translated into a 0%–150% SPY allocation rule, the strategy delivers <strong>14.01% CAGR</strong> vs. <strong>7.52%</strong> for buy-and-hold SPY, a Sharpe ratio of <strong>0.556</strong> vs. <strong>0.294</strong>, MaxDD of <strong>38.46%</strong> vs. <strong>55.20%</strong>, and an annualized CAPM alpha of <strong>6.41%</strong> ($\beta = 0.990$), net of 0.6 cents/share trading cost and a 0.25% financing spread <em>(Table 1, pp. 18–20)</em>.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> Subsample inspection (Table 2, p. 23) reveals that <strong>most of the risk-adjusted edge came from 2000–2009</strong>: over 2010–2024, the strategy's Sharpe advantage narrows to just <strong>0.752 vs. 0.721</strong> (+0.031 Sharpe), CAPM alpha falls from 6.41% to <strong>2.01%</strong> with $\beta = 1.058$, and MaxDD is actually <strong>worse</strong> than buy-and-hold (<strong>36.80% vs. 33.70%</strong>). In addition, using non-temporal 5-fold CV on daily autocorrelated features risks within-window regime leakage <em>(fn. 3, p. 12)</em>.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Strong, persistent standalone alphas are incompatible with competitive markets and decay after publication (McLean &amp; Pontiff, 2016). Instead, weak, transient signals ("micro alphas") persist due to limits to arbitrage, behavioral biases, and Adaptive Markets dynamics (Lo, 2004) <em>(pp. 2–3)</em>. Just as weak learners combine into strong ensembles in ML, elastic net regularization dynamically weights shifting volatility, sentiment, and macro predictors—generating its strongest predictability during high-VIX market stress when inefficiencies widen, and profiting primarily by <strong>buying dips</strong> rather than predicting crashes <em>(pp. 3–4, 18)</em>.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> Figure 5 (p. 18) is the most revealing diagnostic in the paper: predicted excess returns spike sharply <em>positive</em> during crises (2008, 2020) and rarely go deeply negative. Structurally, the strategy behaves like a <strong>volatility- and macro-conditioned levered dip-buyer</strong> (scaling up to 150% SPY after selloffs), which explains why it beat SPY handily during the 2000–2009 lost decade, carries higher volatility than SPY (21.8% vs. 19.5%), and exhibits a large positive Treynor–Mazuy gamma (3.08 full sample; 1.28 post-2010).</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Target &amp; Sample <em>(pp. 12, 14)</em>:</strong> Daily SPY return in excess of the Federal Funds rate. Minimum in-sample window: <strong>1990–1999</strong> (10 years); expanding-window OOS: <strong>2000–2024</strong>.
+* <strong>Candidate Predictors &amp; Transformations <em>(p. 12)</em>:</strong> Each feature's transformation parameters are re-optimized <strong>annually</strong> (every 12 months) on the expanding in-sample window by minimizing the negative absolute correlation with the target, then z-scored:
+  * <code>vs3</code>: optimized weights across 3 signal components;
+  * <code>sm2</code>: optimized lag period;
+  * <code>BAA</code>: difference from lagged value (optimized lag);
+  * <code>delinquency</code>: binary indicator of whether current value exceeds lagged value (optimized lag);
+  * <code>spxc2d</code>: optimized lag parameters $(k_1, k_2, k_3)$;
+  * <code>eyby</code>, <code>termspread</code>, <code>vix</code>: discretized $\{-1, 0, +1\}$ trading signals using correlation-maximizing in-sample thresholds.
+* <strong>Model Estimation <em>(p. 12)</em>:</strong> <strong>Elastic Net</strong> (combining $L_1$ LASSO and $L_2$ Ridge penalties), refitted <strong>monthly</strong> on the expanding window; regularization penalties selected via <strong>5-fold cross-validation</strong> (non-temporal; fn. 3) minimizing RMSE.
+* <strong>Portfolio Allocation Rule <em>(pp. 13, 18)</em>:</strong>
+  $$w_t = \text{clip}\!\left(100\% + k \cdot \tilde{r}_t,\; 0\%,\; 150\%\right), \quad k = 500$$
+  where $\tilde{r}_t$ is the daily predicted excess return.
+* <strong>Execution Frictions <em>(p. 18)</em>:</strong> Transaction cost of <strong>0.6 cents per share</strong> plus a <strong>0.25% credit spread</strong> over the benchmark rate for leverage/financing.
+* <strong>Unresolved extraction details:</strong> Complete definitions of proprietary/abbreviated features (<code>vs3</code>, <code>sm2</code>, <code>spxc2d</code>, <code>eyby</code>), exact daily turnover, exact 2019–2024 subsample table, and exact signal-to-execution timestamp convention (close $t$ vs. $t+1$ open/close) are <code>Pending source verification</code>.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overall Daily OOS $R^2$</td>
+<td><strong>1.33%</strong> (~10% daily correlation; peaks $&gt;3\%$ in 2008 &amp; post-2020)</td>
+<td>2000–2024 vs. expanding historical mean</td>
+<td>Fig. 1 &amp; Sec. 4.1, p. 14</td>
+</tr>
+<tr>
+<td>Full-Sample Return &amp; Vol</td>
+<td>CAGR <strong>14.012%</strong> (Vol <strong>21.801%</strong>) vs. SPY <strong>7.515%</strong> (Vol <strong>19.454%</strong>)</td>
+<td>2000–2024 (Total Return 2,334.7% vs. 483.7%)</td>
+<td>Table 1, pp. 19–20</td>
+</tr>
+<tr>
+<td>Full-Sample Risk-Adjusted</td>
+<td>Sharpe <strong>0.556</strong> vs. <strong>0.294</strong>; Sortino <strong>1.074</strong> vs. <strong>0.663</strong>; Ret/Risk <strong>0.643</strong> vs. <strong>0.386</strong></td>
+<td>2000–2024</td>
+<td>Table 1, p. 20</td>
+</tr>
+<tr>
+<td>Full-Sample Drawdown &amp; Timing</td>
+<td>MaxDD <strong>38.461%</strong> vs. <strong>55.201%</strong>; TUW <strong>1,188d</strong> vs. <strong>1,657d</strong>; CAPM $\alpha$ <strong>6.406%</strong> ($\beta=0.990$); TM $\gamma$ <strong>3.078</strong></td>
+<td>Hit Rate 52.68%; Gain/Loss 1.180</td>
+<td>Table 1, p. 20</td>
+</tr>
+<tr>
+<td>Post-Crisis Subsample (2010–2024)</td>
+<td>CAGR <strong>16.157%</strong> (Vol <strong>19.891%</strong>) vs. SPY <strong>13.549%</strong> (Vol <strong>17.165%</strong>)</td>
+<td>2010–2024</td>
+<td>Table 2, p. 23</td>
+</tr>
+<tr>
+<td>Post-Crisis Risk-Adjusted &amp; DD</td>
+<td>Sharpe <strong>0.752</strong> vs. <strong>0.721</strong>; Sortino <strong>1.230</strong> vs. <strong>1.158</strong>; MaxDD <strong>36.796%</strong> vs. <strong>33.700%</strong>; CAPM $\alpha$ <strong>2.009%</strong> ($\beta=1.058$)</td>
+<td>TUW 384d vs. 481d; Hit Rate 53.93%; TM $\gamma$ 1.282</td>
+<td>Table 2, p. 23</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* CAPM alpha shrinks from 6.4% (full sample) to ~2.0% post-2010 as market beta rises to 1.058 and the post-GFC bull market narrows timing opportunities <em>(pp. 4, 23)</em>.
+* Daily signal responsiveness creates large day-to-day rebalancing swings <em>(p. 18)</em>.
+* Strategy relies on a heuristic scaling rule ($100\% + 500\tilde{r}$) rather than formal utility/turnover-penalized optimization <em>(p. 13)</em>.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Post-2010 Risk-Adjusted Edge Is Marginal:</strong> Adding +2.7% annual volatility and a deeper MaxDD (36.8% vs. 33.7%) to gain just +0.031 Sharpe over buy-and-hold SPY during 2010–2024 raises the question of whether post-GFC outperformance is largely static leverage ($\beta = 1.058$) plus a few COVID dip-buying days.
+2. <strong>Non-Temporal 5-Fold CV &amp; Feature-Transformation Overfitting:</strong> Standard random 5-fold CV on daily financial time series leaks adjacent-day volatility regimes across folds (footnote 3 dismisses temporal CV too lightly). Optimizing lag/threshold transformations annually on the full expanding window before running elastic net also introduces pre-selection optimism.
+3. <strong>Commercial Affiliation &amp; Undisclosed Features:</strong> Four authors are with Hull Tactical Asset Allocation (which runs tactical S&amp;P 500 products); key feature definitions (<code>vs3</code>, <code>sm2</code>, <code>spxc2d</code>) are not fully transparent in the retrieved pages, and daily turnover is not reported in Tables 1–2.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Aggregating 6–10 transparent, public macro/volatility/credit/valuation weak signals (VIX level/term structure, BAA credit spread change, 10Y–3M term spread, earnings-yield-vs-bond-yield spread, short-term S&amp;P reversal/vol) via an expanding-window <strong>elastic net with purged time-series CV</strong> produces positive net OOS Sharpe improvement over both buy-and-hold SPY and a volatility-matched 1.06× levered SPY benchmark—specifically when tested with <strong>strictly causal $t \to t+1$ execution</strong> and turnover smoothing.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> <code>SPY</code> (or E-mini S&amp;P 500 futures <code>ES</code>) + 3-month T-bill (<code>BIL</code> / Fed Funds) for cash/financing; public FRED + Yahoo/CBOE daily/monthly inputs (<code>VIX</code>, <code>VIX3M</code>, <code>BAA10Y</code>, <code>T10Y3M</code>, <code>DRALACBN</code> delinquency with realistic 1-quarter publication lag, Shiller/S&amp;P earnings yield minus 10Y yield).</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> Compute all signals at day-$t$ close (with strict macro publication lags); execute target weight change at $t+1$ close (or $t+1$ open).</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Equity weight $\in [0\%, 150\%]$; charge 2 bps one-way ETF/futures slippage + 50 bps/yr margin spread above Fed Funds on leverage $&gt;100\%$; test a 5% weight deadband to control daily turnover.</li>
+<li><strong>Deviations from paper:</strong> Replaces opaque proprietary features (<code>vs3</code>, <code>sm2</code>, <code>spxc2d</code>) with public FRED/CBOE equivalents; replaces random 5-fold CV with <strong>purged walk-forward / expanding time-series CV</strong>; adds a volatility-matched benchmark to separate genuine timing from static beta $&gt;1$.</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> Does an expanding-window elastic net on 8 public macro/vol/credit weak signals beat buy-and-hold SPY and vol-matched SPY over 2010–2026 net of costs? ($H_0: \text{Sharpe}_{\text{EN, net}} \le \text{Sharpe}_{\text{SPY}}$ and $\text{CAPM } \alpha \le 0$).</li>
+<li><strong>Market-data proxy and sample:</strong> Daily <code>SPY</code> + FRED/CBOE features, 1995–2026 (initial train 1995–2004; OOS 2005–2026, evaluated separately on 2005–2009 and 2010–2026).</li>
+<li><strong>Signal and parameter specification:</strong> Annual in-sample transformation tuning (lags/thresholds on training window only) + monthly-refitted Elastic Net with purged 5-fold time-series CV; weight $w_t = \text{clip}(1 + 500\tilde{r}_t, 0, 1.5)$ with 5-day EMA weight smoothing or 5% deadband.</li>
+<li><strong>Benchmark and position rule:</strong> Compare against (a) 100% SPY, (b) 105% SPY (beta-matched), and (c) simple VIX-based volatility-managed SPY (Moreira–Muir).</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> Strict point-in-time FRED release lags; purged temporal CV; $t+1$ execution.</li>
+<li><strong>Costs and primary metrics:</strong> Net Sharpe, Sortino, CAPM $\alpha$/$\beta$, MaxDD, annualized turnover, and Treynor–Mazuy $\gamma$.</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue:</em> Beats SPY by $\ge +0.15$ net Sharpe <em>specifically in the 2010–2026 window</em> with lower MaxDD and annual two-way turnover $&lt; 15\times$.</li>
+<li><em>Stop / Kill:</em> If post-2010 net Sharpe edge is $&lt; +0.05$ or collapses once purged temporal CV and realistic macro release lags are enforced.</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued</strong> — exact replication is blocked by undisclosed definitions of <code>vs3</code>, <code>sm2</code>, <code>spxc2d</code>, and <code>eyby</code>.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence:</em> Directly responds to Goyal &amp; Welch (2008) and Goyal, Welch &amp; Zafirov (2024) on ERP predictability, and builds on Hull &amp; Qiao (2017) and Kelly, Malamud &amp; Zhou (2024) <em>(pp. 1–2)</em>.</li>
+<li><em>Proposal:</em> Interesting contrast to <strong>Micaletti (2022)</strong> (already in <code>02_Wiki</code>): Micaletti uses slow weekly/monthly trend + relative sentiment to cut equity drawdowns, whereas Hull et al. run a fast daily elastic net that primarily <strong>buys dips up to 150% leverage</strong> during high-VIX stress. Testing whether a slow trend filter combined with a micro-alpha dip-buyer improves post-2010 drawdown is a natural synthesis.</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> Combining individually weak macro, volatility, and sentiment signals via expanding-window elastic net yields 1.33% daily OOS $R^2$ and beats SPY over 2000–2024 (Sharpe 0.556 vs. 0.294; MaxDD 38.5% vs. 55.2%), though post-2010 Sharpe edge narrows to 0.752 vs. 0.721 <em>(Tables 1–2, pp. 14, 20, 23)</em>.</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Run the 8-feature public-data elastic net MVP with purged temporal CV and $t+1$ execution on 2010–2026 to verify whether genuine post-GFC timing alpha survives beyond levered dip-buying.</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>Moderate interest (useful framework, weak recent edge).</strong> The "weak learners + elastic net" philosophy is sound, but the post-2010 numbers (+0.03 Sharpe, worse MaxDD than SPY) do not justify blind adoption without independent testing.</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by ERP timing, micro alphas, elastic net, SPY, weak signals.</td>
+<td>AI Draft / 2026-11-26</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture full-sample vs. post-2010 split, allocation rule, and dip-buying mechanism.</td>
+<td>AI Draft / 2026-11-26</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>needs_review</td>
+<td>Public-data MVP specified, but exact definitions of <code>vs3</code>, <code>sm2</code>, <code>spxc2d</code> are not in retrieved text.</td>
+<td>AI Draft / 2026-11-26</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>needs_review</td>
+<td>Tables 1–2, Fig. 1, and Sec. 3.2/4.2 verified; Sec. 3.1 full feature table and 2019–2024 table pending full-PDF verification.</td>
+<td>AI Draft / 2026-11-26</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<ul>
+<li><strong>Source Drive ID / version:</strong> <code>Micro Alpha 的副本</code> (Hull et al., November 2024, in <code>00_Inbox</code>)</li>
+<li><strong>Schema version:</strong> 0.1.1</li>
+<li><strong>Changes / reviewer:</strong> v0.1 initial draft created 2026-11-26; pending human review.</li>
+</ul>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-04 21:59 UTC+8</footer>
+</body>
+</html>

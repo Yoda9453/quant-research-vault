@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Total Portfolio Approach: From Whiteboard To Execution — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Brian Payne, Lucas Laskey</div><div class="meta-item"><strong>Date</strong>2026-11</div><div class="meta-item"><strong>Primary Topic</strong>Portfolio Construction &amp; Asset Allocation</div><div class="meta-item"><strong>Role</strong>portfolio construction</div><div class="meta-item"><strong>Horizon</strong>long-term / dynamic</div><div class="meta-item"><strong>Universe</strong>Global Multi-Asset (Public Equities, Sovereign Bonds, IG/HY Credit, TIPS, Commodities, Private Markets)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-warn" title="q3_testability: needs_review">Q3: needs_review</span> <span class="badge badge-warn" title="q4_traceability: needs_review">Q4: needs_review</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Risk-Factor Lens</span><span class="tag">Reverse Optimization</span><span class="tag">Reference Portfolio</span><span class="tag">Marginal Risk Contribution</span><span class="tag">Completion Portfolios</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="the-total-portfolio-approach-from-whiteboard-to-execution">The Total Portfolio Approach: From Whiteboard To Execution</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Beyond institutional buzzwords, what is genuinely new about the Total Portfolio Approach (TPA) relative to Strategic Asset Allocation (SAA), how do you operationalize it through a factor lens and governance model, and how do rising evergreen private funds reshape TPA execution?</p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> TPA is not a prescriptive asset-allocation formula (unlike the Norway, Yale, or Canadian models); it is a <strong>mindset of preparedness rather than planning</strong> that optimizes risk, return, and liquidity across the whole fund via four pillars: Best Marginal Dollar Focus, Risk-First Budgeting, Dynamic Capital Allocation, and Centralized (CIO-centric) Decision-Making. Technically, TPA is mostly an amalgamation of SAA best practices—the true differentiators are <strong>governance and team logistics</strong> (making portfolio construction/risk captains, aligning compensation to total fund return, and showing every sleeve its marginal risk contribution). Operationally, BCA recommends <strong>tradable market-based factors</strong> (Growth, Inflation, Real Rates, plus EM/DM) scaled to 10% vol rather than PCA or macro data, paired with a liquid reference portfolio and reverse-optimized factor premia (following Lee &amp; Salerno, 2023). For private markets, evergreen funds ease TPA execution for mid-sized institutions but will likely compress Private Equity's illiquidity premium and absolute returns.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> BCA explicitly warns that TPA's quantitative complexity can create <strong>false confidence</strong>—factor correlations still shift across macro regimes (Chart 5), and having more assets than factors yields an infinite set of portfolios unless anchored by base asset constraints. Furthermore, the specific numerical results of Laskey's worked SAA-vs.-TPA backtest (pp. 11–16 of his piece) were not present in retrieved snippets (<code>Pending source verification</code>).</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Traditional SAA delegates capital to asset-class silos competing for a bigger slice of the pie, which fosters anchoring bias, board micromanagement, and within-silo performance chasing. TPA replaces fixed asset-class buckets with <strong>marginal contribution to total portfolio risk and fund goals</strong>, using a liquid reference portfolio (e.g., 60/40) as the risk guardrail. When illiquid private weights drift, TPA rebalances the <strong>liquid sleeve</strong> (completion portfolio) to preserve total-fund factor targets rather than treating private allocations as static.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> For a multi-asset / alternative investment desk, the highest-ROI takeaway is <strong>Table 2 ("Integrating Into SAA")</strong>: you do not need a full board-level governance overhaul to capture 80% of TPA's technical benefit. Measuring marginal risk contribution across every sleeve (including strategies that <em>reduce</em> total portfolio risk via negative correlation), screening new allocations on marginal factor contribution rather than bucket labels, and using liquid completion overlays to offset private-asset drift can be implemented immediately inside an existing SAA mandate.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Compilation Structure (3 Reports):</strong>
+  1. <em>NBA To TPA: Three Principles To Run The Team</em> (Brian Payne, Oct 27, 2026): Organizational logistics (captains, total-fund incentives, marginal risk film-review).
+  2. <em>What's Actually New About The Total Portfolio Approach</em> (Lucas Laskey, Sep 3, 2026): Factor lens, factor stability, reverse optimization, conditional CMAs, private-asset liquidity management, and SAA vs. TPA worked example.
+  3. <em>Total Portfolio Approach &amp; Privates: Four Impacts Of Rising Evergreen Funds</em> (Brian Payne): Impact of evergreen structures on TPA adoption, manager selection, and PE illiquidity premia.
+* <strong>Preferred Tradable Market Factor Set (Laskey Table 2):</strong> Each factor scaled to <strong>10% annualized volatility</strong> for matrix invertibility:
+  * <strong>Growth:</strong> MSCI ACWI (or MSCI World TR when EM/DM factor is added).
+  * <strong>Inflation:</strong> Implied total return from (US 5Y TIPS Yield − US 5Y Nominal Yield).
+  * <strong>Real Rates:</strong> Implied total return from US 5Y TIPS Yields.
+  * <strong>Emerging Markets (optional):</strong> MSCI EM / MSCI DM.
+  * <em>Explicitly avoids PCA</em> (unintuitive, universe-dependent, hard to track over time) and <em>macroeconomic data</em> (low frequency, release lags).
+* <strong>Example Multi-Asset Portfolio (Laskey Table 3):</strong> 45% MSCI US Equities, 10% World ex-US Equities, 5% MSCI EM Equities, 15% US Treasury, 8% World ex-US Sovereign (USD Hedged), 5% US IG Credit, 3% US HY, 5% US TIPS, 5% S&amp;P GSCI.
+* <strong>Factors-to-Assets Mapping:</strong> Adopts <strong>Lee &amp; Salerno (2023)</strong> hybrid framework: (1) reverse-optimize implied factor risk premia from the MV tangency portfolio (more stable than direct factor-exposure estimation); (2) build an asset portfolio targeting those factor exposures while staying close to a diversified starting allocation.
+* <strong>Private-Asset Modeling Assumptions (Payne Evergreen Report):</strong> Illustrative static CMA assumptions for PE: public-proxy beta = <strong>1.1</strong>, correlation = <strong>0.8</strong>, annualized std. dev. = <strong>25%</strong> over a 15–20 year SAA horizon.
+* <strong>Unresolved extraction details:</strong> Exact numerical return/Sharpe/drawdown table from Laskey's SAA-vs.-TPA worked comparison ("Implementing a TPA Portfolio" &amp; "TPA Outperformance") and full breakdown of Payne's Impact 1 &amp; Impact 2 of evergreen funds are <code>Pending source verification</code>.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Governance / Team Bottleneck</td>
+<td>Running the team ranked <strong>1st in both importance and difficulty</strong> in WTW–CAIA TPA best-practice survey</td>
+<td>Institutional TPA adopters</td>
+<td>Payne, "Logistics Over Tactics"</td>
+</tr>
+<tr>
+<td>Factor vs. Asset Covariance Stability</td>
+<td>Factor covariance matrix is <strong>more stable</strong> than asset covariance matrix, though factor correlations still shift across macro regimes</td>
+<td>Single-stage factor model (Chart 5)</td>
+<td>Laskey, "Factor Stability"</td>
+</tr>
+<tr>
+<td>Marginal Risk Attribution Illustration</td>
+<td>10-strategy portfolio where individual strategies contribute from <strong>+38% down to -7%</strong> of total portfolio risk (summing to 100%)</td>
+<td>Illustrative risk-contribution chart</td>
+<td>Payne, Cover Chart</td>
+</tr>
+<tr>
+<td>Evergreen Funds &amp; PE Premia</td>
+<td>Predicts declining PE illiquidity premium &amp; absolute returns; higher top-quartile hit rate for institutional/TPA investors</td>
+<td>Qualitative + CMA analysis (15–20y horizon)</td>
+<td>Payne, "Four Impacts"</td>
+</tr>
+<tr>
+<td>SAA vs. TPA Worked Portfolio Comparison</td>
+<td><code>Pending source verification</code> (numerical results not in retrieved snippets)</td>
+<td>Laskey Sec. "Implementing a TPA Portfolio"</td>
+<td>Laskey, pp. 11–16</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* Market-based factors have shorter historical series than economic data.
+* Factor relationships are not permanently static; regime shifts alter equity–inflation correlations (Chart 5).
+* TPA's quantitative machinery can induce <strong>false confidence</strong>; outperformance still requires investment skill and discipline.
+* Pure factor optimization is under-determined whenever # assets &gt; # factors, requiring base asset constraints.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Regime-Conditional CMA Estimation Risk:</strong> Moving from rigid SAA bands to CIO-led conditional CMAs removes anchoring bias but introduces <strong>timing risk</strong>—if conditional factor views are wrong, wider TPA guardrails amplify tracking-error drawdowns relative to the reference portfolio.
+2. <strong>Unobservable Private-Asset Betas:</strong> Using a liquid completion portfolio to hedge drifting private-market factor exposures relies heavily on accurate desmoothed private betas (e.g., assuming static PE beta = 1.1 and corr = 0.8), which can diverge sharply during liquidity crunches.
+3. <strong>Institutional Marketing Overlay:</strong> As a practitioner strategy compilation, the quantitative proof of TPA outperformance over SAA depends heavily on whether the worked example's conditional views were genuinely out-of-sample (needs verification once full PDF is audited).</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Managing a multi-asset portfolio using a <strong>3-factor tradable risk lens</strong> (Growth, Inflation, Real Rates, each scaled to 10% vol) with <strong>marginal-risk-contribution monitoring</strong> and <strong>liquid completion rebalancing</strong> (to hold factor targets steady when an illiquid/slow-moving sleeve drifts) produces lower factor-tracking-error drift and tighter drawdown control than fixed-band asset-weight SAA rebalancing.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> Public ETF proxies for Laskey's 3–4 tradable factors: Growth (<code>ACWI</code>/<code>SPY</code>), Real Rates (<code>TIP</code> / 5Y TIPS yield TR), Inflation (long <code>TIP</code> / short <code>IEI</code> 5Y nominal Treasury breakeven proxy), EM/DM (<code>EEM</code> vs. <code>URTH</code>). Multi-asset portfolio sleeves: <code>SPY</code>, <code>EFA</code>, <code>EEM</code>, <code>IEF</code>, <code>BNDX</code>, <code>LQD</code>, <code>HYG</code>, <code>TIP</code>, <code>GSG</code> (plus a simulated quarterly-locked illiquid sleeve proxied by <code>PSP</code> or lagged small-cap/levered equity).</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> Estimate rolling 36-month factor betas and factor covariance matrix at month-end close $t$; rebalance liquid completion sleeve at $t+1$ close.</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Long-only fully invested ($\sum w_i = 1$), 5–10 bps one-way ETF transaction cost; compare ad-hoc factor-drift triggers (e.g., &gt;10% factor risk-share drift) vs. fixed quarterly calendar rebalancing.</li>
+<li><strong>Deviations from paper:</strong> Uses liquid ETF proxies and pure mechanical factor-drift completion (no discretionary CIO macro views) to isolate the structural value of factor-lens rebalancing from discretionary macro-timing skill.</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> In a multi-asset portfolio with a 20% quarterly-locked "private" sleeve, does <strong>factor-target completion rebalancing</strong> (using BCA's 3 market factors) reduce factor-exposure drift and improve risk-adjusted return vs. standard fixed-band asset-weight SAA? ($H_0: \text{Sharpe}_{\text{TPA-Factor}} \le \text{Sharpe}_{\text{SAA}}$ and realized vol drift is unchanged).</li>
+<li><strong>Market-data proxy and sample:</strong> Monthly total-return ETFs matching Table 3 + 3 tradable factor series, <strong>2008–2026</strong> (expanding/rolling 36m factor regressions; OOS <strong>2011–2026</strong>).</li>
+<li><strong>Signal and parameter specification:</strong> Regress each asset sleeve on 10%-vol-scaled (Growth, Inflation, Real Rates) factors; compute total-portfolio marginal risk contribution (MRC) monthly; trigger liquid-sleeve completion optimization (minimizing distance to reference 60/40 factor exposures + penalty to base weights per Bergeron/Lee–Salerno) whenever any factor MRC drifts &gt;5 pp from target.</li>
+<li><strong>Benchmark and position rule:</strong> Compare against (a) static quarterly-rebalanced SAA (Table 3 weights) and (b) 60/40 Reference Portfolio (<code>ACWI</code>/<code>AGG</code>).</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> Strictly rolling 36m historical factor regressions; $t+1$ close execution; no forward-looking CMAs.</li>
+<li><strong>Costs and primary metrics:</strong> Net Sharpe, MaxDD (especially 2022 inflation shock), realized factor-exposure tracking error, and annual turnover.</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue:</em> Reduces factor-risk drift by $\ge 30\%$ and cuts 2022 drawdown vs. standard SAA without increasing turnover or losing net Sharpe.</li>
+<li><em>Stop / Kill:</em> If rolling factor-beta instability causes higher turnover and worse net Sharpe than simple quarterly asset-weight rebalancing.</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued</strong> — wait until full PDF pp. 11–16 (Laskey's worked example) are audited.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence:</em> Grounded in Bergeron, Kritzman &amp; Sivitsky (2018), Lee &amp; Salerno (2023), Elkamhi &amp; Lee (2025), and CAIA/WTW TPA governance frameworks.</li>
+<li><em>Proposal:</em> Pairs naturally with <strong>Jungle Rock (2026)</strong> (<em>Macro Regimes Quadrant</em>, already in <code>02_Wiki</code>) for generating the "conditional forward-looking factor views" Laskey describes, and with <strong>Simaan (2021)</strong> (<em>Bayesian Portfolio Selection</em>) as a formal shrinkage wrapper for blending CIO views with reverse-optimized equilibrium factor premia.</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> TPA's real edge over SAA is governance, total-fund incentive alignment, and dynamic factor-risk budgeting (via tradable Growth, Inflation, and Real Rates factors + liquid completion portfolios), rather than a fixed asset-class recipe.</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Test BCA's 3-factor tradable risk decomposition + liquid completion rebalancing on the Table 3 multi-asset ETF universe (2011–2026) with a locked illiquid sleeve to measure genuine drift/drawdown reduction vs. standard SAA.</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>High-value institutional framework.</strong> Immediately useful for multi-asset risk attribution (marginal risk contribution + 3-factor tradable lens) without needing a full governance overhaul.</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by TPA, SAA, factor budgeting, private markets, evergreen funds, BCA Research.</td>
+<td>AI Draft / 2026-11-27</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture all 3 compilation reports, BCA's preferred factor set, and governance/complexity caveats.</td>
+<td>AI Draft / 2026-11-27</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>needs_review</td>
+<td>Clean ETF completion-rebalancing MVP defined; Laskey's exact SAA-vs.-TPA worked example parameters pending full-PDF read.</td>
+<td>AI Draft / 2026-11-27</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>needs_review</td>
+<td>Intro, Tables 1–3, and key sections verified; pp. 11–16 worked-example numbers pending verification.</td>
+<td>AI Draft / 2026-11-27</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<ul>
+<li><strong>Source Drive ID / version:</strong> <code>bca.essn_sr_2026_11_04.pdf</code> (BCA Research, November 2026, in <code>00_Inbox</code>)</li>
+<li><strong>Schema version:</strong> 0.1.1</li>
+<li><strong>Changes / reviewer:</strong> v0.1 initial draft created 2026-11-27; pending human review.</li>
+</ul>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-04 21:59 UTC+8</footer>
+</body>
+</html>

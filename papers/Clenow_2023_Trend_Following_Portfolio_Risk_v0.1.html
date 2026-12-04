@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clenow (2023) — Trend Following, Portfolio Construction &amp; Risk Control — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-executive-findings">L0 — Executive findings</a></li>
+<li><a href="#l1-canonical-2023-core-trading-rules">L1 — Canonical 2023 core trading rules</a></li>
+<li><a href="#l2-position-sizing">L2 — Position sizing</a></li>
+<li><a href="#l3-portfolio-construction">L3 — Portfolio construction</a><ul>
+<li><a href="#why-does-15bp-per-trade-lead-to-26-realized-portfolio-annualized-volatility">Why does 15bp per trade lead to ~26% realized portfolio annualized volatility?</a></li>
+</ul>
+</li>
+<li><a href="#l4-risk-control-and-known-deficiencies">L4 — Risk control and known deficiencies</a><ul>
+<li><a href="#in-the-core-model">In the core model</a></li>
+<li><a href="#deliberate-limitations-acknowledged-by-clenow">Deliberate limitations acknowledged by Clenow</a></li>
+<li><a href="#operational-risk-controls">Operational risk controls</a></li>
+</ul>
+</li>
+<li><a href="#l5-risk-factor-sensitivity-reported-by-the-author">L5 — Risk factor sensitivity reported by the author</a></li>
+<li><a href="#l6-style-diversification">L6 — Style diversification</a></li>
+<li><a href="#l7-repository-audit-and-quantlab-research-agenda">L7 — Repository audit and QuantLab research agenda</a><ul>
+<li><a href="#source-to-code-comparison">Source-to-code comparison</a></li>
+<li><a href="#proposed-replication-sequence-our-research-proposals-not-claims-from-clenow">Proposed replication sequence (our research proposals, not claims from Clenow)</a></li>
+<li><a href="#open-questions-validation-checklist">Open questions / validation checklist</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      
+      <article class="markdown-body">
+        <h1 id="clenow-2023-trend-following-portfolio-construction-risk-control">Clenow (2023) — Trend Following, Portfolio Construction &amp; Risk Control</h1>
+<p><strong>Research note:</strong> v0.1 — 2026-10-28<br />
+<strong>Status:</strong> Primary-source reading completed for key sections; open questions retained for replication.<br />
+<strong>Primary source:</strong> Andreas F. Clenow, <em>Following the Trend: Diversified Managed Futures Trading</em>, 2nd ed. (Wiley, 2023). Stored in <code>Quant Research Vault/00_Inbox</code>.<br />
+<strong>Source URL:</strong> https://drive.google.com/file/d/1_JBITNvYyuMWvnUuIywyzNjrglS1cxvr/view<br />
+<strong>Purpose:</strong> Establish a canonical, source-grounded reference before QuantLab implementation. Page numbers below refer to the <strong>printed book page numbers</strong>.</p>
+<h2 id="l0-executive-findings">L0 — Executive findings</h2>
+<ol>
+<li><strong>The core 2023 signal model is EMA50/EMA100 as trend filter, combined with 100-day closing-price breakout entries and 50-day opposing closing-price exits</strong> (p. 74). The base risk factor is 15bp of equity for the target daily <em>per-position</em> ATR move.</li>
+<li><strong>Risk is normalized per trade, not optimized at the portfolio level.</strong> Clenow uses an exponentially smoothed ATR and contract point value to make very different futures markets have comparable approximate daily P&amp;L impact (pp. 51–53).</li>
+<li><strong>The core strategy deliberately keeps contract count constant throughout each trade</strong>: it does not automatically resize existing positions for later changes in volatility, equity, or correlations (pp. 52, 255–256).</li>
+<li><strong>Broad diversification across futures markets is fundamental.</strong> Clenow trades across agriculture, other commodities, currencies, equity indexes, and rates, prioritizing liquid contracts (pp. 49–51).</li>
+<li><strong>Portfolio-level covariance risk is a recognized limitation, not an implemented constraint in the core model.</strong> He discusses correlations, VaR, and incremental VaR as potential enhancements (pp. 255–257), including the danger of many trades becoming one underlying macro bet.</li>
+<li><strong>Risk factor determines return/drawdown scaling.</strong> Chapter 4 Table 4.5 demonstrates materially greater volatility and drawdowns at larger risk factors (p. 77). These are the author's historical simulations, not forward forecasts.</li>
+<li><strong>Style diversification is distinct from market diversification.</strong> Chapter 9 combines trend, countertrend, and curve trading with approximate 34%/33%/33% strategy allocations, rebalanced monthly as a demonstration (pp. 258–261).</li>
+</ol>
+<h2 id="l1-canonical-2023-core-trading-rules">L1 — Canonical 2023 core trading rules</h2>
+<p>Source: Chapter 4, <strong>A Core Trend-Following Strategy</strong>, p. 74; basic models pp. 59–61.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Universe</td>
+<td>Liquid futures in all major sectors, both long and short</td>
+</tr>
+<tr>
+<td>Frequency</td>
+<td>Daily signals from closing data; trade next trading day</td>
+</tr>
+<tr>
+<td>Bull regime</td>
+<td>EMA(50) &gt; EMA(100)</td>
+</tr>
+<tr>
+<td>Bear regime</td>
+<td>EMA(50) &lt; EMA(100)</td>
+</tr>
+<tr>
+<td>Long entry</td>
+<td>New 100-day closing high AND bullish regime</td>
+</tr>
+<tr>
+<td>Short entry</td>
+<td>New 100-day closing low AND bearish regime</td>
+</tr>
+<tr>
+<td>Long exit</td>
+<td>50-day closing low OR bearish trend</td>
+</tr>
+<tr>
+<td>Short exit</td>
+<td>50-day closing high OR bullish trend</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>20-day exponentially smoothed ATR; 15bp target daily position movement</td>
+</tr>
+<tr>
+<td>Traditional stop</td>
+<td><strong>None</strong> in the 2023 core model; separate ATR-based trailing stop discussed later as an optional variation (pp. 262–263)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Execution fidelity:</strong> Book states that the basic models generate end-of-day signals and trade the next day, modeling slippage and commissions (pp. 60–61). Clearly define whether breakout ranges exclude the signal day in implementation; no same-day close-fill assumption.</p>
+<h2 id="l2-position-sizing">L2 — Position sizing</h2>
+<p>Source: Chapter 3 <strong>Position Sizing</strong>, pp. 51–53; Chapter 4 pp. 74, 76–78.</p>
+<p>[
+N_i = \left\lfloor \frac{E \times r}{ATR_{20,i} \times M_i \times FX_i} \right\rfloor
+]</p>
+<ul>
+<li><code>E</code>: equity assigned to the strategy (base currency).</li>
+<li><code>r</code>: risk factor, 0.0015 for the final Chapter 4 core model.</li>
+<li><code>ATR20</code>: exponential average of true range in the instrument's own price units.</li>
+<li><code>M</code>: point value / futures contract multiplier.</li>
+<li><code>FX</code>: conversion from contract P&amp;L currency to strategy base currency; use 1 when same currency.</li>
+<li><code>N</code>: whole contracts, rounded downward.</li>
+</ul>
+<p>Clenow first illustrates <strong>20bp</strong> in Chapter 3 (pp. 52–53), then uses <strong>15bp</strong> for the core model (p. 74); do not conflate them. The target is an approximate daily position P&amp;L movement <strong>not</strong> a fixed maximum loss per trade and <strong>not</strong> a 15bp portfolio-volatility target. Clenow deliberately holds number of contracts constant between entry and exit (p. 52).</p>
+<p><strong>Book example:</strong> $1m account; 20bp budget = $2,000 daily position movement. Gold ATR $10/oz and 100 oz multiplier means ~$1,000 per contract; enter 2 contracts (p. 52). This example illustrates the preliminary 20bp setup, not the final 15bp rule.</p>
+<h2 id="l3-portfolio-construction">L3 — Portfolio construction</h2>
+<p>Source: Chapter 3 <strong>The Investment Universe</strong>, pp. 49–51; Chapter 1 pp. 3–4; Chapter 9 pp. 255–261.</p>
+<ul>
+<li>Trade a broad, sufficiently liquid list of futures across <strong>agricultural commodities, non-agricultural commodities, currencies, equities, and rates</strong>. Table 3.2 is a concrete universe, with somewhat more agricultural instruments.</li>
+<li>Allow all instruments to be eligible for long and short trading; the individual direction is rule-based. Do not remove a market merely because of recent unprofitable signals, as future trend regimes are unknowable (pp. 49–50).</li>
+<li>The portfolio's risk is an <strong>emergent consequence</strong> of active signals, individual ATR sizing, market count, and cross-market correlations. Equal position <em>notional</em> weights are not the method.</li>
+<li>There is <strong>no evidence in the core Chapter 4 specification of an explicit target portfolio annualized volatility, covariance-adjusted weights, per-sector risk budgets, or dynamic total-gross limit</strong>. These should be classified as candidate enhancements rather than attributed to Clenow's simple core implementation.</li>
+<li>Clenow warns small accounts struggle with contract indivisibility and diversified coverage (Chapter 10, pp. 265–267).</li>
+</ul>
+<h3 id="why-does-15bp-per-trade-lead-to-26-realized-portfolio-annualized-volatility">Why does 15bp per trade lead to ~26% realized portfolio annualized volatility?</h3>
+<p>Not a contradiction: 15bp controls the <strong>estimated ATR move of each newly opened contract position</strong>, not the variability of the combined strategy. A portfolio with many simultaneous positions can generate much larger daily P&amp;L moves. ATR is also not the same as standard deviation, and position exposures drift during trends. The empirical realized total is affected by number of active positions and their correlations. <strong>We have not independently reproduced the book's 25.9% volatility</strong>; it is the historical statistic printed in Table 4.4 (p. 73) for the core simulation.</p>
+<h2 id="l4-risk-control-and-known-deficiencies">L4 — Risk control and known deficiencies</h2>
+<p>Source: Chapter 9 <strong>Correlation Matrices, Position Sizing, and Risk</strong>, pp. 255–257; <strong>Volatility-Based Stop Loss</strong>, pp. 262–263.</p>
+<h3 id="in-the-core-model">In the core model</h3>
+<ol>
+<li>Smaller position sizes for more volatile instruments via ATR/point value.</li>
+<li>Exit through opposite 50-day breakout or EMA trend flip.</li>
+<li>Broad market diversification, disciplined next-day execution, commission/slippage modeling.</li>
+<li>Fixed contract count within a trade, rather than automatic rebalancing.</li>
+</ol>
+<h3 id="deliberate-limitations-acknowledged-by-clenow">Deliberate limitations acknowledged by Clenow</h3>
+<ul>
+<li>Multiple futures trades can amount to <strong>one correlated macro bet</strong> (e.g. long bonds, short equities, short foreign currencies and commodities during a crisis).</li>
+<li>As a trend continues, notional position values and volatility change while number of contracts remains fixed.</li>
+<li>A core ATR-only risk metric <strong>ignores covariance and portfolio concentration</strong>.</li>
+<li>He suggests dynamic correlation/covariance analysis, portfolio VaR and <strong>incremental VaR before trades</strong> as more professional methods (pp. 255–257), but does not provide a unique fully specified portfolio VaR-based sizing rule here.</li>
+<li>For global markets closing in different time zones, he suggests using overlapping <strong>10-day log returns</strong> for correlation estimation to reduce nonsynchronous-closing distortion (pp. 256–257). This is a research suggestion, not a core-position rule.</li>
+<li>The 2023 core model does <strong>not</strong> include traditional stop loss logic; an ATR-based trailing stop is discussed as a separate optional tweak, and adding one can raise whipsaw risk (pp. 262–263).</li>
+</ul>
+<h3 id="operational-risk-controls">Operational risk controls</h3>
+<ul>
+<li>Backtests assume $1 per contract commission plus $1.50 exchange fee and a volume-based adverse slippage model (p. 54).</li>
+<li>Futures require separate margin/cash planning across currencies; Chapter 4 pp. 78–83 and Chapter 10 pp. 269–272 cover cash collateral and government-security income.</li>
+<li>On launch, Clenow advises entering the entire model-indicated existing portfolio rather than waiting for fresh signals; position sizing must reflect historic entry conditions if matching the simulation is the goal (p. 267).</li>
+<li>Real-world performance should be monitored against conservative simulations, inclusive of management/performance fees, with systematic divergence investigated (pp. 273–274).</li>
+</ul>
+<h2 id="l5-risk-factor-sensitivity-reported-by-the-author">L5 — Risk factor sensitivity reported by the author</h2>
+<p>Source: Chapter 4, Table 4.5, p. 77. Historical simulation, no replication performed here.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Risk factor</th>
+<th style="text-align: right;">Annualized compounded return</th>
+<th style="text-align: right;">Worst drawdown</th>
+<th style="text-align: right;">Annualized volatility</th>
+<th style="text-align: right;">Zero-rate Sharpe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">7.5bp</td>
+<td style="text-align: right;">8.88%</td>
+<td style="text-align: right;">-22.23%</td>
+<td style="text-align: right;">13.08%</td>
+<td style="text-align: right;">0.72</td>
+</tr>
+<tr>
+<td style="text-align: right;">10bp</td>
+<td style="text-align: right;">11.63%</td>
+<td style="text-align: right;">-28.69%</td>
+<td style="text-align: right;">17.41%</td>
+<td style="text-align: right;">0.72</td>
+</tr>
+<tr>
+<td style="text-align: right;">15bp</td>
+<td style="text-align: right;">15.81%</td>
+<td style="text-align: right;">-39.43%</td>
+<td style="text-align: right;">25.90%</td>
+<td style="text-align: right;">0.72</td>
+</tr>
+<tr>
+<td style="text-align: right;">30bp</td>
+<td style="text-align: right;">25.94%</td>
+<td style="text-align: right;">-64.66%</td>
+<td style="text-align: right;">49.57%</td>
+<td style="text-align: right;">0.71</td>
+</tr>
+</tbody>
+</table>
+<p>Interpretation: larger risk factor largely changes portfolio scale and drawdown, while Sharpe is comparatively stable in these examples. Extreme drawdowns are economically critical.</p>
+<h2 id="l6-style-diversification">L6 — Style diversification</h2>
+<p>Source: Chapter 9, pp. 258–261, Table 9.2 p. 261.</p>
+<p>Clenow combines (1) trend following, (2) countertrend and (3) futures curve strategies. Demonstration capital allocation is <strong>34% / 33% / 33%</strong>, with monthly rebalancing. He states real implementations may prefer rebalancing thresholds, liquidity-based weights or risk-based weights.</p>
+<p>Table 9.2 reports combined portfolio annualized return <strong>27.3%</strong>, worst drawdown <strong>-23.8%</strong>, annualized volatility <strong>20.2%</strong>, and Sharpe <strong>1.29</strong>; treat as an illustrative backtest, not a live-return prediction. The component performance reporting in Tables 9.1/9.2 differs for countertrend; compare simulation setup before drawing conclusions.</p>
+<h2 id="l7-repository-audit-and-quantlab-research-agenda">L7 — Repository audit and QuantLab research agenda</h2>
+<h3 id="source-to-code-comparison">Source-to-code comparison</h3>
+<ul>
+<li><strong>lilechen/trend-trading:</strong> Captures the 2023 signal lookbacks and ATR principle but is primarily a current-state signal interpreter, <strong>not</strong> a full historical portfolio simulator. Its <code>clenow.py</code> sizing output omits contract multiplier / currency conversion and does not maintain persistent position state. These are implementation limitations, not features of the book.</li>
+<li>https://github.com/lilechen/trend-trading/blob/main/trend_trading/systems/clenow.py</li>
+<li><strong>sherrytp/TradingEvolved:</strong> Implements a <em>Trading Evolved</em> Chapter 15 futures strategy with EMA40/80, 50-day closing breakout, 40-day price-difference volatility sizing and a 3σ stop. It is a distinct Clenow example and <strong>not</strong> the 2023 Chapter 4 canonical rules.</li>
+<li>https://github.com/sherrytp/TradingEvolved/blob/main/Chapter%2015%20-%20Futures%20Trend%20Following/TrendModel.py</li>
+</ul>
+<h3 id="proposed-replication-sequence-our-research-proposals-not-claims-from-clenow">Proposed replication sequence (our research proposals, not claims from Clenow)</h3>
+<ol>
+<li><strong>Faithful core 2023</strong>: futures rolls, FX, EMA50/100, prior-100/50 closing breakouts, ATR20, sizing at trade entry, no traditional stop, next-day orders, conservative costs.</li>
+<li><strong>Portfolio risk monitor (read-only)</strong>: active count, gross/notional exposure, approximate ex ante covariance volatility, sector exposure, correlation clustering, VaR, incremental VaR, margin liquidity.</li>
+<li><strong>Controlled overlays (separate experiments)</strong>: position re-sizing, portfolio volatility targeting, cross-asset correlation adjustment, sector limits and 3-ATR trailing stops.</li>
+<li><strong>Style diversification</strong>: only after the single-strategy reproduction passes unit tests and backtest reconciliation.</li>
+</ol>
+<h3 id="open-questions-validation-checklist">Open questions / validation checklist</h3>
+<ul>
+<li>Verify precise timing convention for rolling breakout extrema, fills, and futures rollover versus signal series.</li>
+<li>Reproduce the 2023 book's universe and metadata, and reconcile contract multiplier and FX treatment.</li>
+<li>Distinguish ATR smoothing from Wilder ATR and confirm implementation equivalence.</li>
+<li>Confirm whether core's 15bp budget is set relative to current net equity on entry, including fees/cash accrual.</li>
+<li>Examine Chapter 5 sector attribution and Chapter 9 risk passages for portfolio concentration diagnostics.</li>
+<li>Verify reported Table 4.4/4.5 statistics in an independent test, not solely from the book.</li>
+</ul>
+<hr />
+<p><strong>Research principle:</strong> Keep the <em>author's core model</em>, <em>author's optional suggestions</em>, and <em>our QuantLab enhancements</em> in separate layers. Never pass an improvement off as an original Clenow rule.</p>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-04 21:59 UTC+8</footer>
+</body>
+</html>

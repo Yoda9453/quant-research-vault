@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meet DUSTIN: New ML model to predict 10Y UST yield shifts — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Thomas Devlin, Dhiraj Narula, Shiva Joon, Mark McDonald, Yuning Bai, Duncan Toms, Max Kettner</div><div class="meta-item"><strong>Date</strong>2026-09-20</div><div class="meta-item"><strong>Primary Topic</strong>Rates &amp; Fixed Income Alpha</div><div class="meta-item"><strong>Role</strong>alpha</div><div class="meta-item"><strong>Horizon</strong>monthly</div><div class="meta-item"><strong>Universe</strong>US 10-Year Treasury Yields / 10Y US Treasury Index (SPBDU1BT)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-warn" title="q4_traceability: needs_review">Q4: needs_review</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">XGBoost</span><span class="tag">Binary Classification</span><span class="tag">Rolling Rank Features</span><span class="tag">SHAP</span><span class="tag">Multi-Path Backtest</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="meet-dustin-new-ml-model-to-predict-10y-ust-yield-shifts">Meet DUSTIN: New ML model to predict 10Y UST yield shifts</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Can a non-linear gradient-boosted tree model (XGBoost) trained on 6-month rolling ranks of yield-curve momentum, volatility, macro surprises, credit spreads, and gold correlations predict the 1-month (21-day) direction of 10-year US Treasury yields—and remain explainable via SHAP? <em>(pp. 1–3, 9–10, 14)</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> Yes. <strong>DUSTIN</strong> (<em>Directional US Treasury Indicator</em>) achieves <strong>65.4% out-of-sample directional accuracy</strong> (vs. 75.9% in training) predicting whether 10Y UST yields will rise over the next 21 trading days <em>(p. 14)</em>. A simple monthly-rebalanced long/short 10Y UST strategy (long if $P &lt; 45\%$, short if $P &gt; 55\%$, flat in $45\%\text{–}55\%$, averaged across 21 start-date paths on OOS data) delivers <strong>6.7% annualized return vs. 2.3%</strong> for holding 10Y USTs <em>(pp. 1, 7–8)</em>. Signals persist up to 3 months and work best during moderate-volatility rate regimes (paired with HSBC's TYCCLES cycle model) <em>(pp. 4–7)</em>.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> Three major audit flags: (1) <strong>An unexplained 2-year gap</strong> sits between Training (Jan 2000 – Jun 2021) and Validation (Jun 2023 – Jun 2024), omitting the historic 2021–2022 Fed inflation-shock bear market; (2) the OOS window is <strong>very short</strong> (~3 years combined validation+test from Jul 2023 – Sep 2026, only ~36 non-overlapping months); and (3) <strong>no volatility, Sharpe ratio, MaxDD, or transaction/repo-financing costs</strong> are disclosed in the text.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Treasury yields respond nonlinearly to curve momentum, term premia, macro surprises, and cross-asset risk regimes. Transforming raw rate changes and correlations into <strong>6-month rolling ranks</strong> ($[0,1]$) improves stationarity, eliminates outlier dominance, and standardizes scales across heterogeneous inputs <em>(pp. 9–10)</em>. Unlike linear regression—where a positive coefficient forces a $[0,1]$ rank to have a fixed sign—XGBoost captures <strong>threshold and interaction effects</strong> (e.g., high realized rate volatility flips a steepening 30Y–10Y curve from bullish-for-yields to bearish-for-yields, Chart 29, p. 13) <em>(pp. 10, 13)</em>. SHAP values decompose every daily probability into transparent feature drivers <em>(pp. 3, 11)</em>.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> This is a clean practitioner blueprint for <strong>rates tactical duration timing</strong>. Two design choices stand out as genuinely transferable: (1) feeding <strong>rolling percentile ranks</strong> into tree models solves the non-stationarity problem of interest rate levels (0.5% yields in 2020 vs. 5% yields in 2026); and (2) averaging across all <strong>21 staggered monthly rebalance paths</strong> (p. 8) is good practice to eliminate start-date luck on overlapping 21-day forecasts. However, training once on 2000–2021 (a secular falling-rate era) and skipping 2021–2023 leaves open whether the learned interactions survive persistent fiscal/inflation shocks.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Target Variable <em>(pp. 7, 10, 14)</em>:</strong> Binary classification: Class 1 if 10Y US Treasury yield increases over the next <strong>21 trading days</strong>, Class 0 otherwise. Output is predicted probability $P(\text{10Y yield up}) \in [0,1]$.
+* <strong>Model &amp; Explainability <em>(pp. 3, 10–11, 14)</em>:</strong> <strong>XGBoost</strong> (gradient-boosted decision trees) paired with <strong>SHAP</strong> (<em>SHapley Additive exPlanations</em>) for daily and time-varying feature attribution.
+* <strong>Data Splits <em>(p. 14)</em>:</strong>
+  * <em>Training:</em> Jan 2000 – Jun 2021
+  * <em>Validation:</em> Jun 2023 – Jun 2024 <em>(2-year gap from Jun 2021 – Jun 2023 not explained in retrieved text)</em>
+  * <em>Test:</em> Jun 2024 – Sep 2026
+* <strong>Feature Set (17 indicators, 6-month rolling ranks of 21d / 63d / 126d windows, Table 20, p. 9):</strong>
+  * <em>Curve Momentum &amp; Slopes:</em> US 3M, 2Y, 5Y, 10Y, 30Y rates; US 10Y Term Premium; 10Y–3M, 5Y–12M, 10Y–2Y, 30Y–10Y slopes; US 5Y Curvature (6m rank of 21d, 63d, 126d changes).
+  * <em>Volatility:</em> Realized Vol of 10Y rates (6m rank of 21d/63d/126d changes); MOVE Index (21d, 63d, 126d rank).
+  * <em>Macro:</em> HSBC US Economic Surprise Index (6m rank of 21d/63d/126d changes).
+  * <em>Credit:</em> US AAA Index relative return vs. US 7–10Y UST Index (6m rank of 21d/63d/126d).
+  * <em>Cross-Asset Correlations:</em> Gold–US 10Y yield and Gold–US Equity (6m rank of 3m rolling correlation).
+* <strong>Systematic Backtest Rule <em>(pp. 7–8)</em>:</strong> Rebalanced every 21 trading days across all 21 possible start-day paths (OOS data since Jul 2023):
+  * $P &lt; 45\% \implies$ Long 10Y US Treasury Index (<code>SPBDU1BT</code>)
+  * $P &gt; 55\% \implies$ Short 10Y US Treasury Index (<code>SPBDU1BT</code>)
+  * $45\% \le P \le 55\% \implies$ Flat / Cash (3M US Treasury Index <code>SPBDUB3T</code>)
+* <strong>Unresolved extraction details:</strong> Exact XGBoost hyperparameters (tree depth, learning rate, regularization), exact precision/recall/F1 values from Charts 30–31, annualized volatility/Sharpe/MaxDD of the 6.7% backtest, transaction/shorting costs, and reason for excluding Jun 2021 – Jun 2023 are <code>Pending source verification</code>.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OOS Backtest Annualized Return</td>
+<td><strong>6.7%/yr</strong> vs. <strong>2.3%/yr</strong> (Buy &amp; Hold 10Y UST)</td>
+<td>OOS (Jul 2023 – Sep 2026), avg of 21 monthly paths (<code>SPBDU1BT</code> vs. cash <code>SPBDUB3T</code>)</td>
+<td>Cover &amp; Sec. "Systematic back test", pp. 1, 7–8</td>
+</tr>
+<tr>
+<td>Classification Accuracy</td>
+<td><strong>75.9%</strong> (Train) / <strong>65.4%</strong> (OOS Test)</td>
+<td>Train: Jan 2000–Jun 2021; Test: Jun 2024–Sep 2026</td>
+<td>Sec. "Assessing Results", p. 14</td>
+</tr>
+<tr>
+<td>Signal Horizon Persistence</td>
+<td>Predictive relationship persists out to <strong>3 months</strong> (beyond 21d target)</td>
+<td>OOS validation + test (since Jul 2023)</td>
+<td>Chart 9, pp. 4–5</td>
+</tr>
+<tr>
+<td>Regime Interaction (TYCCLES)</td>
+<td>Works best in <strong>Moderate Rally</strong> (mean reversion) &amp; <strong>Moderate Sell-off</strong> (momentum), where curve realized vol is lower; weaker in Max Rally/Max Sell-off</td>
+<td>OOS sliced by TYCCLES cycle</td>
+<td>Charts 12–17, pp. 5–7</td>
+</tr>
+<tr>
+<td>Key SHAP Feature Findings</td>
+<td>10Y &amp; 2Y curve moves outweigh 30Y/3M/5Y; 10Y realized vol outweighs MOVE level; high Gold–Equity corr pushes $P(\text{yield up})$ higher</td>
+<td>Full model SHAP analysis</td>
+<td>pp. 3, 11, 13</td>
+</tr>
+<tr>
+<td>Live Reading (20 Sep 2026)</td>
+<td>$P = \mathbf{28\%}$ (strong conviction for lower 10Y yields after 10Y broke 5%)</td>
+<td>Driven down by 3M/2Y momentum, 10Y term premium, 30Y–10Y flattening, activity surprises</td>
+<td>pp. 1–3</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* Model is less effective in extreme-volatility regimes (TYCCLES "Max sell-off" and "Max rally") where noise overwhelms signals <em>(pp. 6–7)</em>.
+* Designed as a decision-support / complementary signal alongside fundamental rates strategy rather than an unsupervised black box <em>(pp. 2, 5)</em>.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Unexplained 2-Year Data Exclusion (Jun 2021 – Jun 2023):</strong> Skipping the sharpest Fed hiking cycle in 40 years between train and validation removes the hardest out-of-sample stress test for a model trained on 2000–2021 disinflation.
+2. <strong>Short OOS Sample &amp; Missing Risk/Cost Metrics:</strong> Only ~3 years of OOS (Jul 2023 – Sep 2026) with no reported Sharpe ratio, annualized volatility, MaxDD, or trading/short-financing costs. (Note: shorting a 10Y Treasury index in an inverted yield curve earns positive carry, which can flatter raw return comparisons if not benchmarked properly against excess-over-cash returns.)
+3. <strong>Static Train Split Instead of Walk-Forward:</strong> A true institutional evaluation should retrain annually on an expanding window (including 2022–2023) rather than freezing weights at June 2021.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+An <strong>expanding-window XGBoost binary classifier</strong> trained on <strong>6-month rolling percentile ranks</strong> of public Treasury curve momentum/slopes, 10Y realized volatility, IG credit spread excess returns, and Gold–Equity/Gold–Rates rolling correlations predicts 21-day 10Y UST yield direction with $&gt;55\%$ OOS accuracy and outperforms both buy-and-hold <code>IEF</code> (7–10Y UST) and cash (<code>SHY</code>/<code>BIL</code>) <strong>across a full walk-forward including 2021–2023</strong>, net of costs.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> Trade <code>IEF</code> (or CME 10-Year T-Note futures <code>ZN</code>) long/short/flat vs. <code>BIL</code> (3M T-bills); public inputs from FRED (<code>DGS3MO</code>, <code>DGS2</code>, <code>DGS5</code>, <code>DGS10</code>, <code>DGS30</code>, <code>THREEFYTP10</code> ACM 10Y term premium), <code>LQD</code> vs. <code>IEF</code> (credit relative return), <code>GLD</code>, <code>SPY</code>, and <code>MOVE</code> (or 10Y realized vol); optional Citigroup US Economic Surprise Index (or omit macro surprise in pure-market MVP).</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> Compute 6m rolling ranks at day-$t$ close; execute at $t+1$ close; evaluate all 21 staggered monthly rebalance paths (or maintain a 21-day overlapping tranche portfolio, rebalancing 1/21st daily).</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Long +100% <code>ZN</code>/<code>IEF</code> ($P &lt; 45\%$), Short -100% ($P &gt; 55\%$), Cash ($0.45 \le P \le 0.55$); charge 2 bps one-way (<code>ZN</code> futures) or 5 bps (<code>IEF</code>) plus realistic repo/T-bill financing on short positions.</li>
+<li><strong>Deviations from paper:</strong> Uses <strong>continuous expanding walk-forward retraining</strong> (annually from 2012–2026, explicitly <strong>including 2021–2023</strong> rather than skipping it); replaces proprietary HSBC US Surprise Index with public FRED/Citigroup surprise or pure-market features; reports full excess-return Sharpe, MaxDD, and turnover.</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> Does an expanding-window rolling-rank XGBoost rates classifier beat buy-and-hold 10Y USTs (<code>ZN</code>/<code>IEF</code>) and simple 12m/3m rates TSMOM over 2015–2026 (including 2022) net of costs? ($H_0: \text{Sharpe}_{\text{DUSTIN-MVP}} \le \max(\text{Sharpe}_{\text{10Y}}, \text{Sharpe}_{\text{TSMOM}})$ and OOS accuracy $\le 50\%$).</li>
+<li><strong>Market-data proxy and sample:</strong> Daily <code>ZN</code> continuous futures (or <code>IEF</code>) + public FRED/market features, 2000–2026 (initial train 2000–2014; strict expanding OOS <strong>2015–2026</strong>, explicitly reporting 2021–2023 separately).</li>
+<li><strong>Signal and parameter specification:</strong> 6m rolling ranks of 21d/63d/126d changes for 5 yields, 4 slopes, ACM 10Y term premium, 10Y realized vol, <code>LQD/IEF</code> relative return, and 3m <code>GLD-SPY</code>/<code>GLD-10Y</code> correlations; shallow regularized XGBoost (<code>max_depth</code> $\in \{2,3\}$, <code>n_estimators</code> tuned on purged 2-year validation block) retrained annually.</li>
+<li><strong>Benchmark and position rule:</strong> 21-tranche overlapping monthly portfolio ($P&lt;0.45$ long, $P&gt;0.55$ short, else cash) vs. (a) buy-and-hold <code>ZN</code>/<code>IEF</code>, (b) cash <code>BIL</code>, (c) logistic regression on the same rolling ranks (to test if XGBoost nonlinearity actually adds value).</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> Purged 21-day embargo between train and validation/test (to prevent 21-day target overlap leakage); $t+1$ close execution.</li>
+<li><strong>Costs and primary metrics:</strong> Excess-over-cash Sharpe, annualized return, MaxDD, OOS directional accuracy, AUC/Brier score, turnover, and 2021–2023 performance.</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue:</em> Net OOS Sharpe $\ge 0.65$ across 2015–2026, positive performance during 2021–2023, and beats linear logistic regression on the same features by $\ge +0.15$ Sharpe.</li>
+<li><em>Stop / Kill:</em> If OOS accuracy drops below 53% when 2021–2023 is included, or if a simple rates trend/carry rule matches it with less complexity.</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued</strong> — HSBC US Surprise Index and exact XGBoost hyperparameters are proprietary.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence:</em> Pairs directly with HSBC's <strong>TYCCLES</strong> contemporaneous UST regime model <em>(pp. 5–7)</em>.</li>
+<li><em>Proposal:</em> Strong methodological echo of <strong>Bai &amp; Pukthuanthong (2026)</strong> and <strong>Halperin (2026)</strong>: all three rely on <strong>rank-normalized inputs + probabilistic classification</strong> rather than raw continuous regression. Directly applicable as a <strong>duration/rates sleeve overlay</strong> in a multi-asset portfolio (complementing equity timing in Hull et al. 2024 and Micaletti 2022).</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> An XGBoost classifier trained on 6-month rolling ranks of 17 curve, vol, macro, credit, and gold-correlation indicators predicts 21-day 10Y UST yield direction with 65.4% OOS accuracy and delivers 6.7% vs. 2.3% annualized return in a 21-path monthly backtest (Jul 2023 – Sep 2026) <em>(pp. 1, 7–9, 14)</em>.</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Build the public-data FRED + <code>ZN</code>/<code>IEF</code> rolling-rank XGBoost MVP with a 21-day purged embargo and full 2015–2026 expanding walk-forward (explicitly including the 2021–2023 inflation shock).</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>High-value feature-engineering blueprint, needs stress-testing.</strong> Rolling-rank transformation + XGBoost + SHAP + 21-path evaluation is a very clean institutional design for rates, but the missing 2021–2023 period and undisclosed Sharpe/costs must be audited in our own backtest first.</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by US Treasuries, 10Y yields, XGBoost, SHAP, rolling ranks, HSBC DUSTIN.</td>
+<td>AI Draft / 2026-11-26</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture full 17-feature list, rank-vs-linear rationale, 21-path backtest, and 2021–2023 gap flag.</td>
+<td>AI Draft / 2026-11-26</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>Complete public FRED/ETF MVP specified with 21-day purge embargo and logistic baseline.</td>
+<td>AI Draft / 2026-11-26</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>needs_review</td>
+<td>Text, Table 20, and key metrics (6.7% vs 2.3%, 65.4% acc, 28% live) verified; exact chart numbers (Charts 18–19, 30–31) pending visual inspection.</td>
+<td>AI Draft / 2026-11-26</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<ul>
+<li><strong>Source Drive ID / version:</strong> <code>HSBC_Dustin Model for US Treasury</code> (HSBC Global Investment Research, 20 Sep 2026, in <code>00_Inbox</code>)</li>
+<li><strong>Schema version:</strong> 0.1.1</li>
+<li><strong>Changes / reviewer:</strong> v0.1 initial draft created 2026-11-26; pending human review.</li>
+</ul>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-04 21:59 UTC+8</footer>
+</body>
+</html>

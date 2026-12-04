@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>War Risk: Time Series and Cross-sectional Evidence from the Stock and Bond Markets — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Dat Mai, Kuntara Pukthuanthong</div><div class="meta-item"><strong>Date</strong>2022-08</div><div class="meta-item"><strong>Primary Topic</strong>Tail Risk &amp; Rare Disasters</div><div class="meta-item"><strong>Role</strong>alpha</div><div class="meta-item"><strong>Horizon</strong>monthly</div><div class="meta-item"><strong>Universe</strong>US Equities (1871–2019), Characteristics-Sorted &amp; ML Portfolios, US Government &amp; Corporate Bonds</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-warn" title="q3_testability: needs_review">Q3: needs_review</span> <span class="badge badge-warn" title="q4_traceability: needs_review">Q4: needs_review</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Seeded LDA (sLDA)</span><span class="tag">Partial Least Squares (PLS)</span><span class="tag">Rolling Topic Estimation</span><span class="tag">Factor-Mimicking Portfolio</span><span class="tag">OOS R2</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="war-risk-time-series-and-cross-sectional-evidence-from-the-stock-and-bond-markets">War Risk: Time Series and Cross-sectional Evidence from the Stock and Bond Markets</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Can investors' perceived probability of rare disasters (specifically <strong>War</strong> and <strong>Pandemic</strong>) and Shiller's 12 economic narratives—extracted causally from 7 million <em>New York Times</em> articles over 160 years—predict aggregate stock/bond returns out-of-sample and price the cross-section of equities?</p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> Yes—<strong>War</strong> is the dominant predictor, while economic narratives predict only in-sample. Over 1871–2019 (1,784 months), a 1-SD increase in the NYT <code>War</code> topic weight predicts <strong>+3.80%</strong> annualized next-month excess market return (in-sample $R^2 = 0.39\%$; <strong>+9.83%</strong> and <strong>$R^2 = 3.39\%$</strong> over the past 20 years), with positive out-of-sample $R^2_{\text{OS}}$ of <strong>0.09%</strong> overall and <strong>1.35%</strong> since 2000 (vs. -1.01% average for 40 Goyal–Welch predictors). A 14-narrative PLS index (82% correlated with War) lifts $R^2_{\text{OS}}$ to <strong>0.95%</strong> post-1950 and <strong>2.23%</strong> since 2000. In bonds, War positively predicts mid/long-term high-yield corporate bond returns and negatively predicts safe short-term Treasuries and IG bonds. Cross-sectionally, War innovations carry a <strong>negative risk premium</strong> (hedging assets earn lower expected returns) and price ML-based nonlinear portfolios as a solo factor with an <strong>$R^2$ of 54%</strong>. Results hold when extracted from the <em>Wall Street Journal</em> (600,000 articles) and after controlling for VIX, NVIX, EPU, and GPR.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> Two practical caveats stand out: (1) Full-sample $R^2_{\text{OS}}$ of <code>War</code> alone over 150 years is tiny (<strong>0.09%</strong>), with almost all economic magnitude concentrated post-2000 (<strong>1.35%</strong>); and (2) the sample ends in <strong>October 2019</strong> (pre-COVID, pre-Ukraine, pre-Middle East 2023–2026), making 2020–2026 an ideal clean out-of-sample test—especially since the paper finds <code>Pandemic</code> had negative PLS weight (-2.26%) before COVID hit.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> In time-varying rare disaster models (Barro, 2006; Gourio, 2008; Gabaix, 2012), empirical testing is normally blocked by small-sample bias because actual catastrophic wars are rare. Measuring <em>news attention</em> to War across 160 years proxies investors' perceived disaster probability. When perceived war risk spikes, risk-averse investors demand a higher equity risk premium and higher credit spreads on risky/high-yield bonds (predicting higher subsequent returns), while bidding up safe havens (short-term Treasuries and IG bonds, lowering their subsequent returns). Cross-sectionally, stocks that perform well when War risk rises act as <strong>disaster hedges</strong>, so investors accept lower expected returns (negative price of War risk).</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> Economically, this is a <strong>geopolitical risk-premium harvesting</strong> story rather than a crash-avoidance signal: rising War attention predicts <em>higher</em> forward equity and HY bond returns (buying fear / risk-premium expansion), while safe Treasuries earn <em>lower</em> forward returns. Because the NYT <code>War</code> index is highly persistent (monthly AR(1) = <strong>0.848</strong>, Table 2), its cross-sectional factor relies on <strong>innovations</strong> ($\Delta \text{War}$) rather than levels—making the exact innovation filter and factor-mimicking portfolio construction critical for live tradability.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Text Corpus &amp; Sample <em>(pp. 4–5, Table 2)</em>:</strong>
+  * Primary: ~7,000,000 <em>New York Times</em> articles across all sections (1851–2019; 10-year initial training from 1861; empirical sample <strong>Jan 1871 – Oct 2019</strong>, $N = 1,784$ months).
+  * Robustness: ~600,000 <em>Wall Street Journal</em> articles.
+* <strong>Topic Extraction — Rolling Seeded LDA (sLDA) <em>(pp. 3–4)</em>:</strong>
+  * Extracts <strong>14 predefined topics</strong>: 12 economic narratives reclassified from Shiller (2019) (<code>Panic</code>, <code>Confidence</code>, <code>Saving</code>, <code>Consumption</code>, <code>Money</code>, <code>Tech</code>, <code>Real estate boom</code>, <code>Real estate bust</code>, <code>Stock bubble</code>, <code>Stock crash</code>, <code>Boycott</code>, <code>Wage</code>) plus 2 disaster topics (<code>War</code>, <code>Pandemic</code>).
+  * Uses <strong>seed words</strong> to guide convergence while letting co-occurrences adapt to semantic drift over a <strong>rolling 10-year window</strong> of past news only (preventing look-ahead bias).
+  * Aggregates article-level topic weights into monthly attention time series (Table 2: <code>War</code> mean = 9.71%, SD = 3.73%, AC(1) = 84.84%).
+* <strong>Composite Narrative Index — Two-Step PLS <em>(pp. 5–6, Table 2)</em>:</strong>
+  * Combines all 14 narratives via Kelly &amp; Pruitt (2013, 2015) Partial Least Squares; heavily dominated by <code>War</code> (PLS weight +5.22, correlation <strong>82.09%</strong> with War).
+* <strong>Empirical Tests <em>(pp. 6–8, 10–11)</em>:</strong>
+  * <em>Time-series:</em> Expanding-window OLS (<code>War</code>) and PLS predictive regressions for 1-month (and up to 3-year) equity excess returns and Treasury/corporate bond excess returns; evaluated via $R^2_{\text{OS}}$ vs. expanding historical mean.
+  * <em>Cross-section:</em> Innovations in <code>War</code> and its factor-mimicking portfolio tested on characteristics-sorted and ML-based nonlinear portfolios.
+* <strong>Unresolved extraction details:</strong> Exact seed-word lists for the 14 topics, exact factor-mimicking portfolio weights, exact bond-maturity regression coefficients, and net-of-cost trading strategy Sharpe ratios are <code>Pending source verification</code>.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>War</code> 1-Month Equity Predictability (In-Sample)</td>
+<td>1-SD → <strong>+3.80%/yr</strong> ($R^2 = 0.39\%$, 1871–2019); <strong>+9.83%/yr</strong> ($R^2 = 3.39\%$, last 20 yrs)</td>
+<td>Significant in both 1871–1949 &amp; 1950–2019; beats 40 Goyal–Welch avg IS $R^2$ (0.73%)</td>
+<td>Sec. 1, p. 5</td>
+</tr>
+<tr>
+<td><code>War</code> Out-of-Sample $R^2_{\text{OS}}$ (OLS)</td>
+<td><strong>0.09%</strong> (full expanding OOS); <strong>1.35%</strong> (since 2000)</td>
+<td>Beats 40 Goyal–Welch predictors avg $R^2_{\text{OS}}$ (-1.01%)</td>
+<td>Sec. 1, p. 6</td>
+</tr>
+<tr>
+<td>14-Narrative <code>PLS</code> Index (IS &amp; OOS)</td>
+<td>IS: slope <strong>+6.07%</strong> ($R^2=1.07\%$) full; <strong>+12.17%</strong> ($R^2=5.42\%$) last 20 yrs. OOS $R^2_{\text{OS}}$: <strong>0.95%</strong> (post-1950), <strong>2.23%</strong> (last 20 yrs)</td>
+<td>82.09% corr with <code>War</code>; Shiller-only PLS has insignificant $R^2_{\text{OS}}$</td>
+<td>Sec. 1, pp. 5–7; Table 2, p. 55</td>
+</tr>
+<tr>
+<td>Bond Market Predictability</td>
+<td>Positively predicts <strong>mid/long-term HY corporate bonds</strong>; negatively predicts <strong>short-term Gov &amp; IG bonds</strong></td>
+<td>Consistent with Gabaix (2012) disaster-risk model</td>
+<td>Sec. 1, p. 7</td>
+</tr>
+<tr>
+<td>Cross-Sectional Pricing (Solo Factor)</td>
+<td>Negative risk premium; prices ML-based nonlinear portfolios with <strong>$R^2 = 54\%$</strong></td>
+<td>Outperforms some multifactor benchmarks; robust to NVIX &amp; GPR controls</td>
+<td>Abstract, p. 1; pp. 7, 11</td>
+</tr>
+<tr>
+<td>Persistence &amp; Summary Stats (<code>War</code>)</td>
+<td>Mean <strong>9.71%</strong>, SD <strong>3.73%</strong>, AR(1) <strong>84.84%</strong></td>
+<td>Jan 1871 – Oct 2019 ($N = 1,784$ months)</td>
+<td>Table 2, p. 55</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* Computing sLDA over 7M NYT + 600k WSJ articles is computationally prohibitive for standard setups.
+* Economic narratives (Shiller's 12 topics) fail to deliver significant out-of-sample $R^2_{\text{OS}}$.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Pre-2020 Sample Cutoff (True Post-Publication Test Available):</strong> Because the sample ends in October 2019, the 2020–2026 period (COVID, Russia–Ukraine, Middle East/Iran tensions) provides an ideal, untouched out-of-sample test of whether War risk still positively predicts 1-month equity and HY returns.
+2. <strong>Low Full-Sample $R^2_{\text{OS}}$ &amp; Persistence Risk:</strong> <code>War</code> has AR(1) = 0.85 and only 0.09% full-sample $R^2_{\text{OS}}$; high predictor persistence can inflate Stambaugh-style predictive $t$-stats if not rigorously adjusted, and the sharp jump in $R^2_{\text{OS}}$ post-2000 (1.35%) coincides with only ~20 years of monthly data.
+3. <strong>Practical Tradability of Cross-Sectional Factor:</strong> The paper emphasizes asset-pricing $R^2$ (54% on ML nonlinear portfolios), not net-of-cost Sharpe ratios of a tradable War-beta long-short portfolio (which may load heavily on defense/energy vs. travel/tech sectors).</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Monthly spikes in a transparent, public geopolitical/war-risk index (either the authors' published War index from <code>kuntara.net</code> extended or proxied by Caldara–Iacoviello's public monthly <strong>GPR / GPR Acts</strong> index) positively predict 1-month-ahead excess returns on <strong>US equities (<code>SPY</code>) and High-Yield bonds (<code>HYG</code>)</strong> relative to <strong>short-term Treasuries (<code>SHY</code>)</strong>—and stocks with low/negative War-innovation betas outperform high War-beta stocks cross-sectionally.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> <code>SPY</code> (US equities), <code>HYG</code>/<code>JNK</code> (HY corporate bonds), <code>LQD</code> (IG corporate), <code>SHY</code> (1–3Y Treasuries), <code>BIL</code> (cash). Signal proxy: authors' <code>War</code> series (via <code>kuntara.net</code> through 2019) + public monthly Caldara–Iacoviello <strong>Geopolitical Risk (GPR)</strong> index (<code>matteoiacoviello.com/gpr.htm</code>, updated monthly through 2026) or a lightweight rolling LLM/keyword War-attention index on public news headlines.</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> Compute end-of-month <code>War</code> / <code>GPR</code> level (and AR(1) innovation) using strictly published month-$t$ news; execute allocation shift at $t+1$ close.</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Long-only tactical sleeve (<code>SPY</code> or <code>HYG</code> vs. <code>SHY</code>) with continuous weight scaled by expanding-window z-score of War/GPR (capped $[0\%, 100\%]$ or $[50\%, 150\%]$); charge 5–10 bps one-way ETF transaction cost.</li>
+<li><strong>Deviations from paper:</strong> Uses public GPR (and/or authors' downloadable series) instead of re-estimating 7M-article sLDA from scratch; evaluates <strong>2020–2026</strong> as a strict post-paper OOS test.</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> Does a causal monthly <code>War</code> / <code>GPR</code> risk-premium timing rule (tilting into <code>SPY</code> and <code>HYG</code> vs. <code>SHY</code> when perceived war risk is elevated) generate positive $R^2_{\text{OS}}$ and beat buy-and-hold <code>SPY</code>/<code>HYG</code> on risk-adjusted return over 2000–2026 (including strict post-paper 2020–2026)? ($H_0: R^2_{\text{OS}} \le 0$ and $\text{Sharpe}_{\text{War-TAA}} \le \text{Sharpe}_{\text{B\&amp;H}}$).</li>
+<li><strong>Market-data proxy and sample:</strong> Monthly <code>SPY</code>, <code>HYG</code>, <code>LQD</code>, <code>SHY</code> total returns + public <code>GPR</code> (and <code>kuntara.net</code> War index where overlapping), <strong>1990–2026</strong> (expanding OOS <strong>2000–2026</strong>, splitting 2000–2019 vs. 2020–2026).</li>
+<li><strong>Signal and parameter specification:</strong> Expanding-window OLS regression $r_{t+1} = \alpha_t + \beta_t \text{War}_t + \varepsilon_{t+1}$; map predicted excess return to risk-asset weight $w_t \in [0, 1]$ (or tilt $\pm 25\%$ around a 60/40 baseline). Also test the bond spread trade: long <code>HYG</code> / short <code>LQD</code> (or <code>SHY</code>) conditioned on high War risk.</li>
+<li><strong>Benchmark and position rule:</strong> Compare against (a) expanding historical mean (for $R^2_{\text{OS}}$), (b) buy-and-hold <code>SPY</code> / <code>HYG</code>, and (c) VIX-based fear-buying rule (to confirm War risk is distinct from VIX).</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> Strictly expanding-window OLS; $t+1$ close execution; no hindsight threshold tuning.</li>
+<li><strong>Costs and primary metrics:</strong> $R^2_{\text{OS}}$, net Sharpe, MaxDD, CAPM $\alpha$/$\beta$, and standalone 2020–2026 OOS performance.</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue:</em> Positive $R^2_{\text{OS}} &gt; 0.5\%$ across 2000–2026 <em>including</em> positive OOS performance in 2020–2026, with incremental alpha after controlling for VIX.</li>
+<li><em>Stop / Kill:</em> If <code>GPR</code> / <code>War</code> $R^2_{\text{OS}}$ turns negative in 2020–2026 or is fully subsumed by simple VIX level/change.</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued</strong> — re-running rolling sLDA on 7M full-text NYT articles is computationally prohibitive; authors publish the resulting <code>War</code> and <code>PLS</code> time series on <code>kuntara.net</code>.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence:</em> Grounded in Barro (2006, 2009), Gabaix (2012), Gourio (2008) rare-disaster models; benchmarked against Manela &amp; Moreira (2017) NVIX, Baker et al. (2016) EPU, and Caldara &amp; Iacoviello (2022) GPR.</li>
+<li><em>Proposal:</em> Same co-author (<strong>Kuntara Pukthuanthong</strong>) as <strong>Bai &amp; Pukthuanthong (2026)</strong> (<em>ML Classification</em>). Also directly complements the Tail Risk papers in <code>02_Wiki/Papers</code> (e.g., Bhansali &amp; Davis 2010): while tail-hedging papers focus on paying for crash protection, Mai &amp; Pukthuanthong show that <em>elevated War-news attention</em> actually marks <strong>higher subsequent expected returns</strong> on equities and HY credit (buying risk premia when fear is priced in).</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> A rolling 10-year sLDA <code>War</code> attention index extracted from 7M NYT articles positively predicts US equity excess returns in- and out-of-sample ($R^2_{\text{OS}} = 1.35\%$ since 2000; PLS $2.23\%$), positively predicts HY bonds while negatively predicting safe Treasuries/IG, and prices nonlinear equity portfolios with a negative risk premium ($R^2 = 54\%$).</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Run a clean 2020–2026 post-publication OOS test on <code>SPY</code>/<code>HYG</code>/<code>SHY</code> using public <code>GPR</code> (and the authors' published series) controlling for VIX.</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>Strong empirical asset-pricing paper with an immediately testable macro/credit risk-premium signal.</strong> Worth testing as a geopolitical fear/risk-premium input alongside VIX and credit spreads.</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by war risk, rare disasters, sLDA, PLS, stocks, HY/IG bonds, NYT/WSJ.</td>
+<td>AI Draft / 2026-11-27</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture sLDA/PLS methodology, stock &amp; bond signs, cross-sectional negative premium, and 2019 cutoff caveat.</td>
+<td>AI Draft / 2026-11-27</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>needs_review</td>
+<td>Clean public GPR/ETF MVP specified; exact seed-word list and factor-mimicking weights pending full-PDF read.</td>
+<td>AI Draft / 2026-11-27</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>needs_review</td>
+<td>Abstract, Sec. 1, and Table 2 verified; bond regression tables and cross-sectional Tables 11–12 pending full-PDF verification.</td>
+<td>AI Draft / 2026-11-27</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<ul>
+<li><strong>Source Drive ID / version:</strong> <code>War Risk Time Series and Cross-sectional Evidence from the Stock and Bond Markets.pdf 的副本</code> (Dat Mai &amp; Kuntara Pukthuanthong, August 2022, in <code>00_Inbox</code>)</li>
+<li><strong>Schema version:</strong> 0.1.1</li>
+<li><strong>Changes / reviewer:</strong> v0.1 initial draft created 2026-11-27; pending human review.</li>
+</ul>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-04 21:59 UTC+8</footer>
+</body>
+</html>

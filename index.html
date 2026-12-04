@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      Quant Research Vault
+      <span class="pill">L0–L7 Paper Wiki</span>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Quant Research Paper Summaries</h1>
+      <p>Automated daily synthesis of quantitative finance papers from Google Drive (L0–L7 schema, empirical tables, and reduced-form lab proposals).</p>
+      <div class="stats-row">
+        <div class="stat-chip"><strong>32</strong> Papers</div>
+        <div class="stat-chip"><strong>18</strong> Primary Topics</div>
+        <div class="stat-chip"><strong>1</strong> Topic Wikis</div>
+        <div class="stat-chip">Last updated: <strong>2026-12-04 21:59 UTC+8</strong></div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <input id="searchBox" class="search-input" type="search" placeholder="Search titles, authors, methods, universes, or findings...">
+      <select id="roleFilter" class="select-input">
+        <option value="ALL">All Roles</option><option value="Crash forecasting">Crash forecasting</option><option value="Hedging / credit">Hedging / credit</option><option value="Hedging / redeployment">Hedging / redeployment</option><option value="Macro tail forecasting">Macro tail forecasting</option><option value="Measurement / pricing">Measurement / pricing</option><option value="Portfolio construction">Portfolio construction</option><option value="alpha">alpha</option><option value="hedge / implementation">hedge / implementation</option><option value="hedge / portfolio overlay">hedge / portfolio overlay</option><option value="method">method</option><option value="portfolio construction">portfolio construction</option><option value="regime / portfolio overlay">regime / portfolio overlay</option><option value="risk">risk</option><option value="risk constraint / overlay">risk constraint / overlay</option><option value="risk evaluation / hedge">risk evaluation / hedge</option><option value="risk factor / forecasting">risk factor / forecasting</option>
+      </select>
+    </div>
+
+    <div class="topic-pills" id="topicPills">
+      <button class="topic-pill active" data-topic="ALL">All Topics</button><button class="topic-pill" data-topic="Machine Learning &amp; Cross-Sectional Alpha">Machine Learning &amp; Cross-Sectional Alpha</button><button class="topic-pill" data-topic="Multi-Asset Diversification &amp; Copula Regimes">Multi-Asset Diversification &amp; Copula Regimes</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Asset Allocation">Portfolio Construction &amp; Asset Allocation</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Matrix Dynamics">Portfolio Construction &amp; Matrix Dynamics</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Tail Risk Control">Portfolio Construction &amp; Tail Risk Control</button><button class="topic-pill" data-topic="Rates &amp; Fixed Income Alpha">Rates &amp; Fixed Income Alpha</button><button class="topic-pill" data-topic="Tactical Asset Allocation &amp; Market Timing">Tactical Asset Allocation &amp; Market Timing</button><button class="topic-pill" data-topic="Tail Risk">Tail Risk</button><button class="topic-pill" data-topic="Tail Risk &amp; Asset Pricing">Tail Risk &amp; Asset Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Option Pricing">Tail Risk &amp; Option Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Rare Disasters">Tail Risk &amp; Rare Disasters</button><button class="topic-pill" data-topic="Tail Risk Forecasting">Tail Risk Forecasting</button><button class="topic-pill" data-topic="Tail Risk Hedging">Tail Risk Hedging</button><button class="topic-pill" data-topic="Tail Risk Hedging / Measurement">Tail Risk Hedging / Measurement</button><button class="topic-pill" data-topic="Tail Risk Measurement &amp; Pricing">Tail Risk Measurement &amp; Pricing</button><button class="topic-pill" data-topic="Uncategorized">Uncategorized</button><button class="topic-pill" data-topic="Volatility Markets &amp; Tail Behavior">Volatility Markets &amp; Tail Behavior</button><button class="topic-pill" data-topic="statarb">statarb</button>
+    </div>
+
+    <div class="section-title">
+      <span>Paper Summaries (<span id="visibleCount">32</span> / 32)</span>
+    </div>
+    <section class="grid" id="paperGrid">
+      
+            <article class="card paper-card"
+              data-topic="Portfolio Construction &amp; Matrix Dynamics"
+              data-role="portfolio construction"
+              data-year="2026"
+              data-search="are three matrices all you need to beat the market? observable matrix dynamics for portfolio optimization igor halperin portfolio construction &amp; matrix dynamics markov chains information theory covariance alternatives s&amp;p 500 equities geodesic distance matrix markov transition matrix conditional logit transfer entropy entropy production residual distance diversification s&amp;p 500 equities (plus crsp daily panel 2015–2024 for volume/turnover study) 2026 question: can dynamic equity portfolio optimization beat the s&amp;p 500, minimum-variance, and maximum-diversification benchmarks using only daily prices, volumes, and market caps—represented by three fixed-size matrices with no covariance matrix inversion and no black-box ml? (p...">
+              <div class="card-meta">
+                <span>2026</span>
+                <span>· portfolio construction</span>
+                <span>· monthly</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Halperin_2026_Three_Matrices_OMD_Portfolio_v0.1.1.html">Are Three Matrices All You Need To Beat the Market? Observable Matrix Dynamics for Portfolio Optimization</a></h3>
+              <div class="card-authors">Igor Halperin</div>
+              <p class="card-summary">Question: Can dynamic equity portfolio optimization beat the S&amp;P 500, minimum-variance, and maximum-diversification benchmarks using only daily prices, volumes, and market caps—represented by three fixed-size matrices with no covariance matrix inversion and no black-box ML? (p...</p>
+              <div class="tags"><span class="tag topic">Portfolio Construction &amp; Matrix Dynamics</span><span class="tag">Geodesic Distance Matrix</span><span class="tag">Markov Transition Matrix</span><span class="tag">Conditional Logit</span><span class="tag">Transfer Entropy</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Multi-Asset Diversification &amp; Copula Regimes"
+              data-role="portfolio construction"
+              data-year="2016"
+              data-search="diversifying portfolios of u.s. stocks with crude oil and natural gas: a regime-dependent optimization with several risk measures hayette gatfaoui multi-asset diversification &amp; copula regimes energy commodities (wti oil &amp; natural gas) portfolio optimization tail risk &amp; semi-variance variance regimes time-varying multivariate copula clayton / gumbel / frank / student-t / gauss copulas variance breakpoints semi-variance optimization tail-risk optimization s&amp;p 500 index, wti crude oil, henry hub natural gas (1997–2013) 2016 question: when diversifying a u.s. equity portfolio (s&amp;p 500) with wti crude oil and henry hub natural gas across shifting volatility and copula-dependence regimes, which risk objective—variance, semi-variance, or tail risk—delivers the best risk-return tradeoff? author-report...">
+              <div class="card-meta">
+                <span>2016</span>
+                <span>· portfolio construction</span>
+                <span>· daily / regime-switching</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Gatfaoui_2016_US_Stocks_Oil_Gas_Copula_Regimes_v0.1.1.html">Diversifying portfolios of U.S. stocks with crude oil and natural gas: A regime-dependent optimization with several risk measures</a></h3>
+              <div class="card-authors">Hayette Gatfaoui</div>
+              <p class="card-summary">Question: When diversifying a U.S. equity portfolio (S&amp;P 500) with WTI crude oil and Henry Hub natural gas across shifting volatility and copula-dependence regimes, which risk objective—variance, semi-variance, or tail risk—delivers the best risk-return tradeoff? Author-report...</p>
+              <div class="tags"><span class="tag topic">Multi-Asset Diversification &amp; Copula Regimes</span><span class="tag">Time-Varying Multivariate Copula</span><span class="tag">Clayton / Gumbel / Frank / Student-t / Gauss Copulas</span><span class="tag">Variance Breakpoints</span><span class="tag">Semi-Variance Optimization</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Volatility Markets &amp; Tail Behavior"
+              data-role="risk"
+              data-year="2012"
+              data-search="heterogeneity in beliefs and volatility tail behavior gurdip bakshi, dilip madan, george panayotov volatility markets &amp; tail behavior vix options pricing kernel heterogeneous beliefs left-tail volatility non-monotonic pricing kernel cara utility zero-net-supply equilibrium pairwise bootstrap patton-timmermann mr/up/down tests cboe vix options &amp; front-month vix futures (03/2006–07/2011, 64 months) 2012 question: does the pricing kernel in the volatility dimension rise monotonically with volatility (as standard risk-aversion and continuous-time diffusion models imply), or does investor belief heterogeneity cause the pricing density $q$ to dominate the physical density $p$ in...">
+              <div class="card-meta">
+                <span>2012</span>
+                <span>· risk</span>
+                <span>· monthly (28-day VIX options)</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Bakshi_Madan_Panayotov_2012_Volatility_Tail_Behavior_v0.1.1.html">Heterogeneity in Beliefs and Volatility Tail Behavior</a></h3>
+              <div class="card-authors">Gurdip Bakshi, Dilip Madan, George Panayotov</div>
+              <p class="card-summary">Question: Does the pricing kernel in the volatility dimension rise monotonically with volatility (as standard risk-aversion and continuous-time diffusion models imply), or does investor belief heterogeneity cause the pricing density $Q$ to dominate the physical density $P$ in...</p>
+              <div class="tags"><span class="tag topic">Volatility Markets &amp; Tail Behavior</span><span class="tag">Non-Monotonic Pricing Kernel</span><span class="tag">CARA Utility</span><span class="tag">Zero-Net-Supply Equilibrium</span><span class="tag">Pairwise Bootstrap</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Machine Learning &amp; Cross-Sectional Alpha"
+              data-role="method"
+              data-year="2026"
+              data-search="machine learning classification and portfolio construction: does the loss function matter? yang bai, kuntara pukthuanthong machine learning &amp; cross-sectional alpha portfolio construction loss functions empirical asset pricing cross-entropy mse gbt random forest neural network stacking ensemble multinomial logistic regression spanning tests us common equities (nyse, amex, nasdaq; crsp/compustat) 2026 question: holding data, features, and model architecture strictly constant, does training ml models as cross-sectional return-decile classifiers (cross-entropy loss) outperform standard regressors (mean squared error loss) for long-short portfolio construction? (pp. 1–2) autho...">
+              <div class="card-meta">
+                <span>2026</span>
+                <span>· method</span>
+                <span>· monthly</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Bai_Pukthuanthong_2026_ML_Classification_Loss_Function_v0.1.1.html">Machine Learning Classification and Portfolio Construction: Does the Loss Function Matter?</a></h3>
+              <div class="card-authors">Yang Bai, Kuntara Pukthuanthong</div>
+              <p class="card-summary">Question: Holding data, features, and model architecture strictly constant, does training ML models as cross-sectional return-decile classifiers (cross-entropy loss) outperform standard regressors (mean squared error loss) for long-short portfolio construction? (pp. 1–2) Autho...</p>
+              <div class="tags"><span class="tag topic">Machine Learning &amp; Cross-Sectional Alpha</span><span class="tag">Cross-Entropy</span><span class="tag">MSE</span><span class="tag">GBT</span><span class="tag">Random Forest</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Rates &amp; Fixed Income Alpha"
+              data-role="alpha"
+              data-year="2026"
+              data-search="meet dustin: new ml model to predict 10y ust yield shifts thomas devlin, dhiraj narula, shiva joon, mark mcdonald, yuning bai, duncan toms, max kettner rates &amp; fixed income alpha machine learning explainable ai (shap) macro regimes us treasuries xgboost binary classification rolling rank features shap multi-path backtest us 10-year treasury yields / 10y us treasury index (spbdu1bt) 2026 question: can a non-linear gradient-boosted tree model (xgboost) trained on 6-month rolling ranks of yield-curve momentum, volatility, macro surprises, credit spreads, and gold correlations predict the 1-month (21-day) direction of 10-year us treasury yields—and remain explain...">
+              <div class="card-meta">
+                <span>2026</span>
+                <span>· alpha</span>
+                <span>· monthly</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/HSBC_2026_Meet_DUSTIN_US_Treasury_ML_v0.1.1.html">Meet DUSTIN: New ML model to predict 10Y UST yield shifts</a></h3>
+              <div class="card-authors">Thomas Devlin, Dhiraj Narula, Shiva Joon, Mark McDonald, Yuning Bai, Duncan Toms, Max Kettner</div>
+              <p class="card-summary">Question: Can a non-linear gradient-boosted tree model (XGBoost) trained on 6-month rolling ranks of yield-curve momentum, volatility, macro surprises, credit spreads, and gold correlations predict the 1-month (21-day) direction of 10-year US Treasury yields—and remain explain...</p>
+              <div class="tags"><span class="tag topic">Rates &amp; Fixed Income Alpha</span><span class="tag">XGBoost</span><span class="tag">Binary Classification</span><span class="tag">Rolling Rank Features</span><span class="tag">SHAP</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tactical Asset Allocation &amp; Market Timing"
+              data-role="alpha"
+              data-year="2024"
+              data-search="micro alphas blair hull, petra bakosova, françois cocquemas, euan sinclair, petri fast tactical asset allocation &amp; market timing equity risk premium machine learning weak signals regularization elastic net lasso ridge expanding window 5-fold cross-validation feature transformation us equities (spy excess return over fed funds rate) 2024 question: rather than searching for single, permanently significant predictors of the equity risk premium (the goyal–welch bar), can aggregating many individually weak, noisy signals (&quot;micro alphas&quot;) via annual feature transformations and a monthly-refitted elastic net outperf...">
+              <div class="card-meta">
+                <span>2024</span>
+                <span>· alpha</span>
+                <span>· daily</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Hull_et_al_2024_Micro_Alphas_v0.1.1.html">Micro Alphas</a></h3>
+              <div class="card-authors">Blair Hull, Petra Bakosova, François Cocquemas, Euan Sinclair, Petri Fast</div>
+              <p class="card-summary">Question: Rather than searching for single, permanently significant predictors of the equity risk premium (the Goyal–Welch bar), can aggregating many individually weak, noisy signals (&quot;micro alphas&quot;) via annual feature transformations and a monthly-refitted elastic net outperf...</p>
+              <div class="tags"><span class="tag topic">Tactical Asset Allocation &amp; Market Timing</span><span class="tag">Elastic Net</span><span class="tag">LASSO</span><span class="tag">Ridge</span><span class="tag">Expanding Window</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk &amp; Asset Pricing"
+              data-role="risk"
+              data-year="2023"
+              data-search="tail risk k. victor chow, jiahao gu, zhan wang tail risk &amp; asset pricing low-beta anomaly equity premium puzzle higher moments portfolio construction swap-variance (swv) tail / cotail risk-indifference curve (ric) mean-variance-tail (mvt) second-order stochastic dominance (ssd) bootstrap us equities (crsp historical panel, 1927–recent) 2023 question: can a single closed-form summary statistic aggregating variance and all higher moments—swap-variance (swv) and its residual tail component (tail)—unify left- and right-tail risk premia in expected utility theory, resolve the equity premium puzzle, and explain the low...">
+              <div class="card-meta">
+                <span>2023</span>
+                <span>· risk</span>
+                <span>· daily / annual</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Chow_Gu_Wang_Tail_Risk_SWV_v0.1.1.html">Tail Risk</a></h3>
+              <div class="card-authors">K. Victor Chow, Jiahao Gu, Zhan Wang</div>
+              <p class="card-summary">Question: Can a single closed-form summary statistic aggregating variance and all higher moments—swap-variance (SWV) and its residual tail component (TAIL)—unify left- and right-tail risk premia in expected utility theory, resolve the equity premium puzzle, and explain the low...</p>
+              <div class="tags"><span class="tag topic">Tail Risk &amp; Asset Pricing</span><span class="tag">Swap-Variance (SWV)</span><span class="tag">TAIL / COTAIL</span><span class="tag">Risk-Indifference Curve (RIC)</span><span class="tag">Mean-Variance-TAIL (MVT)</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk &amp; Option Pricing"
+              data-role="risk"
+              data-year="2021"
+              data-search="tail risk, almost stochastic dominance and index option anomalies michal czerwonko, russell davidson, stylianos perrakis tail risk &amp; option pricing almost stochastic dominance (asd) s&amp;p 500 index options market frictions &amp; bid-ask spreads volatility risk premium second-order asd (ε-assd) stochastic dominance bounds vertical put spreads short straddles bootstrap inference cboe margin constraints s&amp;p 500 index options (1990.01–2019.07, 354 monthly cross-sections) 2021 question: are s&amp;p 500 out-of-the-money (otm) puts and at-the-money (atm) straddles genuinely overpriced once realistic bid-ask spreads, cboe margin rules, put-call market segmentation, and investor left-tail risk aversion are evaluated via almost stochastic dominance (asd)? au...">
+              <div class="card-meta">
+                <span>2021</span>
+                <span>· risk</span>
+                <span>· weekly / monthly (7d, 14d, 28d)</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Czerwonko_Davidson_Perrakis_2021_ASD_Index_Options_v0.1.1.html">Tail Risk, Almost Stochastic Dominance and Index Option Anomalies</a></h3>
+              <div class="card-authors">Michal Czerwonko, Russell Davidson, Stylianos Perrakis</div>
+              <p class="card-summary">Question: Are S&amp;P 500 out-of-the-money (OTM) puts and at-the-money (ATM) straddles genuinely overpriced once realistic bid-ask spreads, CBOE margin rules, put-call market segmentation, and investor left-tail risk aversion are evaluated via Almost Stochastic Dominance (ASD)? Au...</p>
+              <div class="tags"><span class="tag topic">Tail Risk &amp; Option Pricing</span><span class="tag">Second-Order ASD (ε-ASSD)</span><span class="tag">Stochastic Dominance Bounds</span><span class="tag">Vertical Put Spreads</span><span class="tag">Short Straddles</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Portfolio Construction &amp; Asset Allocation"
+              data-role="portfolio construction"
+              data-year="2026"
+              data-search="the total portfolio approach: from whiteboard to execution brian payne, lucas laskey portfolio construction &amp; asset allocation total portfolio approach (tpa) factor budgeting private markets &amp; evergreen funds institutional governance risk-factor lens reverse optimization reference portfolio marginal risk contribution completion portfolios global multi-asset (public equities, sovereign bonds, ig/hy credit, tips, commodities, private markets) 2026 question: beyond institutional buzzwords, what is genuinely new about the total portfolio approach (tpa) relative to strategic asset allocation (saa), how do you operationalize it through a factor lens and governance model, and how do rising evergreen private funds reshape tpa...">
+              <div class="card-meta">
+                <span>2026</span>
+                <span>· portfolio construction</span>
+                <span>· long-term / dynamic</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/BCA_Payne_Laskey_2026_Total_Portfolio_Approach_v0.1.1.html">The Total Portfolio Approach: From Whiteboard To Execution</a></h3>
+              <div class="card-authors">Brian Payne, Lucas Laskey</div>
+              <p class="card-summary">Question: Beyond institutional buzzwords, what is genuinely new about the Total Portfolio Approach (TPA) relative to Strategic Asset Allocation (SAA), how do you operationalize it through a factor lens and governance model, and how do rising evergreen private funds reshape TPA...</p>
+              <div class="tags"><span class="tag topic">Portfolio Construction &amp; Asset Allocation</span><span class="tag">Risk-Factor Lens</span><span class="tag">Reverse Optimization</span><span class="tag">Reference Portfolio</span><span class="tag">Marginal Risk Contribution</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk &amp; Rare Disasters"
+              data-role="alpha"
+              data-year="2022"
+              data-search="war risk: time series and cross-sectional evidence from the stock and bond markets dat mai, kuntara pukthuanthong tail risk &amp; rare disasters nlp / news narratives equity risk premium cross-sectional asset pricing corporate &amp; sovereign bonds seeded lda (slda) partial least squares (pls) rolling topic estimation factor-mimicking portfolio oos r2 us equities (1871–2019), characteristics-sorted &amp; ml portfolios, us government &amp; corporate bonds 2022 question: can investors&#x27; perceived probability of rare disasters (specifically war and pandemic) and shiller&#x27;s 12 economic narratives—extracted causally from 7 million new york times articles over 160 years—predict aggregate stock/bond returns out-of-sample and price the cross...">
+              <div class="card-meta">
+                <span>2022</span>
+                <span>· alpha</span>
+                <span>· monthly</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Mai_Pukthuanthong_2022_War_Risk_Stocks_Bonds_v0.1.1.html">War Risk: Time Series and Cross-sectional Evidence from the Stock and Bond Markets</a></h3>
+              <div class="card-authors">Dat Mai, Kuntara Pukthuanthong</div>
+              <p class="card-summary">Question: Can investors&#x27; perceived probability of rare disasters (specifically War and Pandemic) and Shiller&#x27;s 12 economic narratives—extracted causally from 7 million New York Times articles over 160 years—predict aggregate stock/bond returns out-of-sample and price the cross...</p>
+              <div class="tags"><span class="tag topic">Tail Risk &amp; Rare Disasters</span><span class="tag">Seeded LDA (sLDA)</span><span class="tag">Partial Least Squares (PLS)</span><span class="tag">Rolling Topic Estimation</span><span class="tag">Factor-Mimicking Portfolio</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Uncategorized"
+              data-role=""
+              data-year="2023"
+              data-search="clenow (2023) — trend following, portfolio construction &amp; risk control  uncategorized    2023 1. the core 2023 signal model is ema50/ema100 as trend filter, combined with 100-day closing-price breakout entries and 50-day opposing closing-price exits (p. 74). the base risk factor is 15bp of equity for the target daily per-position atr move. 2. risk is normalized per tra...">
+              <div class="card-meta">
+                <span>2023</span>
+                
+                
+                
+              </div>
+              <h3><a href="papers/Clenow_2023_Trend_Following_Portfolio_Risk_v0.1.html">Clenow (2023) — Trend Following, Portfolio Construction &amp; Risk Control</a></h3>
+              
+              <p class="card-summary">1. The core 2023 signal model is EMA50/EMA100 as trend filter, combined with 100-day closing-price breakout entries and 50-day opposing closing-price exits (p. 74). The base risk factor is 15bp of equity for the target daily per-position ATR move. 2. Risk is normalized per tra...</p>
+              <div class="tags"><span class="tag topic">Uncategorized</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role=""
+              data-year="2016"
+              data-search="tales of tails: jumps in currency markets suzanne s. lee; minho wang tail risk fx jumps   2016 research question: can the paper&#x27;s identified downside-tail mechanism matter to risk management? source-reported finding: authors find intraday jump clustering and jump relationships with u.s. macro news, notably fomc announcements (abstract and introduction). caution: the sou...">
+              <div class="card-meta">
+                <span>2016</span>
+                
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Lee_Wang_2016_v0.1.1.html">Tales of Tails: Jumps in Currency Markets</a></h3>
+              <div class="card-authors">Suzanne S. Lee; Minho Wang</div>
+              <p class="card-summary">Research question: Can the paper&#x27;s identified downside-tail mechanism matter to risk management? Source-reported finding: Authors find intraday jump clustering and jump relationships with U.S. macro news, notably FOMC announcements (Abstract and Introduction). Caution: The sou...</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role=""
+              data-year="2021"
+              data-search="tail risk, almost stochastic dominance and index option anomalies michal czerwonko; russell davidson; stylianos perrakis tail risk option pricing   2021 research question: can the paper&#x27;s identified downside-tail mechanism matter to risk management? source-reported finding: the authors report that most apparent option-overpricing puzzles disappear with these considerations (abstract). caution: the source results are not tradin...">
+              <div class="card-meta">
+                <span>2021</span>
+                
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Czerwonko_Davidson_Perrakis_2021_v0.1.1.html">Tail Risk, Almost Stochastic Dominance and Index Option Anomalies</a></h3>
+              <div class="card-authors">Michal Czerwonko; Russell Davidson; Stylianos Perrakis</div>
+              <p class="card-summary">Research question: Can the paper&#x27;s identified downside-tail mechanism matter to risk management? Source-reported finding: The authors report that most apparent option-overpricing puzzles disappear with these considerations (Abstract). Caution: The source results are not tradin...</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role=""
+              data-year="n.d."
+              data-search="tail connectedness: measuring the network connectedness of equity markets during crises tingting cheng; junli liu; wenying yao tail risk international connectedness   n.d. research question: can the paper&#x27;s identified downside-tail mechanism matter to risk management? source-reported finding: authors find crisis-state risk spillovers and changing u.s./china/asia network roles (abstract). caution: the source results are not trading signals or oos...">
+              <div class="card-meta">
+                <span>n.d.</span>
+                
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Cheng_Liu_Yao_v0.1.1.html">Tail Connectedness: Measuring the Network Connectedness of Equity Markets during Crises</a></h3>
+              <div class="card-authors">Tingting Cheng; Junli Liu; Wenying Yao</div>
+              <p class="card-summary">Research question: Can the paper&#x27;s identified downside-tail mechanism matter to risk management? Source-reported finding: Authors find crisis-state risk spillovers and changing U.S./China/Asia network roles (Abstract). Caution: The source results are not trading signals or OOS...</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role=""
+              data-year="2006"
+              data-search="caught by the tail: tail risk neutrality and hedge fund returns stephen j. brown; jonathan f. spitzer tail risk hedge fund downside beta   2006 research question: can the paper&#x27;s identified downside-tail mechanism matter to risk management? source-reported finding: authors report hedge funds can become more sensitive to market risk in substantial declines, including some funds-of-funds (abstract). caution: the source...">
+              <div class="card-meta">
+                <span>2006</span>
+                
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Brown_Spitzer_2006_v0.1.1.html">Caught by the Tail: Tail Risk Neutrality and Hedge Fund Returns</a></h3>
+              <div class="card-authors">Stephen J. Brown; Jonathan F. Spitzer</div>
+              <p class="card-summary">Research question: Can the paper&#x27;s identified downside-tail mechanism matter to risk management? Source-reported finding: Authors report hedge funds can become more sensitive to market risk in substantial declines, including some funds-of-funds (Abstract). Caution: The source...</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role="Hedging / redeployment"
+              data-year="2010"
+              data-search="offensive risk management: can tail risk hedging be profitable? vineer bhansali &amp; joshua m. davis tail risk hedging / redeployment   2010 question: does reinvesting hedge proceeds after a large equity decline improve final wealth relative to merely holding payouts in cash? author-reported headline: authors argue redeployment increases value of a hedge beyond standalone payoff (opening sections). one caution: the...">
+              <div class="card-meta">
+                <span>2010</span>
+                <span>· Hedging / redeployment</span>
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Bhansali_Davis_2010_v0.1.1.html">Offensive Risk Management: Can Tail Risk Hedging Be Profitable?</a></h3>
+              <div class="card-authors">Vineer Bhansali &amp; Joshua M. Davis</div>
+              <p class="card-summary">Question: Does reinvesting hedge proceeds after a large equity decline improve final wealth relative to merely holding payouts in cash? Author-reported headline: Authors argue redeployment increases value of a hedge beyond standalone payoff (opening sections). One caution: The...</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role="Macro tail forecasting"
+              data-year="2022"
+              data-search="the global financial cycle and macroeconomic tail risks beutel, metiu, emter, prieto &amp; schüler tail risk macro tail forecasting   2022 question: does lagged u.s. financial tightening forecast lower-tail foreign gdp growth more than median growth? author-reported headline: left tail shifts more than median; fixed fx rates, fx exposures and private leverage worsen sensitivity (abstract; non-technical summary)....">
+              <div class="card-meta">
+                <span>2022</span>
+                <span>· Macro tail forecasting</span>
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Beutel_etal_2022_v0.1.1.html">The Global Financial Cycle and Macroeconomic Tail Risks</a></h3>
+              <div class="card-authors">Beutel, Metiu, Emter, Prieto &amp; Schüler</div>
+              <p class="card-summary">Question: Does lagged U.S. financial tightening forecast lower-tail foreign GDP growth more than median growth? Author-reported headline: Left tail shifts more than median; fixed FX rates, FX exposures and private leverage worsen sensitivity (Abstract; Non-technical summary)....</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role="Crash forecasting"
+              data-year="2022"
+              data-search="an alarm system for market crashes using quantum majorization montana, souto arias, cirillo &amp; oosterlee tail risk crash forecasting   2022 question: does a simpler stock downside co-exceedance alarm add information beyond market volatility? author-reported headline: authors report all selected crashes signaled within 12 months, with 3.8% false alarms (abstract), not independently verified. one caution: the study&#x27;...">
+              <div class="card-meta">
+                <span>2022</span>
+                <span>· Crash forecasting</span>
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Montana_etal_2022_v0.1.1.html">An Alarm System for Market Crashes Using Quantum Majorization</a></h3>
+              <div class="card-authors">Montana, Souto Arias, Cirillo &amp; Oosterlee</div>
+              <p class="card-summary">Question: Does a simpler stock downside co-exceedance alarm add information beyond market volatility? Author-reported headline: Authors report all selected crashes signaled within 12 months, with 3.8% false alarms (Abstract), not independently verified. One caution: The study&#x27;...</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role="Measurement / pricing"
+              data-year="2023"
+              data-search="tail option pricing under power laws taleb, yarckin, mann, delic &amp; spitznagel tail risk measurement / pricing   2023 question: do observed deep-otm option prices exhibit a locally stable power-law strike decay? author-reported headline: proposes a relative tail-option pricing heuristic, not a verified trading alpha (abstract; sections i–ii). one caution: the study&#x27;s particular data, definiti...">
+              <div class="card-meta">
+                <span>2023</span>
+                <span>· Measurement / pricing</span>
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Taleb_etal_2023_v0.1.1.html">Tail Option Pricing Under Power Laws</a></h3>
+              <div class="card-authors">Taleb, Yarckin, Mann, Delic &amp; Spitznagel</div>
+              <p class="card-summary">Question: Do observed deep-OTM option prices exhibit a locally stable power-law strike decay? Author-reported headline: Proposes a relative tail-option pricing heuristic, not a verified trading alpha (Abstract; Sections I–II). One caution: The study&#x27;s particular data, definiti...</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role="Measurement / pricing"
+              data-year="2023"
+              data-search="commonality in tail risk premia around the world shu-feng wang tail risk measurement / pricing   2023 question: does country downside correlation jump during global risk-off episodes? author-reported headline: commonality is stronger in developed and more open markets; u.s. economy and global volatility matter (abstract). one caution: the study&#x27;s particular data, definitions,...">
+              <div class="card-meta">
+                <span>2023</span>
+                <span>· Measurement / pricing</span>
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Wang_2023_v0.1.1.html">Commonality in Tail Risk Premia around the World</a></h3>
+              <div class="card-authors">Shu-Feng Wang</div>
+              <p class="card-summary">Question: Does country downside correlation jump during global risk-off episodes? Author-reported headline: Commonality is stronger in developed and more open markets; U.S. economy and global volatility matter (Abstract). One caution: The study&#x27;s particular data, definitions,...</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role="Measurement / pricing"
+              data-year="n.d."
+              data-search="does systematic tail risk matter? stoja, polanski, nguyen &amp; pereverzin tail risk measurement / pricing   n.d. question: does an asset&#x27;s conditional downside beta or its severity-weighted form better explain future returns? author-reported headline: significant premium using tail dependence alone but no premium using the combined measure (abstract). one caution: the study&#x27;s particular...">
+              <div class="card-meta">
+                <span>n.d.</span>
+                <span>· Measurement / pricing</span>
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Stoja_Polanski_Nguyen_Pereverzin_v0.1.1.html">Does Systematic Tail Risk Matter?</a></h3>
+              <div class="card-authors">Stoja, Polanski, Nguyen &amp; Pereverzin</div>
+              <p class="card-summary">Question: Does an asset&#x27;s conditional downside beta or its severity-weighted form better explain future returns? Author-reported headline: Significant premium using tail dependence alone but no premium using the combined measure (Abstract). One caution: The study&#x27;s particular...</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role="Measurement / pricing"
+              data-year="2017"
+              data-search="tail risk concerns everywhere gao, lu &amp; song tail risk measurement / pricing   2017 question: does joint equity/fx/bond option skew predict cross-asset downside returns beyond vix? author-reported headline: grix beta negatively explains cross-sectional returns; broader asset-class coverage strengthens pricing power (abstract). one caution: the study&#x27;s particu...">
+              <div class="card-meta">
+                <span>2017</span>
+                <span>· Measurement / pricing</span>
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Gao_Lu_Song_2017_v0.1.1.html">Tail Risk Concerns Everywhere</a></h3>
+              <div class="card-authors">Gao, Lu &amp; Song</div>
+              <p class="card-summary">Question: Does joint equity/FX/bond option skew predict cross-asset downside returns beyond VIX? Author-reported headline: GRIX beta negatively explains cross-sectional returns; broader asset-class coverage strengthens pricing power (Abstract). One caution: The study&#x27;s particu...</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role="Portfolio construction"
+              data-year="n.d."
+              data-search="tail risk constraints and maximum entropy donald geman, hélyette geman &amp; nassim nicholas taleb tail risk portfolio construction   n.d. question: can a simple cash-plus-risky barbell satisfy loss limits more reliably than a fixed balanced portfolio? author-reported headline: abstract argues tail constraints produce barbell-like low-risk/high-risk payoff structures; not an empirical trading backtest. one cautio...">
+              <div class="card-meta">
+                <span>n.d.</span>
+                <span>· Portfolio construction</span>
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Geman_Geman_Taleb_v0.1.1.html">Tail Risk Constraints and Maximum Entropy</a></h3>
+              <div class="card-authors">Donald Geman, Hélyette Geman &amp; Nassim Nicholas Taleb</div>
+              <p class="card-summary">Question: Can a simple cash-plus-risky barbell satisfy loss limits more reliably than a fixed balanced portfolio? Author-reported headline: Abstract argues tail constraints produce barbell-like low-risk/high-risk payoff structures; not an empirical trading backtest. One cautio...</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role="Portfolio construction"
+              data-year="n.d."
+              data-search="an introduction to tail risk parity alankar, depalma &amp; scholes tail risk portfolio construction   n.d. question: does historical expected-shortfall parity improve portfolio tails compared with inverse-volatility allocation? author-reported headline: executive summary claims improved downside protection and estimated ~50% historical cost savings versus options; needs detailed re...">
+              <div class="card-meta">
+                <span>n.d.</span>
+                <span>· Portfolio construction</span>
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Alankar_DePalma_Scholes_v0.1.1.html">An Introduction to Tail Risk Parity</a></h3>
+              <div class="card-authors">Alankar, DePalma &amp; Scholes</div>
+              <p class="card-summary">Question: Does historical expected-shortfall parity improve portfolio tails compared with inverse-volatility allocation? Author-reported headline: Executive summary claims improved downside protection and estimated ~50% historical cost savings versus options; needs detailed re...</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk"
+              data-role="Hedging / credit"
+              data-year="2011"
+              data-search="vix futures and the hedging of bond portfolios frank luo tail risk hedging / credit   2011 question: is vix-futures exposure more useful against credit drawdowns than safe-government-bond drawdowns? author-reported headline: strongest hedging case for em bond losses; reported protection on 21 of 25 worst em bond days; limited treasury/muni diversification (executive...">
+              <div class="card-meta">
+                <span>2011</span>
+                <span>· Hedging / credit</span>
+                
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Luo_2011_v0.1.1.html">VIX Futures and the Hedging of Bond Portfolios</a></h3>
+              <div class="card-authors">Frank Luo</div>
+              <p class="card-summary">Question: Is VIX-futures exposure more useful against credit drawdowns than safe-government-bond drawdowns? Author-reported headline: Strongest hedging case for EM bond losses; reported protection on 21 of 25 worst EM bond days; limited treasury/muni diversification (Executive...</p>
+              <div class="tags"><span class="tag topic">Tail Risk</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk Hedging"
+              data-role="hedge / implementation"
+              data-year="2021"
+              data-search="efficient use of options for tail risk hedging ivan guo, gregoire loeper tail risk hedging covered call protective put put spread option structure covered call protective put put spread option structure s&amp;p 500 index options 2021 guo and loeper examine long-equity portfolios that fund part of downside put insurance by selling out-of-the-money calls. they compare strikes, maturities and notionals using mostly 2007–2018 s&amp;p 500 options settlement data plus a 2020 episode. their stated message is that pro...">
+              <div class="card-meta">
+                <span>2021</span>
+                <span>· hedge / implementation</span>
+                <span>· option tenor 15–126 trading days; periodic rolls</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Guo_Loeper_2021_Efficient_Use_of_Options_v0.1.1.html">Efficient Use of Options for Tail Risk Hedging</a></h3>
+              <div class="card-authors">Ivan Guo, Gregoire Loeper</div>
+              <p class="card-summary">Guo and Loeper examine long-equity portfolios that fund part of downside put insurance by selling out-of-the-money calls. They compare strikes, maturities and notionals using mostly 2007–2018 S&amp;P 500 options settlement data plus a 2020 episode. Their stated message is that pro...</p>
+              <div class="tags"><span class="tag topic">Tail Risk Hedging</span><span class="tag">Covered Call</span><span class="tag">Protective Put</span><span class="tag">Put Spread</span><span class="tag">Option Structure</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Portfolio Construction &amp; Tail Risk Control"
+              data-role="risk constraint / overlay"
+              data-year="n.d."
+              data-search="trade sizing techniques for drawdown and tail risk control issam s. strub portfolio construction &amp; tail risk control evt expected shortfall conditional drawdown at risk position sizing evt expected shortfall conditional drawdown at risk position sizing currency strategies and u.s. treasury futures examples n.d. the paper offers three risk-based trade-sizing approaches: historical volatility target, evt-estimated conditional value at risk (cvar), and evt-estimated conditional drawdown at risk (cdar). historical examples include fx, the u.s. 10-year treasury future and g10-currency bas...">
+              <div class="card-meta">
+                <span>n.d.</span>
+                <span>· risk constraint / overlay</span>
+                <span>· daily returns and rolling drawdown horizons</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Strub_Trade_Sizing_Tail_Risk_Control_v0.1.1.html">Trade Sizing Techniques for Drawdown and Tail Risk Control</a></h3>
+              <div class="card-authors">Issam S. Strub</div>
+              <p class="card-summary">The paper offers three risk-based trade-sizing approaches: historical volatility target, EVT-estimated conditional value at risk (CVaR), and EVT-estimated conditional drawdown at risk (CDaR). Historical examples include FX, the U.S. 10-year Treasury future and G10-currency bas...</p>
+              <div class="tags"><span class="tag topic">Portfolio Construction &amp; Tail Risk Control</span><span class="tag">EVT</span><span class="tag">Expected Shortfall</span><span class="tag">Conditional Drawdown at Risk</span><span class="tag">Position Sizing</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk Hedging / Measurement"
+              data-role="risk evaluation / hedge"
+              data-year="2021"
+              data-search="tail risk hedging performance: measuring what counts linda chang, jeremie holdom, vineer bhansali tail risk hedging / measurement cash flow accounting convex payoffs hedge evaluation cash flow accounting convex payoffs hedge evaluation tail-hedge overlays and investment portfolios 2021 this longtail alpha practitioner paper argues that nav-compounded hedge returns alone can mislead when premiums, subscriptions, redemptions and leveraged crisis payouts vary over time. it recommends comparing capital flows alongside nav and assessing the hedge’s economic role...">
+              <div class="card-meta">
+                <span>2021</span>
+                <span>· risk evaluation / hedge</span>
+                <span>· event and multiyear investor cash-flow horizon</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Chang_Holdom_Bhansali_2021_Tail_Hedging_Performance_v0.1.1.html">Tail Risk Hedging Performance: Measuring What Counts</a></h3>
+              <div class="card-authors">Linda Chang, Jeremie Holdom, Vineer Bhansali</div>
+              <p class="card-summary">This LongTail Alpha practitioner paper argues that NAV-compounded hedge returns alone can mislead when premiums, subscriptions, redemptions and leveraged crisis payouts vary over time. It recommends comparing capital flows alongside NAV and assessing the hedge’s economic role...</p>
+              <div class="tags"><span class="tag topic">Tail Risk Hedging / Measurement</span><span class="tag">Cash Flow Accounting</span><span class="tag">Convex Payoffs</span><span class="tag">Hedge Evaluation</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk Forecasting"
+              data-role="regime / portfolio overlay"
+              data-year="2021"
+              data-search="predictability of bull and bear markets: a new look at forecasting stock market regimes (and returns) in the us felix haase, matthias neuenkirch tail risk forecasting markov switching regime forecast diffusion index pca markov switching regime forecast diffusion index pca s&amp;p 500 and 115 macro-financial predictors 2021 this paper predicts weekly bull/bear regimes rather than simply next-period market returns. the authors combine diffusion indices from 115 macro-financial series, shrinkage/pca, markov switching with time-varying transition probabilities and forecast combinations. they report...">
+              <div class="card-meta">
+                <span>2021</span>
+                <span>· regime / portfolio overlay</span>
+                <span>· weekly</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Haase_Neuenkirch_2021_Bull_Bear_Markets_v0.1.1.html">Predictability of Bull and Bear Markets: A New Look at Forecasting Stock Market Regimes (and Returns) in the US</a></h3>
+              <div class="card-authors">Felix Haase, Matthias Neuenkirch</div>
+              <p class="card-summary">This paper predicts weekly bull/bear regimes rather than simply next-period market returns. The authors combine diffusion indices from 115 macro-financial series, shrinkage/PCA, Markov switching with time-varying transition probabilities and forecast combinations. They report...</p>
+              <div class="tags"><span class="tag topic">Tail Risk Forecasting</span><span class="tag">Markov Switching</span><span class="tag">Regime Forecast</span><span class="tag">Diffusion Index</span><span class="tag">PCA</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk Measurement &amp; Pricing"
+              data-role="risk factor / forecasting"
+              data-year="2013"
+              data-search="tail risk and asset prices bryan kelly, hao jiang tail risk measurement &amp; pricing extreme value theory cross-sectional tail risk asset pricing extreme value theory cross-sectional tail risk asset pricing u.s. equities 2013 the paper extracts a time-varying common left-tail risk factor from contemporaneous extreme individual-stock returns, then tests whether it predicts market risk premia and cross-sectional returns. the august 2013 nber working-paper abstract reports that a one-standard-deviatio...">
+              <div class="card-meta">
+                <span>2013</span>
+                <span>· risk factor / forecasting</span>
+                <span>· daily stock returns, monthly tail factor; forward 1–12 months</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Kelly_Jiang_2013_Tail_Risk_and_Asset_Prices_v0.1.1.html">Tail Risk and Asset Prices</a></h3>
+              <div class="card-authors">Bryan Kelly, Hao Jiang</div>
+              <p class="card-summary">The paper extracts a time-varying common left-tail risk factor from contemporaneous extreme individual-stock returns, then tests whether it predicts market risk premia and cross-sectional returns. The August 2013 NBER working-paper abstract reports that a one-standard-deviatio...</p>
+              <div class="tags"><span class="tag topic">Tail Risk Measurement &amp; Pricing</span><span class="tag">Extreme Value Theory</span><span class="tag">Cross-Sectional Tail Risk</span><span class="tag">Asset Pricing</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Tail Risk Hedging"
+              data-role="hedge / portfolio overlay"
+              data-year="2021"
+              data-search="tail risk hedging: contrasting put and trend strategies antti ilmanen, ashwin thapar, harsha tummala, dan villalon tail risk hedging time-series momentum portfolio insurance crisis alpha long otm put multi-asset trend fast vs slow drawdown reduced-form experiment index puts; 67 futures/cash-index markets in 4 asset classes 2021 question: should investors buy index puts continuously, or pursue multi-asset trend following to mitigate equity tail risk? the paper evaluates (i) long-run cost/return and (ii) protection in fast and slow equity drawdowns. in its historical backtest, rolling puts had negative...">
+              <div class="card-meta">
+                <span>2021</span>
+                <span>· hedge / portfolio overlay</span>
+                <span>· 1-, 3-, 12-month trends; 1-month put</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Ilmanen_2021_Tail_Risk_Hedging_v0.1.1.html">Tail Risk Hedging: Contrasting Put and Trend Strategies</a></h3>
+              <div class="card-authors">Antti Ilmanen, Ashwin Thapar, Harsha Tummala, Dan Villalon</div>
+              <p class="card-summary">Question: Should investors buy index puts continuously, or pursue multi-asset trend following to mitigate equity tail risk? The paper evaluates (i) long-run cost/return and (ii) protection in fast and slow equity drawdowns. In its historical backtest, rolling puts had negative...</p>
+              <div class="tags"><span class="tag topic">Tail Risk Hedging</span><span class="tag">Long OTM Put</span><span class="tag">Multi-Asset Trend</span><span class="tag">Fast vs Slow Drawdown</span><span class="tag">Reduced-Form Experiment</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="statarb"
+              data-role="alpha"
+              data-year="2026"
+              data-search="asymmetric reversals federico baldi-lanfranchi, pierre collin-dufresne, kent daniel statarb mean-reversion asset-pricing market-microstructure idiosyncratic-volatility return-decomposition cross-sectional-regression impulse-response factor-construction us equities 2026 question: what component of a stock&#x27;s recent return predicts short-horizon reversal, and why do positive and negative residual shocks reverse at different speeds? core author claim: stock returns combine systematic / information-related movements (), which tend to continue, an...">
+              <div class="card-meta">
+                <span>2026</span>
+                <span>· alpha</span>
+                <span>· daily-monthly</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Asymmetric_Reversals_2026.html">Asymmetric Reversals</a></h3>
+              <div class="card-authors">Federico Baldi-Lanfranchi, Pierre Collin-Dufresne, Kent Daniel</div>
+              <p class="card-summary">Question: What component of a stock&#x27;s recent return predicts short-horizon reversal, and why do positive and negative residual shocks reverse at different speeds? Core author claim: Stock returns combine systematic / information-related movements (), which tend to continue, an...</p>
+              <div class="tags"><span class="tag topic">statarb</span><span class="tag">return-decomposition</span><span class="tag">cross-sectional-regression</span><span class="tag">impulse-response</span><span class="tag">factor-construction</span></div>
+            </article>
+            
+    </section>
+    <div id="emptyState" class="empty-state">No papers match your current search or filters.</div>
+
+    
+        <div class="section-title">
+          <span>Topic Wikis (1)</span>
+        </div>
+        <section class="grid">
+          
+            <article class="card">
+              <div class="card-meta">
+                <span class="badge badge-neutral">Topic Synthesis</span>
+                <span>· Updated 2026-10-23</span>
+              </div>
+              <h3><a href="topics/Short_Term_Mean_Reversion.html">Short-Term Mean Reversion</a></h3>
+              <p class="card-summary"># Short-Term Mean Reversion — Topic Wiki (seed) Purpose: Cross-paper thematic synthesis. This is a seed, not yet a literature review. Do not infer consensus from one paper. ## Definition and open question When do recent stock-return moves reverse rather than continue? Which po...</p>
+            </article>
+            
+        </section>
+        
+  </main>
+
+  <footer>Quant Research Vault · Published via GitHub Pages · Built 2026-12-04 21:59 UTC+8</footer>
+
+  <script>
+    let activeTopic = "ALL";
+    const searchBox = document.getElementById("searchBox");
+    const roleFilter = document.getElementById("roleFilter");
+    const cards = Array.from(document.querySelectorAll(".paper-card"));
+    const countEl = document.getElementById("visibleCount");
+    const emptyEl = document.getElementById("emptyState");
+
+    function applyFilters() {
+      const q = searchBox.value.trim().toLowerCase();
+      const role = roleFilter.value;
+      let shown = 0;
+      for (const card of cards) {
+        const okTopic = activeTopic === "ALL" || card.dataset.topic === activeTopic;
+        const okRole = role === "ALL" || card.dataset.role === role;
+        const okSearch = !q || card.dataset.search.includes(q);
+        const visible = okTopic && okRole && okSearch;
+        card.style.display = visible ? "" : "none";
+        if (visible) shown++;
+      }
+      countEl.textContent = shown;
+      emptyEl.style.display = shown === 0 ? "block" : "none";
+    }
+
+    document.getElementById("topicPills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".topic-pill");
+      if (!btn) return;
+      document.querySelectorAll(".topic-pill").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTopic = btn.dataset.topic;
+      applyFilters();
+    });
+    searchBox.addEventListener("input", applyFilters);
+    roleFilter.addEventListener("change", applyFilters);
+  </script>
+</body>
+</html>

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tail Risk — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>K. Victor Chow, Jiahao Gu, Zhan Wang</div><div class="meta-item"><strong>Date</strong>2023-03</div><div class="meta-item"><strong>Primary Topic</strong>Tail Risk &amp; Asset Pricing</div><div class="meta-item"><strong>Role</strong>risk</div><div class="meta-item"><strong>Horizon</strong>daily / annual</div><div class="meta-item"><strong>Universe</strong>US Equities (CRSP historical panel, 1927–recent)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-warn" title="q4_traceability: needs_review">Q4: needs_review</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Swap-Variance (SWV)</span><span class="tag">TAIL / COTAIL</span><span class="tag">Risk-Indifference Curve (RIC)</span><span class="tag">Mean-Variance-TAIL (MVT)</span><span class="tag">Second-Order Stochastic Dominance (SSD)</span><span class="tag">Bootstrap</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="tail-risk">Tail Risk</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Can a single closed-form summary statistic aggregating variance and all higher moments—<strong>swap-variance (SWV)</strong> and its residual tail component (<strong>TAIL</strong>)—unify left- and right-tail risk premia in expected utility theory, resolve the equity premium puzzle, and explain the low-beta anomaly?</p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> Yes. Defining $\text{TAIL} = \text{Var} - \text{SWV}$ captures return asymmetry and tail thickness to infinite order without arbitrary VaR thresholds or option data. In equilibrium, <strong>roughly half of the US equity risk premium</strong> compensates investors for systematic market tail risk (helping resolve Mehra–Prescott's equity premium puzzle). Cross-sectionally, <strong>66% of the CAPM Low-Beta Anomaly</strong> is explained by systematic co-tail variability (<code>COTAIL</code>): CAPM alpha drops from <strong>+1.83% to +0.62%</strong> in the lowest-beta quintile and from <strong>-1.04% to -0.35%</strong> in the highest-beta quintile once tail-adjusted. Stock-level <code>TAIL</code> exhibits a <strong>V-shaped</strong> relationship with future returns (both high Left-TAIL and high Right-TAIL stocks earn higher subsequent returns; <code>SKEW</code> fails on the left tail), and holding <strong>low covariance-beta + low <code>COTAIL</code>-beta</strong> stocks cuts bear-market losses significantly.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> Two critical empirical checks are needed before adopting <code>TAIL</code>/<code>COTAIL</code> as a live factor: (1) Table III shows extreme Left-TAIL stocks (Groups 9–10) suffered negative contemporaneous returns (-0.24% and -1.46%) before rebounding (+0.82% and +1.32% next year), meaning <code>TAIL</code> may partially overlap with <strong>long-term reversal / idiosyncratic crash bounce</strong>; and (2) exact sample end dates, exact <code>COTAIL</code> portfolio Sharpe ratios, and bear-market drawdown tables were not in retrieved snippets (<code>Pending source verification</code>).</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Standard mean-variance CAPM fails because symmetric variance ignores higher-moment asymmetry and tail thickness, whereas VaR/downside-beta thresholds are arbitrary and option-implied jump measures require liquid OTM options absent for most single stocks. By expanding expected log return via Taylor series to infinite order, <strong>swap-variance (SWV)</strong>—twice the expected difference between arithmetic and log returns—captures variance plus all higher moments, weighting the left tail more heavily. Decomposing SWV into Variance and <code>TAIL</code> yields a concave <strong>Risk-Indifference Curve (RIC)</strong> where: (a) <strong>left-TAIL substitutes for variance</strong> (fear of extreme losses demands a left-tail risk premium), and (b) <strong>right-TAIL complements variance</strong> (uncertainty over upside gains / fear of missing out still requires higher excess return). Mean-SWV dominance aligns with <strong>Second-Order Stochastic Dominance (SSD)</strong> without imposing specific utility or distribution forms.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> The mathematical elegance here is <strong>zero-option, zero-threshold implementation</strong>: unlike Bollerslev–Todorov or Kelly–Jiang, you can compute <code>SWV</code>, <code>TAIL</code>, and <code>COTAIL</code> directly from daily equity returns for <em>any</em> stock or asset class in 3 lines of R/Python. For a defensive/low-beta portfolio, the actionable distinction is sharp: a stock can look "low-beta" on ordinary days while carrying hidden <strong>high <code>COTAIL</code>-beta</strong> (blow-up sensitivity during market crashes)—filtering on <em>both</em> low covariance-beta and low <code>COTAIL</code>-beta directly targets that blind spot.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Swap-Variance (<code>SWV</code>) &amp; <code>TAIL</code> <em>(p. 3, fn. 4)</em>:</strong>
+  * Derived from the Taylor expansion of $\mathbb{E}[\ln(1+R)]$ (Neuberger, 1994; Jiang &amp; Oomen, 2008):
+    $$\text{SWV} = 2\,\mathbb{E}\!\left[R - \ln(1+R)\right] \quad \text{(adjusted for mean return)}$$
+  * Tail variability measure:
+    $$\text{TAIL} = \text{Var}(R) - \text{SWV}(R)$$
+    where $\text{TAIL} &gt; 0$ denotes <strong>right-tail</strong> return variation and $\text{TAIL} &lt; 0$ denotes <strong>left-tail</strong> return variation.
+* <strong>Portfolio Convexity &amp; Co-Tail Variability (<code>COTAIL</code>) <em>(pp. 3–4)</em>:</strong>
+  * Portfolio $\text{SWV}_p$ is a convex weighted sum of constituent <strong>co-SWV (<code>COSWV</code>)</strong>, which decomposes into covariance + <strong>co-tail-variability (<code>COTAIL</code>)</strong>.
+  * Market <code>TAIL</code> decomposes into two mutually exclusive pieces: market left-TAIL (from assets with negative market <code>COTAIL</code>) and market right-TAIL (from assets with positive market <code>COTAIL</code>).
+* <strong>Asset Pricing — Mean-Variance-TAIL (<code>MVT</code>) Model <em>(pp. 4–5, 23)</em>:</strong>
+  * Extends CAPM's Security Market Line (SML) into a 3D <strong>Security Market Plane (SMP)</strong> pricing both systematic covariance-beta and systematic <code>COTAIL</code>-beta (left and right components).
+  * Estimated using rolling past <strong>252 daily returns</strong> for daily pricing-error tests, and prior-year ($y-1$) daily returns predicting next-year ($y+1$) monthly excess returns for cross-sectional predictability.
+* <strong>Empirical Robustness <em>(p. 23)</em>:</strong> 10,000-iteration randomized 90%-subsample bootstrap across 10 <code>TAIL</code>-ranked and <code>SKEW</code>-ranked groups (splitting 1927–1985 vs. post-1985 / full sample); also controls for Size, Value, and Momentum.
+* <strong>Unresolved extraction details:</strong> Exact closed-form algebraic expression for <code>COSWV</code> / <code>COTAIL</code> (Eqs. 1–28), exact sample end year, full Table I/II/IV numerical results, and bear-market portfolio drawdown stats are <code>Pending source verification</code>.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Market Tail Risk Share of Equity Premium</td>
+<td><strong>~50%</strong> of US equity risk premium comes from market tail risk</td>
+<td>Tailless market portfolio excess return ≈ ½ of tailed market portfolio</td>
+<td>Abstract &amp; Intro, pp. 1, 5</td>
+</tr>
+<tr>
+<td>Low-Beta Anomaly Correction (<code>α_CAPM</code> → <code>α_TAIL</code>)</td>
+<td>Q1 (Low-Beta): <strong>+1.83% → +0.62%</strong>; Q5 (High-Beta): <strong>-1.04% → -0.35%</strong> (<strong>66% error reduction</strong>)</td>
+<td>5 market-beta quintiles, US equities (252d rolling inputs)</td>
+<td>Table II Panel C, p. 23</td>
+</tr>
+<tr>
+<td>Stock-Level <code>TAIL</code> Predictability (V-Shape)</td>
+<td>Groups 9 &amp; 10 (severe Left-TAIL): year-$y$ return <strong>-0.24% / -1.46%</strong> → year-$y+1$ return <strong>+0.82% / +1.32%/mo</strong>; Group 1 (high Right-TAIL) also high</td>
+<td>10,000 bootstraps (90% random subsamples); <code>SKEW</code> fails on negative skew</td>
+<td>Table III Panels A–B, p. 23</td>
+</tr>
+<tr>
+<td>Factor Controls</td>
+<td>Size, Value, and Momentum do <strong>not</strong> subsume market <code>COTAIL</code> risk-return predictability</td>
+<td>Cross-sectional US equity tests</td>
+<td>Intro, p. 5</td>
+</tr>
+<tr>
+<td>Defensive Bear-Market Hedging</td>
+<td>Low covariance-beta + low <code>COTAIL</code>-beta portfolio significantly cuts bear-market losses</td>
+<td>Contrasted vs. Ang–Chen–Xing down-beta &amp; Levi–Welch (2020)</td>
+<td>Intro, p. 5</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* None explicitly highlighted in retrieved pages (<code>Pending source verification</code> of conclusion section).</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Confounding With Reversal &amp; Microcaps:</strong> Extreme Left-TAIL stocks (Groups 9–10) suffered negative contemporaneous returns (-1.46%/mo) before bouncing +1.32%/mo the next year. Without value-weighted, microcap-excluded, and 12-month-reversal-controlled sorts, it is unclear how much of the standalone <code>TAIL</code> V-shape is tradable risk premium vs. distressed microcap mean reversion.
+2. <strong>Estimation Noise in Daily <code>COTAIL</code>:</strong> Higher-order co-moments estimated over a single 252-day window can be dominated by 1–2 extreme crash days; out-of-sample persistence of <code>COTAIL</code>-beta needs verification.
+3. <strong>Counterintuitive Right-TAIL Premia Sign:</strong> Most behavioral literature (lottery demand / MAX effect, Bali et al. 2011; positive skewness preference) finds <em>lower</em> future returns for positively skewed stocks, whereas Chow et al. predict and report <em>higher</em> future returns for high Right-TAIL stocks—a direct empirical clash that deserves a head-to-head test on liquid large caps.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Computing non-parametric <strong>swap-variance</strong> ($\text{SWV} = 2\mathbb{E}[R - \ln(1+R)]$) and $\text{TAIL} = \text{Var}(R) - \text{SWV}(R)$ from trailing 252 daily returns identifies hidden crash-sensitive stocks within the low-beta universe; sorting a <strong>double-screened Low-Beta + Low-<code>COTAIL</code></strong> equity sleeve reduces bear-market drawdowns and improves Sharpe over plain low-beta (BAB / <code>USMV</code>) and down-beta (Ang–Chen–Xing) sleeves.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> Liquid U.S. large/mid-cap equity panel (point-in-time S&amp;P 500 / Russell 1000 daily total returns, 1995–2026) + SPY market benchmark.</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> Compute trailing 252-day <code>Var</code>, <code>SWV</code>, <code>TAIL</code>, market covariance-beta, and <code>COTAIL</code> proxy (covariance of stock return with market's <code>TAIL</code> component $2(R_m - \ln(1+R_m)) - (R_m - \bar{R}_m)^2$) at month-end close $t$; rebalance quarterly or monthly at $t+1$ close.</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Long-only defensive quintile (bottom 20% cov-beta, then bottom 50% <code>COTAIL</code>-beta within it), value-weighted and equal-weighted; 10 bps one-way cost; exclude stocks $&lt; \$5$.</li>
+<li><strong>Deviations from paper:</strong> Uses liquid large-cap universe (excluding microcaps) and tests explicit crisis drawdowns (2008 GFC, 2020 COVID, 2022 bear market) against plain low-beta and Ang–Chen–Xing downside-beta.</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> On a liquid U.S. large-cap universe (2000–2026), does adding a <strong>Low-<code>COTAIL</code></strong> screen to a Low-Beta portfolio reduce bear-market MaxDD and improve net Sharpe relative to plain Low-Beta and Downside-Beta? ($H_0: \text{MaxDD}_{\text{Low}\beta+\text{LowCOTAIL}} \ge \text{MaxDD}_{\text{Low}\beta}$ and $\text{Sharpe}$ unchanged).</li>
+<li><strong>Market-data proxy and sample:</strong> Point-in-time Russell 1000 / S&amp;P 500 daily total returns, <strong>1999–2026</strong> (OOS <strong>2000–2026</strong>).</li>
+<li><strong>Signal and parameter specification:</strong> Rolling 252-day: (1) $\beta_{\text{cov}}$; (2) Ang–Chen–Xing $\beta^-$ (days with $R_m &lt; 0$); (3) $\text{TAIL}_i = \text{Var}(R_i) - 2\mathbb{E}[R_i - \ln(1+R_i)]$; (4) market <code>COTAIL</code>-beta. Compare 3 defensive long-only portfolios (top 100 safest stocks) + check the standalone <code>TAIL</code> V-shape controlling for 12-month reversal and MAX.</li>
+<li><strong>Benchmark and position rule:</strong> Compare against (a) SPY, (b) plain Low-Beta, and (c) Low Downside-Beta; quarterly rebalance at $t+1$ close.</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> Strictly rolling 252d trailing returns; point-in-time constituents; 10 bps one-way cost.</li>
+<li><strong>Costs and primary metrics:</strong> Net Sharpe, MaxDD, average return in worst 10% SPY months (bear-market capture), CAPM/FF5 alpha, and turnover.</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue:</em> Low-Beta + Low-<code>COTAIL</code> cuts worst-10%-month equity drawdown by $\ge 15\%$ relative to plain Low-Beta without sacrificing net Sharpe or blowing up turnover.</li>
+<li><em>Stop / Kill:</em> If <code>COTAIL</code> is noisy out-of-sample (low year-over-year rank autocorrelation $&lt; 0.25$) or adds no crisis protection beyond standard Low-Beta / Low-Vol.</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued</strong> — exact Eqs. (1)–(28) and full 1927 CRSP replication are pending full-PDF verification.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence:</em> Extends Neuberger (1994) and Jiang &amp; Oomen (2008) swap-variance theory into equilibrium asset pricing; directly contrasts with Ang, Chen &amp; Xing (2006) downside beta, Kelly &amp; Jiang (2014) tail risk, and Levi &amp; Welch (2020).</li>
+<li><em>Proposal:</em> Strong bridge to <strong>Czerwonko, Davidson &amp; Perrakis (2021)</strong> — both tie tail risk directly to <strong>Second-Order Stochastic Dominance (SSD)</strong> rather than mean-variance. Also complements <strong>Halperin (2026)</strong>: both seek volatility/tail-aware equity selection without relying on option markets.</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> Swap-variance (<code>SWV</code>) and <code>TAIL = Var - SWV</code> capture all higher-moment tail risk in closed form; systematic <code>COTAIL</code> explains ~50% of the equity premium and 66% of the CAPM low-beta anomaly, and low-beta + low-<code>COTAIL</code> portfolios mitigate bear-market losses.</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Test a 252-day rolling Low-Beta + Low-<code>COTAIL</code> defensive screen on liquid U.S. large caps (2000–2026) against plain Low-Beta and Downside-Beta, while checking whether <code>TAIL</code>'s V-shape survives reversal/microcap controls.</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>High-interest tail-risk metric (<code>SWV</code>/<code>TAIL</code>).</strong> Zero-option, threshold-free formula is trivial to implement in R/Python and worth testing immediately as a defensive equity / crash-beta filter.</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by tail risk, swap-variance, COTAIL, low-beta anomaly, SSD, equity premium.</td>
+<td>AI Draft / 2026-12-01</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture SWV/TAIL definition, RIC intuition, 66% low-beta correction, and reversal caveat.</td>
+<td>AI Draft / 2026-12-01</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>Concrete 252-day liquid large-cap MVP defined with clear kill criteria.</td>
+<td>AI Draft / 2026-12-01</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>needs_review</td>
+<td>Abstract, Intro, and Sec. IV.A–B (Table II Panel C &amp; Table III) verified; exact Eqs. (1)–(28) and bear-market table pending full-PDF verification.</td>
+<td>AI Draft / 2026-12-01</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<ul>
+<li><strong>Source Drive ID / version:</strong> <code>Tail Risk.pdf 的副本</code> (Chow, Gu &amp; Wang, SSRN 4396731, in <code>00_Inbox</code>)</li>
+<li><strong>Schema version:</strong> 0.1.1</li>
+<li><strong>Changes / reviewer:</strong> v0.1 initial draft created 2026-12-01; pending human review.</li>
+</ul>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-04 21:59 UTC+8</footer>
+</body>
+</html>

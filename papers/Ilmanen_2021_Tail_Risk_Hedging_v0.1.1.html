@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tail Risk Hedging: Contrasting Put and Trend Strategies — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction-what-aqr-actually-tested">L2 — Model Construction — What AQR Actually Tested</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab-schema-v011">L5 — Practical Research Lab (Schema v0.1.1)</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Antti Ilmanen, Ashwin Thapar, Harsha Tummala, Dan Villalon</div><div class="meta-item"><strong>Date</strong>2021-02</div><div class="meta-item"><strong>Primary Topic</strong>Tail Risk Hedging</div><div class="meta-item"><strong>Role</strong>hedge / portfolio overlay</div><div class="meta-item"><strong>Horizon</strong>1-, 3-, 12-month trends; 1-month put</div><div class="meta-item"><strong>Universe</strong>Index puts; 67 futures/cash-index markets in 4 asset classes</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-neutral">specified</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-warn" title="q1_searchability: needs_review">Q1: needs_review</span> <span class="badge badge-warn" title="q2_comprehension: needs_review">Q2: needs_review</span> <span class="badge badge-warn" title="q3_testability: needs_review">Q3: needs_review</span> <span class="badge badge-warn" title="q4_traceability: needs_review">Q4: needs_review</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Long OTM Put</span><span class="tag">Multi-Asset Trend</span><span class="tag">Fast vs Slow Drawdown</span><span class="tag">Reduced-Form Experiment</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="tail-risk-hedging-contrasting-put-and-trend-strategies">Tail Risk Hedging: Contrasting Put and Trend Strategies</h1>
+<p><strong>Authors:</strong> Ilmanen, Thapar, Tummala and Villalon (2021) · AQR<br />
+<strong>Original source:</strong> <a href="https://drive.google.com/file/d/19tKxkZ7LGq1VHc2u05fQ3scnnjnJaqv9/view">Google Drive PDF</a><br />
+<strong>Previous Wiki draft:</strong> <a href="https://drive.google.com/file/d/14kJWW-vyl9oSrL-ibIGJz8KfHMmZPNq4/view">v0.1</a><br />
+<strong>Reading status:</strong> Draft, not investment approval. All empirical claims below are <strong>author-reported</strong>, unless clearly identified otherwise.</p>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Should investors buy index puts continuously, or pursue multi-asset trend following to mitigate equity tail risk?</p>
+<p>The paper evaluates (i) long-run cost/return and (ii) protection in fast and slow equity drawdowns. In its historical backtest, rolling puts had negative long-term returns whereas multi-asset trend earned positive long-term returns. Put protection was more reliable in abrupt/gapping crashes; trend performed well in most, especially prolonged, equity declines.</p>
+<p><strong>Key distinction:</strong> An inexpensive hedge on average is not necessarily the best hedge for a sudden overnight gap. Comparisons are hypothetical and conditional on strategy definitions.</p>
+<p><strong>Source:</strong> Abstract; Introduction; Figures 1 and 3; Conclusions.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Authors' mechanism:</strong> Put buyers repeatedly pay an insurance premium for nonlinear downside protection. Trend strategies position long in rising and short in falling markets, potentially profiting from persistent price moves across equities, bonds, currencies and commodities. Trend can be whipsawed and respond too late to abrupt crashes; puts provide contractual convexity conditional on strike/maturity.</p>
+<p><strong>Analyst inference:</strong> Treat <em>crash speed</em> and <em>hedge carry</em> as separate portfolio dimensions. A diversified trend signal is a conditional adaptation mechanism, not an options substitute.</p>
+<h2 id="l2-model-construction-what-aqr-actually-tested">L2 — Model Construction — What AQR Actually Tested</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>AQR hypothetical construction</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Put</td>
+<td>Long one-month, 5%-OTM S&amp;P 500 index put (S&amp;P 100 pre-1996), buy mid-month and roll at expiry</td>
+<td>Figure 1 notes</td>
+</tr>
+<tr>
+<td>Put return</td>
+<td>Underlying-index-NAV denominator, gross of trading costs and fees; excess of cash</td>
+<td>Figure 1 notes</td>
+</tr>
+<tr>
+<td>Risk scaling</td>
+<td>Unlevered Put vol about 6%, scaled by ~1.67 to compare at 10%; <strong>full-sample risk estimate is retrospective</strong></td>
+<td>Figure 1 notes</td>
+</tr>
+<tr>
+<td>Trend signals</td>
+<td>Equal blend of 1-, 3-, 12-month trend strategies</td>
+<td>Appendix</td>
+</tr>
+<tr>
+<td>Trend universe</td>
+<td>67 markets: 29 commodities, 11 equity indices, 15 bond markets, 12 currency pairs</td>
+<td>Appendix</td>
+</tr>
+<tr>
+<td>Trend sizing</td>
+<td>Equal-volatility weights using rolling 36-month volatility; 10% long-term target, not hard realized-vol cap</td>
+<td>Appendix</td>
+</tr>
+<tr>
+<td>Returns &amp; costs</td>
+<td>Futures if available, financed cash indices otherwise; estimated transactions costs but gross of fees</td>
+<td>Appendix; Figure 1</td>
+</tr>
+</tbody>
+</table>
+<p>The precise source-data treatment, signal equations, execution prices, rebalancing and market-roll rules are not fully specified for exact reproduction. Do not substitute the reduced-form experiment below for these original specifications.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<p><strong>AQR comparison window:</strong> January 1985–March 2020 (Figure 1).</p>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Author-reported evidence</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Long-term economics</td>
+<td>Persistently negative compounded Put series versus positive Trend series</td>
+<td>Figure 1 and discussion</td>
+</tr>
+<tr>
+<td>Selected slow drawdowns</td>
+<td>Put positive in 7/8; Trend positive in 6/8</td>
+<td>Figure 3 and text</td>
+</tr>
+<tr>
+<td>Selected fast drawdowns</td>
+<td>Put positive in 10/10; Trend positive in 9/10</td>
+<td>Figure 3 and text</td>
+</tr>
+<tr>
+<td>Relative fast-crash magnitude</td>
+<td>Put earned higher average return during selected fast events</td>
+<td>Figure 3 and text</td>
+</tr>
+<tr>
+<td>Counterexample</td>
+<td>October 1987 was a failed protection episode for Trend</td>
+<td>Figure 3 discussion</td>
+</tr>
+<tr>
+<td>First-quarter 2020</td>
+<td>Trend's equity component lost money, while other markets contributed gains</td>
+<td>Appendix-related discussion / note 4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Do not interpret event hit rates as forward probabilities.</strong> The events are historically selected. Figure values beyond the enumerated counts have not been digitized and cross-checked against images.</p>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Strengths:</strong> Clear separation of hedging cost versus protection; fast versus slow loss paths; multi-asset versus equity-specific protection; extensive economic discussion.</p>
+<p><strong>Authors' caveats:</strong> Option history is limited; puts of other maturities/strikes differ; trend can be caught by sudden gaps, sharp reversals and whipsaws; active manager outcomes may vary.</p>
+<p><strong>Analyst concerns:</strong> Put figures are gross of costs while trend includes estimates of costs. Volatility matching may not match capital/margin, financing or portfolio insurance notional. Full-sample volatility scaling introduces a backtest construction choice inappropriate for a live walk-forward comparator. The 1985–2020 sample and selected crises cannot guarantee future protection.</p>
+<h2 id="l5-practical-research-lab-schema-v011">L5 — Practical Research Lab (Schema v0.1.1)</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Hypothesis to test (analyst-proposed):</strong> A slow-moving trend filter may mitigate <em>prolonged</em> equity drawdowns, but its lag makes it less dependable than pre-positioned convex insurance during <em>fast</em> selloffs.</p>
+<p><strong>What must survive simplification:</strong> Decision lag, realized drawdown speed, cash/hedging carry, and wealth preservation.<br />
+<strong>What may initially be dropped:</strong> AQR's 67 futures markets, options surface estimation, cross-asset short books, and exact historic portfolio construction.</p>
+<p>The reduced-form proxy will test a narrower mechanism: <strong>conditional equity de-risking</strong>, not AQR's multi-asset crisis-alpha strategy.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<p><strong>Instrument/data proposal (not AQR method):</strong> Daily adjusted total-return SPY prices for equity exposure, and BIL or a daily Treasury-bill proxy for defensive exposure. Compare with a continuously invested SPY benchmark; use a short-duration rate proxy when SPY or BIL was not yet available only in a separate, clearly marked extension. Start with an overlap-only study to avoid synthetic inception assumptions.</p>
+<p><strong>Signal observed at close t:</strong> 200-trading-day simple moving average of SPY total-return price, based exclusively on historical data through t.</p>
+<p><strong>Earliest allowed execution:</strong> Next session's close (t+1); the resulting position earns return beginning <strong>after</strong> that execution. For daily-close backtests, apply position decided at t to return from close(t+1) to close(t+2), unless the execution model explicitly defines and supports a different convention. No same-close execution.</p>
+<p><strong>Position rule:</strong> If price &gt; MA200, target SPY 100%, defensive asset 0%; otherwise target SPY 0%, defensive asset 100%. No leverage. Record cash returns and all rebalances.</p>
+<p><strong>Trading frictions:</strong> Test a base case at 5 bps one-way on traded notional and stress at 10–20 bps, documenting that these are <em>analyst assumptions</em> and not historical estimates. Model turnover, trading spread/commissions, and differences between price data and actual ETF fills. Portfolio costs and benchmark costs must be comparable.</p>
+<p><strong>Limitations:</strong> Unlike AQR Trend, this rule is long/cash only, uses one market, and cannot go short or benefit from trends in bonds, commodities and currencies. It also omits direct puts and thus cannot compare contractual convexity.</p>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<p><strong>Test ID:</strong> <code>TAIL_AQR_RF_001</code> (proposed; not run).</p>
+<p><strong>Primary question:</strong> Relative to 100% SPY buy-and-hold, does a precommitted SPY MA200/BIL switch lower portfolio drawdown depth and expected shortfall in <em>prolonged</em> equity declines, net of costs?</p>
+<p><strong>Null:</strong> Any improvement in downside risk is absent or insufficient to compensate for foregone equity participation, after costs.</p>
+<p><strong>Fixed baseline setup:</strong>
+- Daily total-return data, SPY and BIL, from <strong>the first date with sufficient 200-day SPY history and available BIL history through the latest point-in-time dataset</strong>. Record downloaded data vintage and corporate-action adjustments; do not assume any particular live sample length.
+- 200-day SMA, signal formed after close t, next-close trades; no look-ahead.
+- Binary portfolio SPY/BIL; buy-and-hold SPY comparator; one-way trade-cost cases 0/5/10/20 bps.
+- Prespecified primary risk metric: <strong>maximum peak-to-trough portfolio drawdown</strong>; report compound growth, Sharpe, volatility, 5% historical expected shortfall, turnover, and time invested as complements.
+- Do not optimize the 200-day threshold or any parameter on evaluation data.</p>
+<p><strong>Out-of-sample protocol:</strong> Because this fixed rule is selected before testing, reserve a contiguous later holdout (for example, final 30% of available overlapping dates) and report earlier/holdout results separately. Once inspected, the holdout is not to be reused for parameter tuning. If the rule changes after examining results, define a new prospective holdout or walk-forward design.</p>
+<p><strong>Fast/slow descriptive comparison:</strong> Predefine equity drawdown events and their duration from SPY (e.g., falls of at least 15%; <em>fast</em> reaches trough within 20 trading days from the prior peak, <em>slow</em> takes longer). Label these thresholds <strong>proposed</strong>, not paper parameters; assess sensitivity at 10% and 20% drawdown thresholds separately. Report both per-event hedge outcomes and small-sample counts; avoid treating event hit rates as statistical certainty.</p>
+<p><strong>Provisional go / revise / stop:</strong>
+- <strong>Continue</strong> only if holdout maximum drawdown improves meaningfully (proposed threshold ≥20% relative reduction in drawdown <em>magnitude</em>) after 5-bp one-way costs <strong>without</strong> an economically unacceptable CAGR sacrifice (proposed threshold ≤2 percentage points/year). These thresholds are decision heuristics, not source-derived.
+- <strong>Revise</strong> if improvement depends on one event, the parameter boundary, financing assumptions, or disappears at 10-bp costs.
+- <strong>Stop this proxy</strong> if net holdout risk protection is absent, execution/turnover makes it uneconomic, or results depend on a look-ahead artifact. Do <strong>not</strong> interpret this as falsifying AQR's full trend strategy.</p>
+<p><strong>Next complexity, only if justified:</strong> Add a minimal multi-asset time-series trend basket using futures or liquid ETFs; later evaluate constant-budget put protection and a blend, with comparable funding/collateral and cash-flow accounting.</p>
+<p><strong>Experiment status:</strong> Specified, <strong>not executed</strong>. There are no backtest findings in this Wiki.</p>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Decision:</strong> Not pursued at v0.1.1. To attempt later: historical index-option chain; put settlement and expiry; 67-market futures/cash history; 1/3/12-month signals; precise rolls/rebalancing; financing/volatility normalization and transaction costs. This is not needed to run <code>TAIL_AQR_RF_001</code>.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Chang, Holdom &amp; Bhansali (2021), <em>Tail Risk Hedging Performance: Measuring What Counts</em></strong>: <a href="https://drive.google.com/file/d/1K7GWBfo-fJVwxE4adbltLDR90gv-Q2iD/view">source PDF</a>. Their cash-flow-aware performance framework is a <em>proposed</em> complementary evaluation, particularly when comparing option-premium outlays and capital withdrawals. It was not jointly tested in this card.</li>
+<li><strong>Portfolio overlay systems:</strong> A possible follow-up is to evaluate whether de-risking complements an existing multi-asset trend allocation. This is an analyst research idea, not an AQR conclusion.</li>
+<li><strong>Topic areas:</strong> Tail Risk Hedging, Crisis Alpha, Trend Following, Volatility Risk Premium.</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<p><strong>Author-reported claim:</strong> Multi-asset Trend offers historically favorable cost economics in many equity market tail events, while long Put provides more direct, reliable fast-crash convexity.</p>
+<p><strong>Next research action:</strong> Run <code>TAIL_AQR_RF_001</code>, preserving the frozen trading clock, metrics, transaction costs and holdout. If promising, explicitly assess its <em>incremental</em> whole-portfolio benefit and only then consider options or a broader trend universe.</p>
+<p><strong>Provisional verdict:</strong> <strong>Worth a low-cost reduced-form test. Not replicated, not validated, and not investment-approved.</strong> Decision owner: human research reviewer.</p>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Assessment</th>
+<th>Basis / remaining work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>needs_review</td>
+<td>Tags present; live catalog query not yet run</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>needs_review</td>
+<td>Source comparison and distinctions recorded; awaits reader review</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>needs_review</td>
+<td>Full rule/cost/OOS and go/no-go specified; requires independent check and executable convention reconciliation</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>needs_review</td>
+<td>Claims linked to Figure 1, Figure 3, Appendix; image-level numerical verification pending</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<ul>
+<li><strong>Raw Drive ID:</strong> <code>19tKxkZ7LGq1VHc2u05fQ3scnnjnJaqv9</code>, source dated February 2021; read 2026-10-24.</li>
+<li><strong>Previous Wiki:</strong> <code>Ilmanen_2021_Tail_Risk_Hedging.md</code>, card v0.1, remains unchanged.</li>
+<li><strong>New Wiki:</strong> v0.1.1 draft, 2026-10-24; L5 replaced by Practical Research Lab, Q3 revised to Testability.</li>
+<li><strong>Source separation:</strong> Original AQR findings in L0–L4; new SPY/BIL reduced-form experiment is analyst-proposed and has not been executed.</li>
+</ul>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-04 21:59 UTC+8</footer>
+</body>
+</html>

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Heterogeneity in Beliefs and Volatility Tail Behavior — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Gurdip Bakshi, Dilip Madan, George Panayotov</div><div class="meta-item"><strong>Date</strong>2012-03</div><div class="meta-item"><strong>Primary Topic</strong>Volatility Markets &amp; Tail Behavior</div><div class="meta-item"><strong>Role</strong>risk</div><div class="meta-item"><strong>Horizon</strong>monthly (28-day VIX options)</div><div class="meta-item"><strong>Universe</strong>CBOE VIX Options &amp; Front-Month VIX Futures (03/2006–07/2011, 64 months)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-warn" title="q4_traceability: needs_review">Q4: needs_review</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Non-Monotonic Pricing Kernel</span><span class="tag">CARA Utility</span><span class="tag">Zero-Net-Supply Equilibrium</span><span class="tag">Pairwise Bootstrap</span><span class="tag">Patton-Timmermann MR/UP/DOWN Tests</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="heterogeneity-in-beliefs-and-volatility-tail-behavior">Heterogeneity in Beliefs and Volatility Tail Behavior</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Does the pricing kernel in the volatility dimension rise monotonically with volatility (as standard risk-aversion and continuous-time diffusion models imply), or does investor belief heterogeneity cause the pricing density $Q$ to dominate the physical density $P$ in <strong>both tails</strong>—creating a U-shaped (non-monotonic) pricing kernel?</p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> Standard models where high volatility is disliked predict that <strong>VIX put expected returns should decrease in strike</strong> (deep OTM VIX puts should earn <em>higher</em>, positive returns). Instead, across 64 non-overlapping monthly cycles of 28-day CBOE VIX options (Mar 2006 – Jul 2011), average VIX put returns <strong>increase in strike</strong> and become sharply negative deep OTM: <strong>+12.80%</strong> (5% OTM), <strong>-0.86%</strong> (15% OTM), and <strong>-39.16%</strong> (25% OTM). Pairwise bootstrap tests confirm 25% OTM VIX puts underperform 15% and 5% OTM puts ($p = 0.026$ and $0.025$), and Patton–Timmermann monotonicity tests confirm a significant upward slope ($p_{\text{MR}} = 0.015$, $p_{\text{UP}} = 0.003$). VIX calls earn negative returns across all strikes (-14.64% to -25.35%, insignificant slope), consistent with both models.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> Two major empirical caveats: (1) Option returns are computed using <strong>ask quotes</strong> (buying at the ask) over a short <strong>64-month</strong> nascent market sample (2006–2011, heavily dominated by the 2008–2009 crisis)—deep 25% OTM VIX puts have much wider percentage bid-ask spreads, which mechanically drags their ask-based buy-and-hold return deeply negative; and (2) <strong>none</strong> of the individual VIX option average returns are statistically different from zero (90% CI for 25% OTM puts is <code>[-83%, +12%]</code>).</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Unlike equities (positive net supply), traded volatility claims (VIX futures/options) are in <strong>zero net supply</strong>, with two natural clienteles holding opposite beliefs: Type $F$ investors expecting volatility to rise (long vol) and Type $G$ investors expecting volatility to fall (short vol). In continuous-time diffusions, Girsanov's theorem forces vol-of-vol to be equal under $P$ and $Q$ ($\sigma_q = \sigma_p$), locking the pricing kernel into monotonicity. In a discrete-time complete volatility market with CARA investors and <strong>nonlinear</strong> optimal claims, belief dispersion makes the risk-neutral volatility density $q[v]$ wider than the physical density $\Phi[v]$ ($\sigma_q &gt; \sigma_p$), dominating $\Phi[v]$ in <strong>both</strong> the high-vol right tail and the low-vol left tail. Consequently, deep OTM VIX puts (left tail) and deep OTM VIX calls (right tail) are <em>both</em> expensive relative to physical outcomes, yielding negative average returns.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> Practically, this explains a striking empirical fact in the VIX options pit: <strong>buying lottery tickets on either tail of VIX (deep OTM calls <em>or</em> deep OTM puts) has negative average returns</strong>. Note that linear instruments like variance swaps or VIX futures cannot detect this U-shaped kernel—only options across strikes expose the left-tail vol premium. Before monetizing it (e.g., selling deep OTM VIX puts), however, one must check whether the -39%/month ask-price return survives <strong>selling at the bid</strong> in the modern post-2012 VIX options market (when VIX often sat at 10–14).</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Theoretical Setup <em>(Sec. 1.1, Assumptions 1–6, pp. 3–4)</em>:</strong>
+  * Two-period discrete-time complete volatility market ($0, T, T_0$; $v_0 = 1$, $r_f = 0$), zero net aggregate supply ($\varphi f[v_T] + (1-\varphi)g[v_T] = 0$).
+  * Two CARA investor types ($F$ with mass $\varphi$, risk aversion $\gamma_f$; $G$ with mass $1-\varphi$, $\gamma_g$) with personalized belief densities $\Phi_f[v_T], \Phi_g[v_T]$ and change-of-measure densities $A[v_T] = \Phi_f/\Phi$ ($A'&gt;0$, long vol) and $B[v_T] = \Phi_g/\Phi$ ($B'&lt;0$, short vol).
+  * <em>Motivating Lognormal Kernel </em>(p. 1)<em>:</em> If $\Phi[v]$ and $q[v]$ are lognormal,
+    $$\frac{dQ}{dP} = \psi_0 \exp\!\left(\psi_1 (\ln v)^2 + \psi_2 \ln v\right), \quad \psi_1 = \frac{1}{2\sigma_p^2} - \frac{1}{2\sigma_q^2}$$
+    When $\sigma_q &gt; \sigma_p$, $\psi_1 &gt; 0$, making $dQ/dP$ U-shaped (decreasing at low $v$, increasing at high $v$).
+  * <em>Necessary Condition for Non-Monotonicity </em>(Sec. 1, p. 8, Eq. 13)<em>:</em> Optimal cash flows $f[v_T], g[v_T]$ must be <strong>nonlinear</strong> in $v_T$; linear belief tilts ($A = e^{\mu_a v_T}, B = e^{-\mu_b v_T}$) yield linear claims and a monotonic exponential kernel $m[v_T] = m_0 e^{\xi v_T}$.
+* <strong>Empirical Data &amp; Return Formula <em>(Sec. 3.2, Eq. 32, p. 16)</em>:</strong>
+  * CBOE 28-day VIX options &amp; front-month VIX futures ($F_{t,T}^{\text{vix}}$), <strong>Mar 2006 – Jul 2011</strong> ($N = 64$ non-overlapping monthly expiration cycles).
+  * Moneyness $y \equiv K / F_{t,T}^{\text{vix}}$, selecting calls and puts closest to <strong>5%, 15%, and 25% OTM</strong>.
+  * Returns to expiration using <strong>ask quotes</strong> at entry and VIX settlement value at expiry:
+    $$1 + r_{t,T}^{c,\text{vix}}[y] = \frac{(\text{VIX}_{t+T} - y F_{t,T}^{\text{vix}})^+}{C_{t,T}^{\text{vix}}[y]}, \qquad 1 + r_{t,T}^{p,\text{vix}}[y] = \frac{(y F_{t,T}^{\text{vix}} - \text{VIX}_{t+T})^+}{P_{t,T}^{\text{vix}}[y]}$$
+* <strong>Statistical Tests <em>(Sec. 3.3, pp. 17–18, Table 2)</em>:</strong> 50,000 pairwise bootstrap draws across moneyness pairs + Patton &amp; Timmermann (2010) <code>MR</code>, <code>UP</code>, and <code>DOWN</code> monotonicity tests.
+* <strong>Unresolved extraction details:</strong> Exact closed-form Theorem 1 Eq. (8)–(9) expressions and Section 2 calibration / Table 1 simulation parameters are <code>Pending source verification</code>.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VIX Put Avg 28-Day Returns (Ask-to-Expiry)</td>
+<td>5% OTM: <strong>+12.80%</strong> <code>[-14, 39]</code>; 15% OTM: <strong>-0.86%</strong> <code>[-37, 38]</code>; 25% OTM: <strong>-39.16%</strong> <code>[-83, 12]</code></td>
+<td>03/2006–07/2011 (64 mos); 90% bootstrap CIs</td>
+<td>Table 2 Panel C, pp. 18, 30</td>
+</tr>
+<tr>
+<td>VIX Call Avg 28-Day Returns (Ask-to-Expiry)</td>
+<td>5% OTM: <strong>-14.64%</strong> <code>[-61, 41]</code>; 15% OTM: <strong>-21.23%</strong> <code>[-73, 43]</code>; 25% OTM: <strong>-25.35%</strong> <code>[-89, 54]</code></td>
+<td>Monotonically negative deeper OTM</td>
+<td>Table 2 Panel C, pp. 18, 30</td>
+</tr>
+<tr>
+<td>Pairwise Bootstrap $p$-values (VIX Puts)</td>
+<td>25% vs 15% OTM: <strong>$p = 0.026$</strong>; 25% vs 5% OTM: <strong>$p = 0.025$</strong>; 15% vs 5% OTM: $p = 0.119$</td>
+<td>50,000 bootstrap samples; calls insignificant ($p \ge 0.185$)</td>
+<td>Table 2 Panel A, pp. 17, 30</td>
+</tr>
+<tr>
+<td>Monotonicity Tests (Patton–Timmermann, VIX Puts)</td>
+<td><code>MR</code>: <strong>$p = 0.015$</strong>; <code>UP</code>: <strong>$p = 0.003$</strong>; <code>DOWN</code>: $p = 0.782$</td>
+<td>Confirms increasing return in strike (more negative deeper OTM); calls flat ($p_{\text{MR}} = 0.613$)</td>
+<td>Table 2 Panel B, pp. 18, 30</td>
+</tr>
+<tr>
+<td>Market Liquidity (Open Interest / Daily Vol)</td>
+<td>Puts (25%/15%/5% OTM): OI 34.6k / 39.9k / 33.7k (Vol 2.5k / 6.6k / 5.7k); Calls: OI 70.7k / 55.0k / 49.2k</td>
+<td>CBOE VIX options pit (2006–2011)</td>
+<td>Table 2 Panel C, p. 30</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* Nascent VIX option market gives only <strong>64 monthly observations</strong> (03/2006–07/2011), so individual average returns have wide 90% CIs that all straddle zero.
+* Variance swaps cannot identify the non-monotonic kernel, leaving VIX options as the sole empirical testbed.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Ask-Quote Bid-Ask Bias on Cheap Deep-OTM Puts:</strong> Computing long returns from <strong>ask</strong> quotes heavily penalizes cheap 25% OTM VIX puts (where a $0.05–$0.10 wide spread on a $0.20 option is a 25%–50% immediate return drag). Re-testing at <strong>midpoint</strong> and <strong>bid</strong> (for shorting) is mandatory before inferring a tradable short-put anomaly.
+2. <strong>2006–2011 Regime Bias:</strong> The sample covers the 2008 GFC and 2010–2011 Euro crisis, when VIX was elevated and mean-reverting slowly—a regime where deep OTM VIX puts rarely expired ITM. Post-2011 (2012–2026) adds ~180+ fresh monthly cycles including ultra-low-vol 2017 and Volmageddon 2018.
+3. <strong>Asymmetric Risk of Monetizing the Left Tail:</strong> Even if deep OTM VIX puts are genuinely overpriced at the bid, shorting VIX puts loses money when VIX <em>collapses</em> (which usually coincides with equity rallies)—meaning short VIX puts actually carry <strong>positive equity correlation / upside-market drag</strong> or negative convexity after volatility spikes.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+In the post-2011 VIX options market (<strong>2011–2026</strong>, strictly out-of-sample relative to the paper), <strong>25% OTM 28-day VIX puts continue to underperform 5% OTM VIX puts even at midpoint quotes</strong> (confirming a U-shaped volatility pricing kernel rather than a pure ask-spread artifact)—and selling deep OTM VIX puts at the <strong>bid</strong> (or buying 5% OTM / selling 25% OTM VIX put spreads) generates positive net risk-adjusted return.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> CBOE VIX 28-day monthly options &amp; front-month VIX futures (<code>UX1</code>) from <strong>Aug 2011 – Oct 2026</strong> (~180 non-overlapping monthly cycles, strictly OOS vs. paper's Mar 2006 – Jul 2011 sample).</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> On each monthly VIX expiration date (28–35 days to next expiry), compute moneyness $y = K / F_{t,T}^{\text{vix}}$; select puts and calls closest to 5%, 15%, and 25% OTM; hold to VIX Special Opening Quotation (SOQ) settlement.</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Compute returns three ways: (1) <strong>Ask</strong> (replicating paper), (2) <strong>Midpoint</strong> (testing whether the U-shaped kernel is structural vs. spread artifact), and (3) <strong>Bid</strong> (testing tradable short-put / put-spread P&amp;L under CBOE margin). Exclude options with bid $&lt; \$0.10$.</li>
+<li><strong>Deviations from paper:</strong> Strictly post-paper <strong>2011–2026 OOS sample</strong> (~3× larger than original); adds midpoint and bid-execution arms to isolate spread drag from true left-tail pricing-kernel curvature.</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> On 2011–2026 VIX options, does the upward-sloping VIX put return pattern survive at <strong>midpoint</strong> quotes, and does a <strong>bull/bear VIX put spread</strong> (long 5% OTM VIX put, short 25% OTM VIX put, or short 25% OTM VIX put at bid) earn positive net Sharpe? ($H_0: E[r_{25\%\text{ OTM}}^{\text{mid}}] \ge E[r_{5\%\text{ OTM}}^{\text{mid}}]$).</li>
+<li><strong>Market-data proxy and sample:</strong> CBOE VIX monthly options + <code>UX1</code> futures, <strong>Aug 2011 – Oct 2026</strong> (~180 monthly observations).</li>
+<li><strong>Signal and parameter specification:</strong> Re-run Table 2 Panels A–C (pairwise bootstrap + Patton–Timmermann <code>MR</code>/<code>UP</code> tests) on both ask and midpoint returns; also test a cash-collateralized <strong>long 5% OTM / short 25% OTM VIX put spread</strong> (executed at ask/bid).</li>
+<li><strong>Benchmark and position rule:</strong> Compare against (a) flat-across-strikes null, (b) short front-month VIX futures, and (c) T-bill cash.</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> Zero fitted parameters; strictly post-paper 2011–2026 sample; realistic bid/ask crossing.</li>
+<li><strong>Costs and primary metrics:</strong> Midpoint &amp; bid/ask monthly average returns, pairwise bootstrap $p$-values, net Sharpe, MaxDD, skewness, and correlation with SPX returns.</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue:</em> Midpoint 25% OTM VIX puts still significantly underperform 5% OTM puts ($p &lt; 0.05$) in 2011–2026, <em>and</em> the 5%/25% VIX put spread (or bid-executed short 25% OTM put) achieves net Sharpe $\ge 0.60$ with manageable tail loss during post-spike vol crushes.</li>
+<li><em>Stop / Kill:</em> If the upward slope vanishes at midpoint quotes (proving it was an ask-spread artifact) or disappears in 2011–2026.</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued</strong> — 2006–2011 sample is too short; testing 2011–2026 OOS directly is far more informative.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence:</em> Extends Bakshi, Madan &amp; Panayotov (2010) and contrasts with standard monotonic volatility-aversion models (Carr &amp; Wu, 2009; Bollerslev &amp; Todorov, 2011).</li>
+<li><em>Proposal:</em> Direct theoretical twin to <strong>Czerwonko, Davidson &amp; Perrakis (2021)</strong>: Czerwonko et al. caution that <em>bid-ask spreads</em> can create illusionary mispricing in deep OTM SPX options, which is the exact audit needed on Bakshi et al.'s ask-quoted 25% OTM VIX puts. Also useful for <strong>tail-hedging cost reduction</strong>: if deep OTM VIX puts are structurally rich (left-tail vol premium), financing long VIX call hedges or long SPX put hedges via VIX put spreads or collars is a clean hypothesis to test.</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> Investor belief heterogeneity in zero-net-supply volatility markets produces a U-shaped pricing kernel where $Q$ dominates $P$ in both tails, explaining why 28-day VIX put returns drop from +12.80% (5% OTM) to -39.16% (25% OTM) over 2006–2011 ($p_{\text{MR}} = 0.015$).</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Run a 2011–2026 post-paper OOS check of VIX put returns at <strong>midpoint</strong> and <strong>bid</strong> quotes to separate genuine left-tail vol overpricing from deep-OTM ask-spread drag.</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>High-interest theoretical &amp; volatility-structure paper.</strong> Clean economic insight for VIX option desks, but the 64-month ask-only empirical test must be re-verified on modern 2011–2026 midpoint/bid data before trading.</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by VIX options, volatility tail, pricing kernel, heterogeneous beliefs, bootstrap.</td>
+<td>AI Draft / 2026-11-29</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture lognormal/CARA kernel intuition, Eq. (32), Table 2 Panels A–C, and ask-quote caveat.</td>
+<td>AI Draft / 2026-11-29</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>Clean 2011–2026 OOS midpoint/bid replication &amp; put-spread MVP specified.</td>
+<td>AI Draft / 2026-11-29</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>needs_review</td>
+<td>Abstract, Sec. 1, Sec. 3.2–3.3, Sec. 4, and Table 2 verified; exact Theorem 1 Eqs. (8)–(9) and Table 1 simulation pending full-PDF verification.</td>
+<td>AI Draft / 2026-11-29</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<ul>
+<li><strong>Source Drive ID / version:</strong> <code>Heterogeneity in Beliefs and Volatility Tail Behavior.pdf 的副本</code> (Bakshi, Madan &amp; Panayotov, SSRN 2024592, in <code>00_Inbox</code>)</li>
+<li><strong>Schema version:</strong> 0.1.1</li>
+<li><strong>Changes / reviewer:</strong> v0.1 initial draft created 2026-11-29; pending human review.</li>
+</ul>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-04 21:59 UTC+8</footer>
+</body>
+</html>

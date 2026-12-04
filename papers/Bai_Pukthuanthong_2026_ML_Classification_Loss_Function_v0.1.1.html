@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Machine Learning Classification and Portfolio Construction: Does the Loss Function Matter? — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Yang Bai, Kuntara Pukthuanthong</div><div class="meta-item"><strong>Date</strong>2026-08-21</div><div class="meta-item"><strong>Primary Topic</strong>Machine Learning &amp; Cross-Sectional Alpha</div><div class="meta-item"><strong>Role</strong>method</div><div class="meta-item"><strong>Horizon</strong>monthly</div><div class="meta-item"><strong>Universe</strong>US common equities (NYSE, AMEX, NASDAQ; CRSP/Compustat)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-warn" title="q4_traceability: needs_review">Q4: needs_review</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Cross-Entropy</span><span class="tag">MSE</span><span class="tag">GBT</span><span class="tag">Random Forest</span><span class="tag">Neural Network</span><span class="tag">Stacking Ensemble</span><span class="tag">Multinomial Logistic Regression</span><span class="tag">Spanning Tests</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="machine-learning-classification-and-portfolio-construction-does-the-loss-function-matter">Machine Learning Classification and Portfolio Construction: Does the Loss Function Matter?</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Holding data, features, and model architecture strictly constant, does training ML models as cross-sectional return-decile <strong>classifiers</strong> (cross-entropy loss) outperform standard <strong>regressors</strong> (mean squared error loss) for long-short portfolio construction? <em>(pp. 1–2)</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> Yes. Across 5 matched model pairs (GBT, RF, NN, Stacking Ensemble, and Linear/Logistic benchmarks) evaluated out-of-sample from July 1983 to December 2024 (498 months), classification outperforms regression in <strong>49 of 50</strong> paired Sharpe and factor-alpha comparisons <em>(pp. 8, 22)</em>. The value-weighted classification stacking ensemble achieves an annualized Sharpe of <strong>2.08</strong> (FF6F alpha <strong>4.1%/month</strong>) vs. <strong>1.39</strong> (FF6F alpha <strong>1.8%/month</strong>) for matched regression <em>(pp. 1, 8, 22)</em>. Even simple multinomial logistic regression (VW Sharpe <strong>1.57</strong>) beats the complex ML regression stacking ensemble (<strong>1.39</strong>) <em>(pp. 2, 10, 22)</em>.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> Classification loads noticeably heavier than regression on <strong>trading-friction characteristics</strong> (idiosyncratic volatility, bid-ask spread, return volatility, max daily return) <em>(Fig. 1, p. 19)</em>, and headline VW returns of 50.4%/yr (4.1%/mo FF6F alpha) still reflect CRSP all-stock deciles where micro/small-cap short legs and flat 30 bps + 50 bps/yr borrow assumptions can understate real-world institutional implementation drag.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Long-short decile portfolio payoffs depend on <strong>which decile</strong> a stock lands in, not on predicting exact continuous return magnitudes. MSE regression spends model capacity fitting return levels <em>within</em> deciles (and gets pulled by noisy return outliers), leaving decision boundaries between deciles blurry. Categorical cross-entropy directly optimizes the probability distribution over return states (deciles) and is a strictly proper scoring rule <em>(pp. 2–4)</em>. Diagnostics confirm that regression's confusion matrix for the 8 middle deciles sits near random chance (10.58%–11.37% vs. 10% baseline) <em>(p. 2)</em>.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> Cross-entropy on cross-sectional return deciles effectively acts as a built-in <strong>rank-order + outlier-robust objective</strong> (similar in spirit to Huber/rank losses) while preserving tail-probability calibration via "soft" probability ranking. However, because extreme deciles (D1 and D10) are naturally populated by high-volatility stocks, a classifier trained to predict $P(\text{Decile } 10)$ or $P(\text{Decile } 1)$ can implicitly learn to predict <strong>volatility / dispersion</strong> as much as directional drift—matching the authors' own Figure 1 observation that classification loads more heavily on IVOL and bid-ask spread.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Data &amp; Sample:</strong> Monthly U.S. common stocks (CRSP share codes 10, 11, 12; exchange codes 1, 2, 3) + Compustat fundamentals, <strong>July 1962 – December 2024</strong>; OOS evaluation spans <strong>July 1983 – December 2024</strong> (498 months) <em>(pp. 3, 22)</em>.
+* <strong>Features:</strong> 102 firm characteristics reconstructed per Green, Hand &amp; Zhang (2017) + 2-digit SIC industry dummies, cross-sectionally rank-normalized monthly to $[-1, 1]$ <em>(p. 3)</em>.
+* <strong>Classification Objective (10-class baseline, plus 2-, 3-, 5-class tests):</strong> Categorical cross-entropy over realized monthly return deciles $D = \{1, \dots, 10\}$:
+  $$L_{\text{cls}} = -\sum_{i,t} \sum_{d \in D} y_{i,t}(d) \ln q_{i,t}(d)$$
+  where $y_{i,t}(d) \in \{0,1\}$ is the one-hot realized decile indicator and $q_{i,t}(d)$ is the predicted probability <em>(pp. 3–4, Eq. 1)</em>.
+* <strong>Regression Objective (matched Gu, Kelly &amp; Xiu 2020 baseline):</strong> Mean squared error on excess returns:
+  $$L_{\text{reg}} = \frac{1}{S} \sum_{i,t} (r_{i,t} - \hat{r}_{i,t})^2$$
+  <em>(p. 5, Eq. 2)</em>.
+* <strong>Matched Models (5 pairs):</strong> (1) Gradient Boosted Trees (GBT, softmax vs. MSE); (2) Random Forest (RF, tree-vote probabilities vs. mean return); (3) Multilayer Perceptron Neural Network (NN, <code>tanh</code> hidden layers, Adam lr=0.01; softmax vs. linear output); (4) Stacking Ensemble (equal-weight average of GBT, RF, NN probability vectors or return forecasts); (5) Linear Benchmarks (multinomial/binary logistic regression vs. OLS) <em>(pp. 5–6)</em>.
+* <strong>Training &amp; Tuning:</strong> Expanding window retrained annually every June (July 1962 through June $T$); next 12 months = validation/holdout for hyperparameter grid search; following 12 months = strict OOS <em>(p. 6)</em>.
+* <strong>Portfolio Construction (Soft vs. Hard):</strong>
+  * <em>Soft (main):</em> Rank all stocks independently by $q_{i,t}(10)$ (top 10% = Long leg) and by $q_{i,t}(1)$ (top 10% = Short leg), excluding stocks qualifying for both legs <em>(p. 4 &amp; fn. 6)</em>.
+  * <em>Hard (sensitivity):</em> Assign each stock to $\arg\max_d q_{i,t}(d)$ <em>(p. 4)</em>.
+* <strong>Unresolved extraction details:</strong> Exact hyperparameter grids, exact turnover figures, and full large-cap Table 4 numerical values are in the Appendix / OSM or pages not retrieved (<code>Pending source verification</code>).</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VW Long-Short Sharpe (Stacking)</td>
+<td><strong>2.080</strong> (Cls) vs. <strong>1.392</strong> (Reg)</td>
+<td>Jul 1983–Dec 2024 (498 mos); Market = 0.533</td>
+<td>Table 1 Panel A, p. 22</td>
+</tr>
+<tr>
+<td>VW Annualized Raw Return (Stacking)</td>
+<td><strong>50.4%</strong> (Cls, vol 24.3%) vs. <strong>27.1%</strong> (Reg, vol 19.5%)</td>
+<td>Jul 1983–Dec 2024; Market = 11.7%</td>
+<td>Table 1 Panel A, p. 22</td>
+</tr>
+<tr>
+<td>VW Monthly FF6F Alpha (Stacking)</td>
+<td><strong>4.1%/mo</strong> (Cls) vs. <strong>1.8%/mo</strong> (Reg)</td>
+<td>All significant at $p &lt; 0.01$ (NW 6 lags)</td>
+<td>Table 1 Panel A, pp. 10, 22</td>
+</tr>
+<tr>
+<td>Linear Benchmark Isolation (VW)</td>
+<td>Logistic Sharpe <strong>1.569</strong> (FF6F $\alpha$ 2.6%/mo) vs. OLS <strong>1.033</strong> ($\alpha$ 1.1%/mo)</td>
+<td>Identical linear form; isolates loss function</td>
+<td>Table 1 Panel A, pp. 2, 10, 22</td>
+</tr>
+<tr>
+<td>Individual ML Models (VW Sharpe / FF6F $\alpha$)</td>
+<td>Cls: GBT 1.82 / 3.4%, RF 1.12 / 3.0%, NN 1.88 / 3.5% vs. Reg: GBT 0.60 / 0.8%, RF 0.87 / 0.9%, NN 1.31 / 1.6%</td>
+<td>Jul 1983–Dec 2024</td>
+<td>Table 1 Panel A, pp. 10, 22</td>
+</tr>
+<tr>
+<td>EW Long-Short Sharpe (Stacking)</td>
+<td><strong>3.77</strong> (Cls) vs. <strong>3.12</strong> (Reg)</td>
+<td>Cls FF6F $\alpha$ 5.3–5.4%/mo vs. Reg 4.1–4.3%/mo</td>
+<td>Sec. 3.1, pp. 8–10</td>
+</tr>
+<tr>
+<td>Spanning Tests (<code>+Counterpart</code>, VW)</td>
+<td>Cls $\alpha$ stays <strong>3.4–3.5%/mo</strong> (-15% to -19% drop) controlling for Reg; Reg $\alpha$ drops to <strong>1.0–1.4%/mo</strong> (-39% to -44% drop) controlling for Cls</td>
+<td>CAPM, FF3F, FF5F, FF6F</td>
+<td>Sec. 3.2, p. 10 (Table 2)</td>
+</tr>
+<tr>
+<td>Net of Transaction &amp; Borrow Costs (VW)</td>
+<td>Sharpe <strong>1.85</strong> (Cls) vs. <strong>1.09</strong> (Reg)</td>
+<td>30 bps one-way on two-way turnover + 50 bps/yr short borrow</td>
+<td>Sec. 4, pp. 13–14</td>
+</tr>
+<tr>
+<td>Subperiod Stability (VW Sharpe, Cls vs. Reg)</td>
+<td>1983–93: <strong>3.73</strong> vs 2.07; 1993–04: <strong>2.63</strong> vs 2.19; 2004–14: <strong>1.32</strong> vs 1.34; 2014–24: <strong>1.58</strong> vs 0.29</td>
+<td>Cls leads 3 of 4 decades; tied in 2004–14</td>
+<td>Sec. 4, p. 13</td>
+</tr>
+<tr>
+<td>Class Granularity (VW Soft Sharpe)</td>
+<td>2-class: <strong>1.33</strong> → 3-class: <strong>1.76</strong> → 5-class: <strong>2.33</strong> → 10-class: <strong>2.08</strong></td>
+<td>Soft beats Hard at every class count</td>
+<td>Sec. 4, pp. 11–12 (Table 3)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* Classification loads more heavily than regression on trading-friction characteristics (IVOL, bid-ask spread, return volatility, max daily return) <em>(Fig. 1, p. 19)</em>.
+* In the 40 NBER recession months, classification slightly trails regression in VW Sharpe (1.87 vs. 2.15), though it dominates in the 458 expansion months (2.12 vs. 1.32) <em>(pp. 13–14)</em>.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Volatility-Proxy / Short-Leg Squeeze Risk:</strong> Because soft construction ranks stocks by $q_{i,t}(10)$ and $q_{i,t}(1)$ separately, high-volatility stocks have fatter probabilities in <em>both</em> tails. Excluding stocks that land in both top-10% legs helps, but residual loading on IVOL and illiquidity means the short leg could face severe borrow scarcity and higher than 50 bps/yr borrow costs in practice.
+2. <strong>Comparison Against Rank/Huber Regression Missing:</strong> Standard MSE is notoriously sensitive to return outliers. Comparing cross-entropy only against raw-return MSE (rather than MSE on <em>cross-sectionally ranked</em> returns or Huber loss) leaves open how much of the gain comes from target rank-compression vs. probability calibration.
+3. <strong>2014–2024 Alpha Decay:</strong> While classification holds up far better than regression in the most recent decade (Sharpe 1.58 vs. 0.29), both decay substantially relative to 1983–2004 (3.73 / 2.63), consistent with post-2004 crowding and decimalization.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Replacing MSE loss with <strong>multiclass cross-entropy (5- or 10-class return buckets) + soft probability ranking</strong> improves out-of-sample risk-adjusted performance in cross-sectional equity selection, <em>even for a simple linear model (multinomial logistic vs. OLS)</em>. The MVP must preserve: (1) identical feature set and rank normalization, (2) matched linear or GBT architecture differing <em>only</em> in loss function, (3) soft-probability long/short selection, and (4) strict expanding-window annual retraining.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> Liquid investable U.S. large/mid-cap universe (e.g., Russell 1000 / S&amp;P 500 point-in-time constituents) using 15–30 standard price/fundamental features (momentum, reversal, vol, size, value, profitability, investment).</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> Features observable at month-end $t$ (with 1-quarter reporting lag for accounting data); rebalance at $t+1$ open/VWAP.</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Dollar-neutral VW (and inverse-vol-weighted) top/bottom quintile or decile; exclude stocks with price $&lt; \$5$ or bottom-decile ADV; test 10–30 bps one-way cost + 50–150 bps/yr short borrow; also test <strong>volatility-neutralized</strong> deciles to strip out the IVOL loading.</li>
+<li><strong>Deviations from paper:</strong> Smaller feature set (20–30 vs. 102) and liquid large-cap universe; add a <strong>rank-MSE / Huber regression</strong> third arm to separate outlier-robustness from true cross-entropy benefit.</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> On a liquid U.S. large-cap universe, does 5-class or 10-class multinomial logistic regression (soft ranking) beat matched OLS and rank-MSE regression out-of-sample net of costs? ($H_0: \text{Sharpe}_{\text{cls}} \le \text{Sharpe}_{\text{reg}}$).</li>
+<li><strong>Market-data proxy and sample:</strong> Point-in-time Russell 1000 (or S&amp;P 500) monthly panel, 2000–2025 (train from 2000; expanding OOS from 2010–2025).</li>
+<li><strong>Signal and parameter specification:</strong> Cross-sectionally ranked features in $[-1,1]$; compare (A) 5-class Multinomial Logistic (L2-regularized), (B) 5-class LightGBM Classifier, (C) matched OLS / Ridge, (D) matched LightGBM MSE Regressor, (E) LightGBM Huber/Rank-target Regressor.</li>
+<li><strong>Benchmark and position rule:</strong> Long top decile of $q(K)$, short top decile of $q(1)$ (soft), excluding overlaps; VW and EW.</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> Expanding window retrained annually in June; 1-year validation slice for regularization/depth; 1-day execution lag after month-end.</li>
+<li><strong>Costs and primary metrics:</strong> Net Sharpe (at 15 bps and 30 bps one-way + 50 bps/yr borrow), FF6F alpha, spanning-test alpha, monthly turnover, IVOL exposure, and max drawdown.</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue:</em> Classification beats both raw-MSE and rank-MSE by $\ge +0.25$ net Sharpe on large caps and retains significant spanning alpha after controlling for IVOL.</li>
+<li><em>Stop / Kill:</em> If rank-MSE or Huber regression closes $&gt;80\%$ of the gap, or if advantage vanishes once IVOL/liquidity-neutralized.</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued</strong> — exact 102-feature CRSP/Compustat replication since 1962 is unnecessary before testing the core loss-function hypothesis on a liquid institutional universe.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence:</em> Directly challenges the regression-default paradigm of Gu, Kelly &amp; Xiu (2020) and Green, Hand &amp; Zhang (2017) <em>(pp. 1–3)</em>.</li>
+<li><em>Proposal:</em> Highly actionable for any cross-sectional ML alpha pipeline (equity factor models, EM country timing as in the Man Group paper in <code>00_Inbox</code>, or multi-asset ranking): switching the loss function from MSE to 5-class cross-entropy + soft ranking is a low-complexity, high-leverage upgrade to test.</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> Training matched ML and linear models with multiclass cross-entropy loss and soft probability ranking beats MSE regression in 49/50 comparisons (VW Sharpe 2.08 vs. 1.39; net of costs 1.85 vs. 1.09) <em>(pp. 8, 13, 22)</em>.</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Run a 3-way controlled horse race (5-class cross-entropy soft vs. raw-MSE vs. rank-MSE/Huber) on a liquid large-cap universe with IVOL-neutralization diagnostics.</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>High-priority method candidate.</strong> Clean controlled design, forthcoming in <em>FAJ</em>, and immediately testable in Python/R; just audit the IVOL/friction loading before deploying.</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by ML, loss functions, cross-entropy, GBT/RF/NN, US equities.</td>
+<td>AI Draft / 2026-11-25</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture mechanism, exact loss equations, headline &amp; robustness results, and IVOL caveat.</td>
+<td>AI Draft / 2026-11-25</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>Reduced-form 3-way horse race specified with clear controls and kill criteria.</td>
+<td>AI Draft / 2026-11-25</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>needs_review</td>
+<td>Main text &amp; Table 1 Panel A verified; Table 4 (large-cap) and OSM turnover numbers pending full-PDF verification.</td>
+<td>AI Draft / 2026-11-25</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<ul>
+<li><strong>Source Drive ID / version:</strong> <code>Machine Learning Classification and Portfolio Construction: Does the Loss Function Matter?.pdf</code> (Aug 21, 2026, in <code>00_Inbox</code>)</li>
+<li><strong>Schema version:</strong> 0.1.1</li>
+<li><strong>Changes / reviewer:</strong> v0.1 initial draft created 2026-11-25 via scheduled brief; pending human review.</li>
+</ul>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-04 21:59 UTC+8</footer>
+</body>
+</html>

@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tail Risk, Almost Stochastic Dominance and Index Option Anomalies — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Michal Czerwonko, Russell Davidson, Stylianos Perrakis</div><div class="meta-item"><strong>Date</strong>2021-10</div><div class="meta-item"><strong>Primary Topic</strong>Tail Risk &amp; Option Pricing</div><div class="meta-item"><strong>Role</strong>risk</div><div class="meta-item"><strong>Horizon</strong>weekly / monthly (7d, 14d, 28d)</div><div class="meta-item"><strong>Universe</strong>S&amp;P 500 Index Options (1990.01–2019.07, 354 monthly cross-sections)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-warn" title="q4_traceability: needs_review">Q4: needs_review</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Second-Order ASD (ε-ASSD)</span><span class="tag">Stochastic Dominance Bounds</span><span class="tag">Vertical Put Spreads</span><span class="tag">Short Straddles</span><span class="tag">Bootstrap Inference</span><span class="tag">CBOE Margin Constraints</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="tail-risk-almost-stochastic-dominance-and-index-option-anomalies">Tail Risk, Almost Stochastic Dominance and Index Option Anomalies</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Are S&amp;P 500 out-of-the-money (OTM) puts and at-the-money (ATM) straddles genuinely overpriced once realistic bid-ask spreads, CBOE margin rules, put-call market segmentation, and investor left-tail risk aversion are evaluated via <strong>Almost Stochastic Dominance (ASD)</strong>?</p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> Largely <strong>no</strong>—the classic "overpriced OTM put" and "overpriced ATM straddle" anomalies disappear under strict Second-Order Stochastic Dominance (SD), even at bid-ask midpoints. Under the relaxed $\varepsilon$-ASSD framework (which permits bounded left-tail losses acceptable to less risk-averse investors), trading OTM put vertical spreads with frictions and CBOE margins fails to generate statistically significant excess returns at 28-day and 7-day maturities across $\varepsilon \in [0.25\%, 5\%]$ (only 14-day at $\varepsilon=5\%$ reaches +5.06% annualized, $p=0.041$, IR 0.48). Short straddles under ASD do produce positive excess returns and IRs up to 1.51–2.36 at high $\varepsilon$, <strong>but</strong> realized tail risk ($\hat{\varepsilon}$) explodes far above the ex-ante target (20%–85% at 28d; 15%–39% at 7d), and where excess straddle profits exist, they stem primarily from <strong>calls rather than puts</strong>.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> Because the sample ends in <strong>July 2019</strong> (354 monthly dates), it excludes both the March 2020 COVID crash and the 2022–2026 explosion of 0DTE/weekly retail option flows—meaning left-tail realizations ($\hat{\varepsilon}$) for short-put/straddle books would likely be even harsher post-2019, while liquidity/spreads in near-dated SPX options have tightened substantially.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Prior studies claiming massive OTM put overpricing (and non-monotone pricing kernels) rely on frictionless equilibrium models fitted to <strong>bid-ask midpoints</strong>, enforce put-call parity (PCP), and smooth/filter the cross-section—ignoring wide OTM spreads, partial segmentation between put and call markets, liquid ITM options, and maturity effects. Under SD/ASD, an Index Trader (IT) holding the S&amp;P 500 + cash evaluates overlaying a zero-cost option portfolio (becoming an Option Trader, OT). Strict SD forbids <em>any</em> extra left-tail loss vs. IT; $\varepsilon$-ASSD relaxes this by allowing a controlled left-tail violation area $\varepsilon$ (linked to VaR and bounded curvature of utility $-u''(x)$). Once spreads and margins are charged, harvesting put overpricing requires large short-put ratios ($\beta$), creating severe left-tail losses that only investors with very low risk aversion would accept.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> This is a sobering reality check for systematic <strong>Volatility Risk Premium (VRP) / short-put / short-straddle</strong> strategies. The paper separates two things practitioners often conflate: (1) <em>statistical mispricing</em> (which disappears once bid-ask spreads and realistic margin are enforced on deep OTM puts), and (2) <em>compensated tail-risk transfer</em> (where you can earn high headline Sharpe/IR on short-dated ATM/near-OTM straddles, but only by absorbing realized tail-risk ratios $\hat{\varepsilon}$ that exceed ex-ante risk budgets by an order of magnitude).</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Sample &amp; Maturities <em>(Tables 7–12, pp. 47–50)</em>:</strong> S&amp;P 500 index options, <strong>Jan 1990 – Jul 2019</strong> (354 monthly non-overlapping cross-sections), evaluated across three maturities: <strong>$T = 28$, $14$, and $7$ days</strong>.
+* <strong>$\varepsilon$-ASSD Definition <em>(Sec. II, Eq. 2.2–2.5, p. 8)</em>:</strong> Distribution $F$ dominates $G$ by second-order $\varepsilon$-ASSD iff $E_F[x] \ge E_G[x]$ and:
+  $$\int_{S_2} [D_F(x) - D_G(x)]\,dx \le \varepsilon \int_{\underline{x}}^{\overline{x}} |D_F(x) - D_G(x)|\,dx$$
+  where $D_F(x) = \int_{\underline{x}}^x F(y)\,dy$ and $S_2 = \{x : D_F(x) &gt; D_G(x)\}$. Economically, $F$ is preferred by all risk-averse utility functions $u \in U_2^*(\varepsilon) = \{u \in U_2 : \gamma \le -u''(x) \le \gamma(\varepsilon^{-1}-1)\}$ (Theorem 2, Tzeng et al., 2013).
+* <strong>Single-Crossing vs. Double-Crossing <em>(Lemma 1, p. 8)</em>:</strong> For SSD, OT and IT wealth CDFs cross once ($z_0$) with OT strictly above IT in the left tail. For $\varepsilon$-ASSD, CDFs cross twice ($z_1, z_3$), allowing a bounded left-tail loss region $[\underline{x}, z_2]$ where $\varepsilon(z_2)$ equals the ratio of the left-tail violation integral to the total absolute integral.
+* <strong>Option Overlay Structures <em>(Sec. III, p. 13 &amp; Tables)</em>:</strong>
+  * <em>Modified Vertical Put Spread:</em> Zero-net-cost overlay of 1 long ATM/ITM put (strike $K_1$, ask $P_{1a}$) + $\beta \ge 1$ short OTM puts (strike $K_2$, bid $P_{2b}$, moneyness nearest $1 - 0.07\sqrt{T/28}$), capped at $\beta \le 5$ or $\beta \le 10$, with CBOE margin requirements. Terminal payoff: $V(S_T) = (\beta P_{2b} - P_{1a})R - \beta(K_2 - S_T)^+ + (K_1 - S_T)^+$.
+  * <em>Short Straddle Overlay:</em> Optimal straddle bounds under ASD with frictions and CBOE margins ($\beta \le 5$ and $\beta \le 10$).
+  * <em>Naked Short Put Benchmark (Table 12):</em> Equally weighted short puts across moneyness ranges <code>0.91–0.96</code>, <code>0.93–0.98</code>, <code>0.95–1.00</code>, normalized to hit bankruptcy at a 50% index drop at maturity.
+* <strong>Unresolved extraction details:</strong> Exact physical return distribution estimation method (ex-ante density calibration for computing ex-ante $\varepsilon$ bounds) and Tables 1–6 (SD midpoint/friction bounds) are <code>Pending source verification</code>.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OTM Put Vertical Spreads (ASD, frictions, $\beta \le 5$, $T=28\text{d}$)</td>
+<td>$\mu_{OT}-\mu_{IT}$: <strong>-3.43%</strong> ($\varepsilon=0.25\%$) to <strong>+0.32%</strong> ($\varepsilon=5\%$, $p=0.432$, IR <strong>0.02</strong>); Min OT <strong>-47.81%</strong> vs. SPX <strong>-24.79%</strong></td>
+<td>1990.01–2019.07 (354 dates); CBOE margins</td>
+<td>Table (p. 47)</td>
+</tr>
+<tr>
+<td>OTM Put Vertical Spreads ($T=14\text{d}$ &amp; $T=7\text{d}$, $\beta \le 5$)</td>
+<td>14d ($\varepsilon=5\%$): <strong>+5.06%</strong> ($p=0.041$, IR <strong>0.48</strong>, $\hat{\varepsilon}=2.62\%$); 7d ($\varepsilon=5\%$): <strong>+0.42%</strong> ($p=0.461$, IR <strong>0.03</strong>, $\hat{\varepsilon}=57.58\%$)</td>
+<td>1990.01–2019.07; SPX Min -18.68% (14d), -16.99% (7d)</td>
+<td>Table (pp. 47–48)</td>
+</tr>
+<tr>
+<td>Optimal Straddles under ASD ($\beta \le 5$, frictions)</td>
+<td>28d ($\varepsilon=2\%$): <strong>+8.57%</strong> (IR <strong>0.58</strong>, Min <strong>-36.86%</strong>); 14d ($\varepsilon=2\%$): <strong>+13.07%</strong> (IR <strong>1.17</strong>); 7d ($\varepsilon=2\%$): <strong>+24.97%</strong> (IR <strong>1.82</strong>, Min <strong>-17.70%</strong>)</td>
+<td>All $p \le 0.01$ for $\varepsilon \ge 1\%$</td>
+<td>Table 10 (p. 49)</td>
+</tr>
+<tr>
+<td>Realized Tail Violation $\hat{\varepsilon}$ for Straddles ($\beta \le 5$)</td>
+<td>For ex-ante $\varepsilon = 1\%$: realized $\hat{\varepsilon} = \mathbf{47.31\%}$ (28d), <strong>8.65%</strong> (14d), <strong>17.86%</strong> (7d). For $\varepsilon=5\%$: <strong>76.89%</strong> (28d)</td>
+<td>Ex-post tail risk vastly exceeds ex-ante $\varepsilon$</td>
+<td>Table 11 (p. 50)</td>
+</tr>
+<tr>
+<td>Naked 28d Short Puts <em>With</em> Tr. Costs (normalized 50% crash = -100%)</td>
+<td><code>0.91–0.96</code>: Sharpe <strong>0.63</strong>, $\alpha$ <strong>2.35%</strong> ($p=0.145$), Min <strong>-36.07%</strong>; <code>0.93–0.98</code>: Sharpe <strong>0.73</strong>, $\alpha$ <strong>3.55%</strong> ($p=0.045$), Min <strong>-38.65%</strong>; <code>0.95–1.00</code>: Sharpe <strong>0.72</strong>, $\alpha$ <strong>3.35%</strong> ($p=0.067$), Min <strong>-40.84%</strong></td>
+<td>SPX Sharpe <strong>0.64</strong>, Min <strong>-24.87%</strong></td>
+<td>Table 12 (p. 50)</td>
+</tr>
+<tr>
+<td>Naked 28d Short Puts <em>Without</em> Tr. Costs</td>
+<td>Sharpe <strong>0.71</strong> (<code>0.91–0.96</code>), <strong>0.81</strong> (<code>0.93–0.98</code>, $\alpha$ 4.66%), <strong>0.81</strong> (<code>0.95–1.00</code>, $\alpha$ 4.65%)</td>
+<td>Shows bid-ask spread erodes ~100–130 bps/yr alpha</td>
+<td>Table 12 (p. 50)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* Ex-post realized $\hat{\varepsilon}$ on short straddles dramatically exceeds ex-ante target $\varepsilon$ (Table 11), showing that tail-risk calibration under ASD is fragile when left-tail events occur.
+* Industry-standard portfolio leverage caps (ratio = 1) roughly halve reported returns, alphas, and minimal returns (while leaving Sharpe and $p$-values unchanged, fn. 12, p. 28).</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Pre-2020 Sample Cutoff:</strong> Ending in July 2019 misses the 2020 COVID shock (which hit short-dated SPX puts/straddles violently) and the modern post-2022 weekly/0DTE SPX liquidity regime where spreads are tighter than 1990–2005.
+2. <strong>Bid-Ask Execution Conservatism:</strong> Executing strictly at full quoted bid/ask (rather than effective spread / 25%–50% inside the quote) is rigorous as a lower bound, but institutional execution via limit orders or FLEX/combo books typically captures meaningful price improvement inside the 1990s–2000s NBBO.
+3. <strong>Call vs. Put Attribution:</strong> The paper states that where straddle excess profits exist, <strong>calls rather than puts</strong> drive the mispricing—directly relevant to covered-call / call-overwriting desks, warranting a separate check of the call-leg tables.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+After charging realistic <strong>effective bid-ask spreads and margin/collateral drag</strong>, deep OTM SPX put-writing (<code>0.91–0.96</code> moneyness) fails to beat buy-and-hold SPX on a risk-adjusted and tail-risk basis, whereas <strong>short-dated (7d–14d) near-ATM call/straddle selling</strong> retains positive excess return <em>only</em> at the cost of heavy left-tail drawdown risk ($\hat{\varepsilon} \gg \varepsilon$).</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> SPX (or <code>SPY</code>) option chains from OptionMetrics / CBOE DataShop (2010–2026, explicitly covering Mar 2020 &amp; 2022–2026), using actual bid/ask quotes (testing both 100% spread crossing and 50% effective spread).</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> Enter at 15:45 ET (or close) on monthly/biweekly/weekly expiration dates ($T = 28, 14, 7$ days), hold to cash settlement (or roll 1 day prior).</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Fully collateralized / CBOE Reg-T or Portfolio Margin (T-bill yield on collateral); compare (1) naked OTM put writing across <code>0.91–0.96</code>, <code>0.93–0.98</code>, <code>0.95–1.00</code>, (2) 1×long ATM / $\beta\times$short OTM put ratio spreads, and (3) ATM short straddles decomposed into <strong>put leg vs. call leg</strong>.</li>
+<li><strong>Deviations from paper:</strong> Focuses on the modern liquid SPX/SPY era (2010–2026, including COVID) and tests realistic 50% effective-spread execution alongside full bid-ask crossing; computes empirical $\hat{\varepsilon}$-ASSD directly on OOS return distributions.</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> On 2010–2026 SPX options (including 2020), do 14-day and 28-day OTM put ratio spreads or ATM short straddles deliver statistically significant net CAPM alpha and acceptable realized $\hat{\varepsilon} \le 5\%$ after effective spreads and margin? ($H_0: \alpha_{\text{net}} \le 0$ or $\hat{\varepsilon} &gt; 5\%$).</li>
+<li><strong>Market-data proxy and sample:</strong> SPX monthly/biweekly option chains, <strong>Jan 2010 – Oct 2026</strong> (non-overlapping 28d and 14d cycles).</li>
+<li><strong>Signal and parameter specification:</strong> Test (A) 28d &amp; 14d naked short puts (<code>0.91–0.96</code> vs. <code>0.95–1.00</code>), (B) 14d vertical put ratio spread ($\beta \in \{2, 3, 5\}$), (C) 14d &amp; 28d short ATM straddle, and (D) <strong>short ATM call vs. short ATM put</strong> separately.</li>
+<li><strong>Benchmark and position rule:</strong> Compare against buy-and-hold SPX + T-bill risk-free benchmark; normalize notional to both 1× cash-secured and 50%-crash-bankruptcy scaling.</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> No parameter optimization; strictly quoted bid/ask at entry; cash settlement at expiry.</li>
+<li><strong>Costs and primary metrics:</strong> Net Sharpe, CAPM $\alpha$ ($p$-value), worst single-period return (<code>Min OT</code>), empirical $\hat{\varepsilon}$-ASSD vs. SPX, and put-leg vs. call-leg P&amp;L attribution.</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue:</em> Net CAPM $\alpha &gt; 2\%/\text{yr}$ ($p &lt; 0.05$) at 50% effective spread with realized $\hat{\varepsilon} \le 5\%$ <em>including March 2020</em>.</li>
+<li><em>Stop / Kill:</em> If deep OTM put alpha disappears under realistic spreads or if March 2020 pushes realized $\hat{\varepsilon} &gt; 20\%$ (confirming Czerwonko et al.'s warning).</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued</strong> — 1990–2019 historical OptionMetrics SPX replication is unnecessary before testing the modern post-2010 SPX/SPY regime.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence:</em> Directly challenges Jackwerth (2000), Constantinides et al. (2009, 2020), Santa-Clara &amp; Saretto (2009), and the non-monotone equity pricing-kernel literature.</li>
+<li><em>Proposal:</em> Pairs directly with <strong>Bakshi, Madan &amp; Panayotov</strong> — Czerwonko et al. show that apparent <em>equity</em> index option anomalies (non-monotone pricing kernel claims) largely evaporate once bid-ask spreads and tail risk are priced properly, while Bakshi et al. argue that <em>VIX</em> options genuinely exhibit a non-monotone pricing kernel in the volatility dimension due to belief heterogeneity. Also directly relevant to insurance/ALM option hedging programs: buying deep OTM SPX puts may not be as "overpriced" net of spreads and tail risk as frictionless academic studies claim.</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> Once realistic bid-ask spreads, CBOE margins, and left-tail risk ($\varepsilon$-ASSD) are enforced on 1990–2019 SPX options, the OTM put overpricing puzzle largely vanishes, and short-straddle profits come with severe realized tail violations ($\hat{\varepsilon}$ up to 47%–77%) and are driven more by calls than puts.</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Run a 2010–2026 (including COVID) SPX/SPY spread-aware audit separating short puts, short calls, and straddles to test whether modern tighter spreads revive any net alpha without blowing up $\hat{\varepsilon}$.</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>High-value risk/hedging paper.</strong> Essential counterbalance to VRP/put-selling marketing decks; also comforting for hedgers buying OTM SPX protection (the frictionless "put overpricing penalty" is overstated).</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by tail risk, ASD, SPX options, OTM puts, ATM straddles, bid-ask spreads.</td>
+<td>AI Draft / 2026-11-29</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture $\varepsilon$-ASSD math, vertical spread/straddle designs, Tables 9–12, and post-2019 caveat.</td>
+<td>AI Draft / 2026-11-29</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>Modern 2010–2026 SPX/SPY spread-aware MVP with $\hat{\varepsilon}$ audit clearly specified.</td>
+<td>AI Draft / 2026-11-29</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>needs_review</td>
+<td>Abstract, Sec. I–III, VI, and Tables 9–12 verified; ex-ante density estimation details and Tables 1–6 pending full-PDF verification.</td>
+<td>AI Draft / 2026-11-29</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<ul>
+<li><strong>Source Drive ID / version:</strong> <code>Tail Risk, Almost Stochastic Dominance and Index Option Anomalies.pdf 的副本</code> (Czerwonko, Davidson &amp; Perrakis, Oct 2021, in <code>00_Inbox</code>)</li>
+<li><strong>Schema version:</strong> 0.1.1</li>
+<li><strong>Changes / reviewer:</strong> v0.1 initial draft created 2026-11-29; pending human review.</li>
+</ul>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-04 21:59 UTC+8</footer>
+</body>
+</html>
