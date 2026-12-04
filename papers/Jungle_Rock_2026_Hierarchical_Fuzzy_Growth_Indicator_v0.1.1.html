@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Hierarchical Fuzzy Indicator of U.S. Growth Conditions — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Jungle Rock Capital</div><div class="meta-item"><strong>Date</strong>2026-11</div><div class="meta-item"><strong>Primary Topic</strong>Macro Regimes &amp; Business Cycle Measurement</div><div class="meta-item"><strong>Role</strong>indicator</div><div class="meta-item"><strong>Horizon</strong>monthly</div><div class="meta-item"><strong>Universe</strong>U.S. macroeconomy (FRED/ALFRED macro series + S&amp;P 500, Baa credit spread, 10Y-FFR yield curve)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-pass" title="q4_traceability: pass">Q4: pass</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Mamdani Fuzzy Inference</span><span class="tag">Hierarchical Control Systems</span><span class="tag">ALFRED Point-in-Time</span><span class="tag">Centroid Defuzzification</span><span class="tag">Sobol Sensitivity Analysis</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="a-hierarchical-fuzzy-indicator-of-us-growth-conditions">A Hierarchical Fuzzy Indicator of U.S. Growth Conditions</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Can a transparent, rule-based hierarchy of Mamdani fuzzy control systems combine noisy, asynchronously released U.S. macroeconomic and financial series into a continuous monthly growth score and overlapping state activations (Low, Medium, High) without arbitrary hard thresholds? <em>(pp. 1–3)</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> Across 706 monthly point-in-time (PIT) observations from January 1968 through October 2026 using FRED/ALFRED data, the Low growth state captures <strong>97.6%</strong> of ex-post NBER recession months (83 of 85) with <strong>80.2%</strong> specificity and <strong>40.3%</strong> precision, and <strong>0</strong> recession months are classified as High growth <em>(Abstract, p. 1; Sec. 4.2, p. 13)</em>. Quarterly annualized real GDP growth rises monotonically across states: <strong>0.30%</strong> (Low), <strong>3.47%</strong> (Medium), and <strong>4.55%</strong> (High) across 234 complete quarters through 2026 Q2 <em>(Sec. 4.3, Table 7, p. 14)</em>. Across 1,024 joint scrambled-Sobol calibration perturbations, the continuous score stays highly stable (median correlation <strong>0.9809</strong>, median MAE <strong>3.43</strong> points on 0–100), whereas discrete label agreement drops to <strong>85.0%</strong>—concentrated in borderline months <em>(Appendix A.3, Table 11, p. 22)</em>.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> The paper provides <strong>zero asset-return or portfolio backtest results</strong>—its empirical validation is strictly descriptive (NBER recession alignment, contemporaneous GDP monotonicity, vintage/calibration sensitivity). In addition, several ALFRED real-time vintage series do not begin until 1991–2013 (e.g., Real PCE goods starts March 2013; Initial Claims May 2009), meaning the pre-2013 "PIT" sample relies heavily on revised FRED backfills <em>(Appendix A.1, Table 8, p. 20)</em>.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Unlike inflation (approximated by a price index), real economic growth is a gradual, multi-dimensional concept dispersed across labor, production, consumption, housing, credit, and financial markets <em>(Sec. 1, p. 2)</em>. Binary hard-threshold regime models force nearly identical economic readings on opposite sides of an arbitrary cutoff into disjoint states and cannot express conflicting signals cleanly <em>(Sec. 1, pp. 2–3)</em>. Fuzzy sets assign degrees of compatibility $\mu_A(x) \in [0, 1]$ (not probabilities) so multiple states can be simultaneously active, while a 3-stage Mamdani hierarchy preserves economic interpretability and stops market sentiment from overriding unanimous real-economy evidence <em>(Sec. 1, p. 3; Sec. 5, p. 16)</em>.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> The strongest practical insight for systematic macro investing is <strong>replacing hard regime switches with continuous activation vectors</strong> $\mu_t^G = (\mu_{L,t}^G, \mu_{M,t}^G, \mu_{H,t}^G)$ or the continuous centroid score $G_t \in [0, 100]$. Because typical months carry an inverse-Herfindahl effective state count of $N_{\text{eff}} = 1.99$ <em>(Sec. 4.1, p. 13)</em>, discrete regime labels inevitably whipsaw during transitions—exactly when gradual exposure tilting or tail-hedge scaling matters most.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Sample &amp; Data Convention:</strong> 706 monthly observations, <strong>January 1968 – October 2026</strong>, built from 9 raw FRED/ALFRED series expanded into <strong>15 transformed inputs</strong> <em>(Sec. 2.1, Table 1, p. 4; Sec. 4.1, p. 13)</em>. No NBER dates or ex-post cycle labels enter the model <em>(p. 4)</em>.
+* <strong>Inputs by Economic Block (Table 1, p. 4; Table 8, p. 20):</strong>
+  1. <em>Current Activity:</em> Nonfarm payrolls (<code>PAYEMS</code>, 3m-avg monthly change in thousands), Real PCE goods (<code>DGDSRA3M086SBEA</code>, YoY &amp; 6m %), Industrial production (<code>INDPRO</code>, YoY &amp; 6m %), Real GDP (<code>GDPC1</code>, quarterly annualized SAAR, lagged 1 month / previous-month ALFRED vintage).
+  2. <em>Forward-Sensitive Activity (Growth Ahead):</em> Building permits (<code>PERMIT</code>, 3m mean YoY &amp; 6m %), Initial claims (<code>IC4WSA</code>, 4w-avg monthly YoY &amp; 6m %, <strong>inverted/decreasing</strong> directionality).
+  3. <em>Financial Signal:</em> Baa–10Y Treasury spread (<code>BAA10YM</code>, inverted rolling 120-month percentile), 10Y Treasury minus Fed Funds Rate (<code>T10YFFM</code>, pp slope), S&amp;P 500 (<code>SP500</code>, YoY, 6m, and 3m returns ending in month $t$).
+* <strong>Fuzzification (Eq. 1–2, Table 3, pp. 6–9):</strong> Every raw input on universe $[u_0, u_1]$ is mapped into overlapping shoulder/triangular sets $L = (u_0, u_0, \ell - c_\ell, \ell + c_\ell)$, $M = (\ell - c_\ell, (\ell+h)/2, h + c_h)$, and $H = (h - c_h, h + c_h, u_1, u_1)$, with out-of-range values clipped to $[u_0, u_1]$ <em>(pp. 8–9)</em>.
+* <strong>3-Stage Mamdani Hierarchy (Fig. 2 &amp; Table 2, pp. 7–11; Appendix A.2, p. 20):</strong>
+  * <em>Stage 1 (5 multi-horizon controllers):</em> Collapses multi-window series (PCE, INDPRO, Claims, Permits: 5 rules each; S&amp;P 500: 15 pairwise rules) into single $[0, 100]$ centroid scores so multi-horizon series do not receive accidental extra weight <em>(Sec. 3.4, pp. 9–10)</em>. Uses 5 intermediate consequent sets (<code>Low, Soft, Medium, Firm, High</code>; Table 4, p. 10), then re-fuzzifies each centroid into 3 antecedents (<code>L, M, H</code>) for Stage 2.
+  * <em>Stage 2 (3 economic block controllers):</em> Combines direct inputs and Stage 1 scores into <em>Current</em>, <em>Forward-sensitive</em>, and <em>Financial</em> block centroid scores on $[0, 100]$ <em>(Sec. 3.6, p. 11)</em>.
+  * <em>Stage 3 (Final 27-rule controller):</em> Evaluates the $3^3 = 27$ combinations of the three re-fuzzified block scores <em>(Table 5, p. 11)</em> with final consequent sets $L=(0,0,25,45)$, $M=(30,50,70)$, $H=(55,75,100,100)$ <em>(p. 11)</em>. Crucially, <strong>Financial Conditions can tilt mixed real-economy readings, but cannot override agreement between Current and Forward-Sensitive activity</strong> (e.g., <code>(Low, Low)</code> always maps to <code>L</code>; <code>(High, High)</code> always maps to <code>H</code>) <em>(Table 5, p. 11; Sec. 5, p. 16)</em>.
+* <strong>Inference &amp; Defuzzification (Eq. 5–7, p. 20):</strong>
+  $$\alpha_{r,t} = \min_{i \in I_r} \mu_{A_{ri}}(x_{i,t}), \qquad \mu_t^{\text{agg}}(y) = \max_r \min\{\alpha_{r,t}, \mu_{C_r}(y)\}, \qquad s_t = \frac{\int_0^{100} y\,\mu_t^{\text{agg}}(y)\,dy}{\int_0^{100} \mu_t^{\text{agg}}(y)\,dy}$$
+  Outputs: continuous growth score $G_t \in [0, 100]$, activation vector $\mu_t^G = (\mu_{L,t}^G, \mu_{M,t}^G, \mu_{H,t}^G)$, and prevailing label $\arg\max_k \mu_{k,t}^G$ <em>(Sec. 3.7, pp. 11–12)</em>.
+* <strong>Unresolved extraction details:</strong> Exact numerical parameters for the 5-state intermediate consequents and Stage 2/3 antecedent re-fuzzification sets are referenced conceptually in Sec. 3.5–3.6 and Appendix A.3 but not tabulated explicitly in the paper (<code>Pending author code/appendix verification</code>).</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Final state frequencies (PIT)</td>
+<td><strong>Low:</strong> 206 mos (29.2%); <strong>Medium:</strong> 318 mos (45.0%); <strong>High:</strong> 182 mos (25.8%)</td>
+<td>Jan 1968 – Oct 2026 (706 mos)</td>
+<td>Sec. 4.1, Table 6, p. 13</td>
+</tr>
+<tr>
+<td>Effective active states ($N_{\text{eff},t}$)</td>
+<td>Median <strong>1.99</strong> (1 = single state, 3 = uniform)</td>
+<td>706 PIT months</td>
+<td>Sec. 4.1, Eq. 4, p. 13</td>
+</tr>
+<tr>
+<td>NBER recession detection (Low state)</td>
+<td>Recall <strong>97.6%</strong> (83/85), Specificity <strong>80.2%</strong>, Precision <strong>40.3%</strong>, <strong>0</strong> High-growth recession mos</td>
+<td>706 PIT mos; 123 non-recession Low mos; 2 missed mos had Low activations 0.348 &amp; 0.498 (vs. 0.214 median outside recessions)</td>
+<td>Sec. 4.2, p. 13</td>
+</tr>
+<tr>
+<td>Contemporaneous Quarterly Real GDP (SAAR)</td>
+<td><strong>Low:</strong> 0.30% mean (1.20% med, 67q); <strong>Med:</strong> 3.47% mean (3.08% med, 104q); <strong>High:</strong> 4.55% mean (4.01% med, 63q)</td>
+<td>Revised <code>GDPC1</code>, 234 complete quarters through 2026 Q2 (matched to quarter-end PIT label)</td>
+<td>Sec. 4.3, Table 7, p. 14</td>
+</tr>
+<tr>
+<td>Vintage sensitivity (Revised vs. PIT)</td>
+<td>Score correlation <strong>0.912</strong>; label disagreement in <strong>55 / 321 mos (17.1%)</strong></td>
+<td>Jan 2000 – Sep 2026 (321 mos)</td>
+<td>Sec. 4.4, Fig. 6, pp. 14–15</td>
+</tr>
+<tr>
+<td>Calibration sensitivity (OAT, 240 specs)</td>
+<td>Median score corr <strong>0.9995</strong>, score MAE <strong>0.31</strong>, label agreement <strong>98.9%</strong> (min <strong>80.3%</strong>)</td>
+<td>706 PIT mos; 30 dims × 8 levels</td>
+<td>Appendix A.3, Table 11, p. 22</td>
+</tr>
+<tr>
+<td>Calibration sensitivity (Joint Sobol, 1,024 specs)</td>
+<td>Median score corr <strong>0.9809</strong>, score MAE <strong>3.43</strong>, label agreement <strong>85.0%</strong> (min <strong>71.8%</strong>)</td>
+<td>85.3% of label flips occur when top-2 activation margin $\Delta_t \le 0.20$ (42.9% of sample)</td>
+<td>Appendix A.3, Table 11, p. 22</td>
+</tr>
+<tr>
+<td>Global width stress test ($\pm 25\%$)</td>
+<td>Score corr <strong>0.9683</strong> ($-25\%$) to <strong>0.9867</strong> ($+25\%$); label agreement <strong>77.1%</strong> ($-25\%$) to <strong>72.5%</strong> ($+25\%$)</td>
+<td>10 uniform width shifts across 12 width dims</td>
+<td>Appendix A.3, Table 12, p. 23</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* Thresholds, overlap widths, and economic rules encode <strong>subjective prior judgment</strong> and historical experience rather than statistical estimation <em>(Sec. 5, p. 17)</em>.
+* Membership degrees are linguistic compatibilities, <strong>not calibrated event probabilities</strong> <em>(Sec. 5, p. 17)</em>.
+* ALFRED vintage histories start at different dates across series, so earlier decades blend archived vintages with revised FRED backfills <em>(Sec. 2.2, pp. 4–5; Table 8, p. 20)</em>.
+* No formal head-to-head quantitative benchmark against CFNAI, ADS, or Markov-switching dynamic-factor models <em>(Sec. 5, pp. 17–18)</em>, and inflation is left for future work <em>(Sec. 5, p. 18)</em>.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>End-of-Month Publication Lag vs. S&amp;P 500 Timing:</strong> Table 1 notes that S&amp;P 500 returns use the month-$t$ terminal price, whereas real macro releases (payrolls, IP, PCE) for month $t$ are actually released in mid-to-late month $t+1$. Even with ALFRED vintages "as of end of month $t$," the paper should be audited for exact release-date timestamps before backtesting tradable assets on month-$t$ close.
+2. <strong>Retrospective Threshold Anchoring (Look-Ahead Bias in Calibration):</strong> Fixed thresholds in Table 3 (e.g., Payrolls $\ell=50\text{k}, h=250\text{k}$; Credit spread rolling 120m percentile $\ell=30, h=70$) were chosen in 2026 with full awareness of 1968–2026 economic regimes, including post-2008 low-growth norms and COVID-19 extremes. While the Sobol perturbation test shows smooth score robustness, it does not rule out structural drift (e.g., demographic slowdown lowering "normal" payroll growth over time).
+3. <strong>No Asset-Class Predictive Evidence Yet:</strong> High NBER recession recall (97.6%) is partly mechanical given that equity returns, credit spreads, initial claims, payrolls, and IP are coincident/leading inputs. For portfolio construction, what matters is whether $G_t$ or $\Delta G_t$ (growth <em>momentum</em> / activation shifts) predicts <strong>forward</strong> equity, duration, or credit excess returns after publication lags.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+A hierarchical fuzzy growth score $G_t \in [0, 100]$ (and its continuous state activations $\mu_t^G$) constructed from real-economy + financial-condition blocks provides a <strong>smoother, lower-turnover, and economically more informative conditioning signal</strong> for systematic equity/bond allocation than hard-threshold macro regime labels or single-block composite averages. The MVP must preserve: (1) strict real-time release-date availability (ALFRED / release-lagged FRED), (2) the 3-block separation where financial conditions cannot override real-economy unanimity, and (3) continuous score/activation weighting vs. discrete-label switching.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> Free FRED / ALFRED API for all 9 series in Table 8 (<code>PAYEMS</code>, <code>DGDSRA3M086SBEA</code>, <code>INDPRO</code>, <code>IC4WSA</code>, <code>PERMIT</code>, <code>GDPC1</code>, <code>BAA10YM</code>, <code>T10YFFM</code>, <code>SP500</code>); tradable ETF/futures proxies: <code>SPY</code> (U.S. equities), <code>IEF</code> / <code>TLT</code> (intermediate/long U.S. Treasuries), <code>HYG</code> / <code>LQD</code> (credit), <code>BIL</code> / 3M T-bill (cash).</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> Compute $G_t$ strictly from data published on or before the last business day of month $t$ (using ALFRED <code>realtime_start &lt;= month_end(t)</code> or conservative 1-month macro release lag); execute portfolio rebalance at <strong>month $t+1$ first trading day close</strong> (1-day execution lag).</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Long-only unlevered dynamic equity/Treasury mix (e.g., equity weight linear in $G_t / 100$ or normalized $\mu_{H,t}^G - \mu_{L,t}^G$, remainder in <code>IEF</code>/<code>TLT</code> or cash), fully liquid ETFs, 5–10 bps round-trip transaction cost + cash yield on T-bills.</li>
+<li><strong>Deviations from paper:</strong> Intermediate Stage 1/2 membership boundaries (not explicitly tabulated) can be specified symmetrically on $[0, 100]$ (e.g., <code>Low (0,0,15,30)</code>, <code>Soft (15,30,45)</code>, <code>Med (35,50,65)</code>, <code>Firm (55,70,85)</code>, <code>High (70,85,100,100)</code>), and the paper's descriptive exercise is extended into a forward-return asset-allocation horse race.</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> Does conditioning a U.S. Stock/Bond (<code>SPY</code>/<code>IEF</code>) allocation on the <strong>continuous</strong> hierarchical fuzzy growth score $G_t$ (or activation vector $\mu_t^G$) deliver higher risk-adjusted return (net Sharpe) and lower turnover/max drawdown than (a) a static 60/40 benchmark, (b) the <strong>discrete</strong> Low/Med/High label from the same fuzzy model, and (c) a simple z-score average of the same 9 inputs (or CFNAI)? ($H_0: \text{Sharpe}_{\text{fuzzy-continuous}} \le \max(\text{Sharpe}_{\text{60/40}}, \text{Sharpe}_{\text{z-score}})$ and turnover is not reduced vs. discrete switching).</li>
+<li><strong>Market-data proxy and sample:</strong> Strict ALFRED PIT test over <strong>2013-04 – 2026-10</strong> (full real-time vintage coverage across all 9 series) plus extended macro-lagged backtest <strong>1990-01 – 2026-10</strong> (using S&amp;P 500 TR + 10Y Treasury TR before ETF inception).</li>
+<li><strong>Signal and parameter specification:</strong> Fixed Table 3 parameters (zero in-sample tuning of fuzzy thresholds against asset returns); test both <strong>level</strong> ($G_t$) and <strong>momentum/activation shift</strong> ($\Delta G_t$ and rising $\mu_{L,t}^G$ while still in Medium/High).</li>
+<li><strong>Benchmark and position rule:</strong> Compare: (1) Static 60/40 <code>SPY</code>/<code>IEF</code>; (2) Continuous fuzzy equity weight $w_t = 0.2 + 0.8 \cdot (G_t / 100)$; (3) Discrete label rule (Low = 20%, Med = 60%, High = 100% equity); (4) Equal-weighted z-score composite of the same 9 inputs mapped via sigmoid to $[0.2, 1.0]$.</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> No return-based threshold fitting; use ALFRED vintages strictly $\le$ month-end $t$; rebalance at $t+1$ close.</li>
+<li><strong>Costs and primary metrics:</strong> 10 bps one-way cost; Net Sharpe, Sortino, Max Drawdown, annualized turnover, Calmar ratio, and crisis drawdown (2000–02, 2008, 2020, 2022).</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue:</em> Continuous fuzzy allocation beats both discrete fuzzy switching (lower turnover &amp; higher net Sharpe) and static 60/40 by $\ge +0.15$ Sharpe or cuts max drawdown by $\ge 25\%$ with comparable CAGR, and remains robust across $\pm 15\%$ width perturbations.</li>
+<li><em>Stop / Kill:</em> If a plain equal-weighted z-score composite of the 9 inputs (or CFNAI) matches or beats the hierarchical Mamdani architecture net of costs, indicating fuzzy rule complexity adds no tradable edge over linear aggregation.</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Planned / lightweight:</strong> Replicating Tables 6–7 (NBER recall &amp; GDP monotonicity) is straightforward in Python (<code>scikit-fuzzy</code> or ~100 lines of NumPy) using FRED/ALFRED APIs and Table 3 parameters, with only the intermediate 5-term consequent breakpoints requiring confirmation against the authors' specification.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence:</em> Directly builds on the macro-quadrant tradition (Gavekal Four Quadrants, Bridgewater All Weather) and contrasts with dynamic factor models (Stock &amp; Watson 1989; Aruoba, Diebold &amp; Scotti 2009), CFNAI (Brave &amp; Butters 2010), and Markov-switching models (Hamilton 1989, 2016; Chauvet &amp; Piger 2008) <em>(pp. 2, 17–18)</em>.</li>
+<li><em>Vault link (<code>proposal</code>):</em> Companion paper to Jungle Rock Capital's earlier quadrant note already in this vault (<code>Jungle Rock (2026) - Macro Regimes - The New Jungle Rock Quadrant.pdf</code> in <code>03_Raw</code> / <code>Jungle_Rock_2026_Macro_Regimes_Quadrant_v0.1.1.gdoc</code>). Also complements tail-risk hedging papers in <code>02_Wiki/Papers/</code> (e.g., Ilmanen 2021; Chang, Holdom &amp; Bhansali 2021) where <strong>rising Low-growth activation $\mu_{L,t}^G$ during a still-High/Medium state</strong> could serve as a dynamic hedge-sizing trigger <em>(Sec. 5, pp. 16–17)</em>.</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> A 3-stage Mamdani hierarchical fuzzy growth indicator built from 9 FRED/ALFRED series captures 97.6% of NBER recession months (80.2% specificity, 0 High-growth recession months), orders quarterly real GDP monotonically (0.30% / 3.47% / 4.55%), and delivers a calibration-robust continuous score ($r = 0.9809$ across 1,024 Sobol perturbations) <em>(pp. 1, 13–14, 22)</em>.</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Implement the 3-stage fuzzy score on strict ALFRED real-time vintages and run a zero-tuning Stock/Bond (<code>SPY</code>/<code>IEF</code>) horse race comparing continuous $G_t$ vs. discrete labels vs. a plain z-score average of the same 9 inputs.</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>Strong macro-regime building block.</strong> High transparency and thoughtful architecture (especially isolating financial conditions from overriding real activity and retaining full activation vectors), but unproven as a forward-return trading signal until paired with an inflation leg and tested on live release-lagged asset returns.</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by macro regimes, fuzzy logic, Mamdani inference, ALFRED PIT, US growth, business cycle.</td>
+<td>AI Draft / 2026-12-04</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>Full 25-page paper extracted; L0–L4 cover all 9 series, 3 stages, Table 3–12 statistics, and timing caveats.</td>
+<td>AI Draft / 2026-12-04</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>Reduced-form ALFRED Stock/Bond horse race specified with explicit lag, costs, z-score baseline, and kill criteria.</td>
+<td>AI Draft / 2026-12-04</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>pass</td>
+<td>Every numeric result and equation tied to verified sections, tables (Tables 1–12), equations (Eq. 1–8), and pages (pp. 1–23).</td>
+<td>AI Draft / 2026-12-04</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<ul>
+<li><strong>Source Drive ID / version:</strong> <code>JungleRock_Fuzzy Growth Indicator.pdf</code> → archived as <code>Jungle Rock (2026) - A Hierarchical Fuzzy Indicator of U.S. Growth Conditions.pdf</code> (November 2026, 25 pp.)</li>
+<li><strong>Schema version:</strong> 0.1.1</li>
+<li><strong>Changes / reviewer:</strong> v0.1 initial draft created 2026-12-04 via Daily Quant Paper Digest test run; pending human review.</li>
+</ul>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-04 22:05 UTC+8</footer>
+</body>
+</html>

@@ -433,29 +433,46 @@ function toggleTheme() {
       <h1>Quant Research Paper Summaries</h1>
       <p>Automated daily synthesis of quantitative finance papers from Google Drive (L0–L7 schema, empirical tables, and reduced-form lab proposals).</p>
       <div class="stats-row">
-        <div class="stat-chip"><strong>32</strong> Papers</div>
-        <div class="stat-chip"><strong>18</strong> Primary Topics</div>
+        <div class="stat-chip"><strong>33</strong> Papers</div>
+        <div class="stat-chip"><strong>19</strong> Primary Topics</div>
         <div class="stat-chip"><strong>1</strong> Topic Wikis</div>
-        <div class="stat-chip">Last updated: <strong>2026-12-04 21:59 UTC+8</strong></div>
+        <div class="stat-chip">Last updated: <strong>2026-12-04 22:05 UTC+8</strong></div>
       </div>
     </section>
 
     <div class="controls">
       <input id="searchBox" class="search-input" type="search" placeholder="Search titles, authors, methods, universes, or findings...">
       <select id="roleFilter" class="select-input">
-        <option value="ALL">All Roles</option><option value="Crash forecasting">Crash forecasting</option><option value="Hedging / credit">Hedging / credit</option><option value="Hedging / redeployment">Hedging / redeployment</option><option value="Macro tail forecasting">Macro tail forecasting</option><option value="Measurement / pricing">Measurement / pricing</option><option value="Portfolio construction">Portfolio construction</option><option value="alpha">alpha</option><option value="hedge / implementation">hedge / implementation</option><option value="hedge / portfolio overlay">hedge / portfolio overlay</option><option value="method">method</option><option value="portfolio construction">portfolio construction</option><option value="regime / portfolio overlay">regime / portfolio overlay</option><option value="risk">risk</option><option value="risk constraint / overlay">risk constraint / overlay</option><option value="risk evaluation / hedge">risk evaluation / hedge</option><option value="risk factor / forecasting">risk factor / forecasting</option>
+        <option value="ALL">All Roles</option><option value="Crash forecasting">Crash forecasting</option><option value="Hedging / credit">Hedging / credit</option><option value="Hedging / redeployment">Hedging / redeployment</option><option value="Macro tail forecasting">Macro tail forecasting</option><option value="Measurement / pricing">Measurement / pricing</option><option value="Portfolio construction">Portfolio construction</option><option value="alpha">alpha</option><option value="hedge / implementation">hedge / implementation</option><option value="hedge / portfolio overlay">hedge / portfolio overlay</option><option value="indicator">indicator</option><option value="method">method</option><option value="portfolio construction">portfolio construction</option><option value="regime / portfolio overlay">regime / portfolio overlay</option><option value="risk">risk</option><option value="risk constraint / overlay">risk constraint / overlay</option><option value="risk evaluation / hedge">risk evaluation / hedge</option><option value="risk factor / forecasting">risk factor / forecasting</option>
       </select>
     </div>
 
     <div class="topic-pills" id="topicPills">
-      <button class="topic-pill active" data-topic="ALL">All Topics</button><button class="topic-pill" data-topic="Machine Learning &amp; Cross-Sectional Alpha">Machine Learning &amp; Cross-Sectional Alpha</button><button class="topic-pill" data-topic="Multi-Asset Diversification &amp; Copula Regimes">Multi-Asset Diversification &amp; Copula Regimes</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Asset Allocation">Portfolio Construction &amp; Asset Allocation</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Matrix Dynamics">Portfolio Construction &amp; Matrix Dynamics</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Tail Risk Control">Portfolio Construction &amp; Tail Risk Control</button><button class="topic-pill" data-topic="Rates &amp; Fixed Income Alpha">Rates &amp; Fixed Income Alpha</button><button class="topic-pill" data-topic="Tactical Asset Allocation &amp; Market Timing">Tactical Asset Allocation &amp; Market Timing</button><button class="topic-pill" data-topic="Tail Risk">Tail Risk</button><button class="topic-pill" data-topic="Tail Risk &amp; Asset Pricing">Tail Risk &amp; Asset Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Option Pricing">Tail Risk &amp; Option Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Rare Disasters">Tail Risk &amp; Rare Disasters</button><button class="topic-pill" data-topic="Tail Risk Forecasting">Tail Risk Forecasting</button><button class="topic-pill" data-topic="Tail Risk Hedging">Tail Risk Hedging</button><button class="topic-pill" data-topic="Tail Risk Hedging / Measurement">Tail Risk Hedging / Measurement</button><button class="topic-pill" data-topic="Tail Risk Measurement &amp; Pricing">Tail Risk Measurement &amp; Pricing</button><button class="topic-pill" data-topic="Uncategorized">Uncategorized</button><button class="topic-pill" data-topic="Volatility Markets &amp; Tail Behavior">Volatility Markets &amp; Tail Behavior</button><button class="topic-pill" data-topic="statarb">statarb</button>
+      <button class="topic-pill active" data-topic="ALL">All Topics</button><button class="topic-pill" data-topic="Machine Learning &amp; Cross-Sectional Alpha">Machine Learning &amp; Cross-Sectional Alpha</button><button class="topic-pill" data-topic="Macro Regimes &amp; Business Cycle Measurement">Macro Regimes &amp; Business Cycle Measurement</button><button class="topic-pill" data-topic="Multi-Asset Diversification &amp; Copula Regimes">Multi-Asset Diversification &amp; Copula Regimes</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Asset Allocation">Portfolio Construction &amp; Asset Allocation</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Matrix Dynamics">Portfolio Construction &amp; Matrix Dynamics</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Tail Risk Control">Portfolio Construction &amp; Tail Risk Control</button><button class="topic-pill" data-topic="Rates &amp; Fixed Income Alpha">Rates &amp; Fixed Income Alpha</button><button class="topic-pill" data-topic="Tactical Asset Allocation &amp; Market Timing">Tactical Asset Allocation &amp; Market Timing</button><button class="topic-pill" data-topic="Tail Risk">Tail Risk</button><button class="topic-pill" data-topic="Tail Risk &amp; Asset Pricing">Tail Risk &amp; Asset Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Option Pricing">Tail Risk &amp; Option Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Rare Disasters">Tail Risk &amp; Rare Disasters</button><button class="topic-pill" data-topic="Tail Risk Forecasting">Tail Risk Forecasting</button><button class="topic-pill" data-topic="Tail Risk Hedging">Tail Risk Hedging</button><button class="topic-pill" data-topic="Tail Risk Hedging / Measurement">Tail Risk Hedging / Measurement</button><button class="topic-pill" data-topic="Tail Risk Measurement &amp; Pricing">Tail Risk Measurement &amp; Pricing</button><button class="topic-pill" data-topic="Uncategorized">Uncategorized</button><button class="topic-pill" data-topic="Volatility Markets &amp; Tail Behavior">Volatility Markets &amp; Tail Behavior</button><button class="topic-pill" data-topic="statarb">statarb</button>
     </div>
 
     <div class="section-title">
-      <span>Paper Summaries (<span id="visibleCount">32</span> / 32)</span>
+      <span>Paper Summaries (<span id="visibleCount">33</span> / 33)</span>
     </div>
     <section class="grid" id="paperGrid">
       
+            <article class="card paper-card"
+              data-topic="Macro Regimes &amp; Business Cycle Measurement"
+              data-role="indicator"
+              data-year="2026"
+              data-search="a hierarchical fuzzy indicator of u.s. growth conditions jungle rock capital macro regimes &amp; business cycle measurement asset allocation fuzzy logic point-in-time macroeconomics mamdani fuzzy inference hierarchical control systems alfred point-in-time centroid defuzzification sobol sensitivity analysis u.s. macroeconomy (fred/alfred macro series + s&amp;p 500, baa credit spread, 10y-ffr yield curve) 2026 question: can a transparent, rule-based hierarchy of mamdani fuzzy control systems combine noisy, asynchronously released u.s. macroeconomic and financial series into a continuous monthly growth score and overlapping state activations (low, medium, high) without arbitrary hard...">
+              <div class="card-meta">
+                <span>2026</span>
+                <span>· indicator</span>
+                <span>· monthly</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Jungle_Rock_2026_Hierarchical_Fuzzy_Growth_Indicator_v0.1.1.html">A Hierarchical Fuzzy Indicator of U.S. Growth Conditions</a></h3>
+              <div class="card-authors">Jungle Rock Capital</div>
+              <p class="card-summary">Question: Can a transparent, rule-based hierarchy of Mamdani fuzzy control systems combine noisy, asynchronously released U.S. macroeconomic and financial series into a continuous monthly growth score and overlapping state activations (Low, Medium, High) without arbitrary hard...</p>
+              <div class="tags"><span class="tag topic">Macro Regimes &amp; Business Cycle Measurement</span><span class="tag">Mamdani Fuzzy Inference</span><span class="tag">Hierarchical Control Systems</span><span class="tag">ALFRED Point-in-Time</span><span class="tag">Centroid Defuzzification</span></div>
+            </article>
+            
             <article class="card paper-card"
               data-topic="Portfolio Construction &amp; Matrix Dynamics"
               data-role="portfolio construction"
@@ -1022,7 +1039,7 @@ function toggleTheme() {
         
   </main>
 
-  <footer>Quant Research Vault · Published via GitHub Pages · Built 2026-12-04 21:59 UTC+8</footer>
+  <footer>Quant Research Vault · Published via GitHub Pages · Built 2026-12-04 22:05 UTC+8</footer>
 
   <script>
     let activeTopic = "ALL";
