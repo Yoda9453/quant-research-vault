@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>On Heavy-Tailed Risks Under Gaussian Copula: The Effects of Marginal Transformation — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Bikramjit Das, Vicky Fasen-Hartmann</div><div class="meta-item"><strong>Date</strong>2023-04</div><div class="meta-item"><strong>Primary Topic</strong>Tail Risk &amp; Copula Dependence</div><div class="meta-item"><strong>Role</strong>risk_theory</div><div class="meta-item"><strong>Horizon</strong>asymptotic_tail</div><div class="meta-item"><strong>Universe</strong>General multivariate heavy-tailed risk portfolios (simulation in d=2 and d=3 with Pareto marginals)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-pass" title="q4_traceability: pass">Q4: pass</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Gaussian Copula</span><span class="tag">Multivariate Regular Variation</span><span class="tag">Asymptotic Tail Independence</span><span class="tag">Quadratic Programming</span><span class="tag">Hill Estimator</span><span class="tag">Subcone Asymptotics</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="on-heavy-tailed-risks-under-gaussian-copula-the-effects-of-marginal-transformation">On Heavy-Tailed Risks Under Gaussian Copula: The Effects of Marginal Transformation</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> How does a Gaussian copula dependence structure govern the exact asymptotic decay rates of joint extreme-tail probabilities when marginal risks are heavy-tailed (regularly varying), and how does joint tail behavior differ structurally from a multivariate normal distribution sharing the exact same Gaussian copula? <em>(Abstract, p. 1; Sec. 1, p. 2)</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong>
+1. <strong>Multivariate regular variation across subcones (Theorem 3.4, pp. 10–12):</strong> A random vector $X \in \mathbb{R}^d$ with tail-equivalent regularly varying marginals (index $\alpha &gt; 0$) and positive-definite Gaussian copula $C_\Sigma$ exhibits multivariate regular variation on every subcone $E_d^{(i)} = \{y \in \mathbb{R}_+^d : y_{(i)} &gt; 0\}$ ($1 \le i \le d$) with tail index $\alpha_i = \alpha \gamma_i$, where $\gamma_i = \min_{S \subseteq I, |S| \ge i} \min_{x_S \ge \mathbf{1}_S} x_S^\top \Sigma_S^{-1} x_S$ comes from a quadratic program over correlation submatrices <em>(pp. 6–7, 10–11)</em>. In an equi-correlated $d$-dimensional portfolio ($\rho \in (-1/(d-1), 1)$), the decay index for at least $i$ simultaneous extremes is $\alpha_i = \frac{i\alpha}{1 + (i-1)\rho}$ <em>(Example 3.8, p. 16)</em>.
+2. <strong>Non-trivial submatrix &amp; slowly-varying effects (Theorem 3.1 &amp; Example 3.7(b), pp. 8, 14–15):</strong> When $\Sigma^{-1}\mathbf{1}$ contains non-positive entries (e.g., $\rho \ge \frac{1}{2\sqrt{2}-1} \approx 0.55$ in the 3D example), the joint-all-extreme rate $\alpha_3$ collapses to a 2-variable rate $\frac{2\alpha}{1+\rho}$ with only a $1/2$ prefactor ($I_3=\{1,2\}$), and different rectangular sets in the same subcone can share the same power-law index $\alpha_i$ yet have vanishing probability ratios due to differing $(\log t)$ powers <em>(Remark 3.5, p. 12; Example 3.7(b)(ii), p. 15)</em>.
+3. <strong>Structural dichotomy between Gaussian and heavy-tailed marginals (Proposition 3.9 &amp; Sec. 4.2, pp. 16–21):</strong> Even though a Gaussian copula has classical asymptotic tail independence along the diagonal ($P(Z_1 &gt; t \mid Z_2 &gt; t) \to 0$), under <strong>normal marginals</strong> off-diagonal conditional probabilities <strong>do not vanish</strong> whenever $\rho \ge \min(x_1/x_2, x_2/x_1)$—specifically $P(Z_1 &gt; t, Z_2 &gt; \kappa t) \sim C P(Z_2 &gt; \kappa t)$ for $\kappa \ge 1/\rho$ <em>(Prop. 3.9(a), pp. 16–17)</em>. By contrast, under <strong>heavy-tailed (Pareto/RV) marginals</strong>, $P(X_1 &gt; tx_1, X_2 &gt; tx_2) = o(\min_j P(X_j &gt; tx_j))$ holds <strong>universally for all $x_1, x_2 &gt; 0$ and all $\rho \in (-1, 1)$</strong> <em>(Prop. 3.9(b), p. 17; Fig. 3, p. 21)</em>.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> All theoretical results are asymptotic ($t \to \infty$) under strict assumptions: positive-definite $\Sigma$, completely tail-equivalent marginals ($F_j(t)/F_1(t) \to 1$), and slowly varying functions satisfying $\log \ell(t) = o(\sqrt{\log t})$. In finite financial samples (and finite $t$), $(\log t)^{(\gamma_i - |I_i|)/2}$ logarithmic corrections and unequal marginal tail indices $\alpha_j$ can materially distort empirical Hill estimates or VaR/ES approximations—and the paper does not test empirical market returns, only Monte Carlo Pareto/Gaussian simulations <em>(Sec. 4, pp. 18–21)</em>.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Practitioners routinely combine empirical or heavy-tailed marginals with a Gaussian copula (e.g., Li 2000 credit models, risk-aggregation engines) assuming the copula's "asymptotic independence" behaves identically regardless of marginal tail weight <em>(Sec. 1, pp. 1–3)</em>. The authors show why transforming standard normal quantiles via $z_x(t) = \Phi^{-1}(\bar{F}_\alpha(tx))$ fundamentally alters the geometry of extreme sets: because $z_x(t) \sim \sqrt{2\alpha \log t} + \frac{\log(x^\alpha/(2\sqrt{\pi\alpha}))}{\sqrt{2\alpha \log t}}$, the ratio $z_{x_1}(t)/z_{x_2}(t) \to 1$ as $t \to \infty$ for <em>any</em> fixed $x_1, x_2 &gt; 0$ <em>(Lemma 3.3, p. 9; Remark 3.10, pp. 17–18)</em>. Hence, unequal thresholds $tx_1, tx_2$ in heavy-tailed space map onto the <em>main diagonal</em> in Gaussian space, making joint exceedances asymptotically negligible relative to any marginal exceedance—whereas in Gaussian space, unequal thresholds $tx_1, tx_2$ remain off-diagonal so Savage's Mill's ratio condition $\Sigma^{-1}x &gt; 0$ can fail, keeping conditional tail probability non-zero <em>(Remark 3.10, pp. 17–18)</em>.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> For portfolio and credit risk management, this paper delivers two critical warnings:
+1. <strong>Why Gaussian-copula "asymptotic independence" can mislead both ways:</strong> If you use a Gaussian copula with <strong>heavy-tailed</strong> asset marginals, joint multi-asset crashes decay at a faster power law $\alpha_i = \alpha \gamma_i &gt; \alpha$, <em>understating</em> extreme systemic co-exceedances relative to empirical equity/credit markets where $\tau &gt; 0$ (tail dependence). Conversely, in a <strong>multivariate normal</strong> model, asymmetric stress tests ("if asset 2 drops $&gt; 2t$, does asset 1 drop $&gt; t$?") retain non-vanishing conditional probability once $\rho \ge 1/2$!
+2. <strong>Diagnostic test for Gaussian copula misspecification:</strong> Because Theorem 3.1 predicts exact relationships between marginal tail index $\alpha$, pairwise joint tail index $\alpha_2 = 2\alpha/(1+\rho)$, and $d$-way tail index $\alpha_d$, comparing empirical Hill estimates of $\min(X_1, X_2)$ and $\min(X_1, \dots, X_d)$ against theoretical $\alpha \gamma_i$ provides a direct non-parametric falsification test of the Gaussian copula assumption in real asset returns <em>(Sec. 5, p. 22)</em>.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Model Class $X \in \text{RVGC}(\alpha, b, \Sigma)$ (Def. 2.2, p. 4):</strong>
+  1. Marginals $F_j$ continuous, strictly increasing, $\bar{F}_j = 1 - F_j \in \text{RV}_{-\alpha}$ ($\alpha &gt; 0$), completely tail-equivalent ($\bar{F}_j(t)/\bar{F}_1(t) \to 1$), with $\bar{F}_1(t) = (t^\alpha \ell(t))^{-1}$ and $\log \ell(t) = o(\sqrt{\log t})$ as $t \to \infty$ (satisfied by Pareto, Burr, Lévy, Student-$t$, Fréchet; <em>Remark 3.2, p. 8</em>).
+  2. Scaling $b(t) \sim \bar{F}_1^\leftarrow(1/t) \in \text{RV}_{1/\alpha}$.
+  3. Dependence via Gaussian copula $C_\Sigma(u_1, \dots, u_d) = \Phi_\Sigma(\Phi^{-1}(u_1), \dots, \Phi^{-1}(u_d))$ with positive-definite correlation matrix $\Sigma \in \mathbb{R}^{d \times d}$.
+* <strong>Subcones of Multivariate Regular Variation (Sec. 2.1, pp. 4–5):</strong>
+  $$E_d^{(i)} := \{y \in \mathbb{R}_+^d : y_{(i)} &gt; 0\}, \quad 1 \le i \le d, \qquad E_d^{(1)} \supset E_d^{(2)} \supset \dots \supset E_d^{(d)}$$
+  where $y_{(1)} \ge \dots \ge y_{(d)}$ are decreasing order statistics.
+* <strong>Key Quadratic Program on Submatrices (Lemma 2.8 &amp; Prop. 2.9, pp. 6–7):</strong>
+  For any positive-definite correlation matrix $\Sigma$, define:
+  $$P_{\Sigma^{-1}}: \quad \gamma(\Sigma) := \min_{z \ge \mathbf{1}} z^\top \Sigma^{-1} z = e^{*\top}\Sigma^{-1} e^* &gt; 1$$
+  with unique solution $e^*$ characterized by active index set $I(\Sigma) \subseteq \{1, \dots, d\}$ where $e_I^* = \mathbf{1}_I$, $e_J^* = \Sigma_{JI}\Sigma_I^{-1}\mathbf{1}_I \ge \mathbf{1}_J$ ($J = I \setminus I(\Sigma)$), $\gamma = \mathbf{1}_I^\top \Sigma_I^{-1}\mathbf{1}_I$, and $h_i = e_i^\top \Sigma_I^{-1}\mathbf{1}_I &gt; 0$ for $i \in I(\Sigma)$.
+* <strong>Theorem 3.1 — Rectangular Tail Set Asymptotics (p. 8):</strong>
+  For $A_{x_S} = \{y \in \mathbb{R}_+^d : y_s &gt; x_s \ \forall s \in S\}$ ($|S| \ge 2$, $x_S &gt; 0$), as $t \to \infty$:
+  $$P(X \in tA_{x_S}) = (1 + o(1)) \, \Upsilon_S \, (2\pi)^{\gamma_S/2} \, (2\alpha \log t)^{(\gamma_S - |I_S|)/2} \, \big(b^\leftarrow(t)\big)^{-\gamma_S} \prod_{s \in I_S} x_s^{-\alpha h_s^S}$$
+  where $\Upsilon_S = \frac{P(Y_J \ge l_\infty)}{(2\pi)^{|I_S|/2}|\Sigma_{I_S}|^{1/2}\prod_{s \in I_S} h_s^S}$.
+* <strong>Theorem 3.4 &amp; Corollary 3.6 — Subcone MRV &amp; Order-Statistic Sets $B_{x,i}$ (pp. 10–12):</strong>
+  * For $i=1$: $X \in \text{MRV}(\alpha, b, \mu_1, E_d^{(1)})$ with $\mu_1([0, x]^c) = \sum_{j=1}^d x_j^{-\alpha}$.
+  * For $2 \le i \le d$: let $\mathcal{S}_i = \arg\min_{S \subseteq I, |S| \ge i} \gamma(\Sigma_S)$ and $I_i = \arg\min_{S \in \mathcal{S}_i} |I_S|$. Then $X \in \text{MRV}(\alpha_i, b_i, \mu_i, E_d^{(i)})$ with $\alpha_i = \alpha \gamma_i$, $b_i^\leftarrow(t) = (2\pi)^{-\gamma_i/2} (2\alpha \log t)^{(|I_i|-\gamma_i)/2} (b^\leftarrow(t))^{\gamma_i}$, and $\mu_i(A_{x_S}) &gt; 0$ iff $S \in \mathcal{S}_i$ and $|I_S| = |I_i|$.
+  * For $B_{x,i} = \{y \in \mathbb{R}_+^d : y_j &gt; x_j \text{ for at least } i \text{ components}\}$, $P(X \in tB_{x,i})$ follows the same rate when $\alpha_{i+1} &gt; \alpha_i$ <em>(Corollary 3.6, p. 12)</em>.
+* <strong>Simulation Design (Sec. 4, pp. 18–21):</strong>
+  * <em>Sec. 4.1 (Tail indices in $d=3$):</em> $X_1, X_2, X_3 \sim \text{Pareto}(2)$, Gaussian copula with $\rho_{12} = \rho$, $\rho_{13} = \rho_{23} = \sqrt{2}\rho$ for $\rho = 0.2$ and $\rho = 0.6$, $n = 20{,}000$ samples; Hill estimator plotted across order statistics 1–4,000 for $X_j$, $\min(X_j, X_k)$, $\min(X_1, X_2, X_3)$, $X_{(2)}$, and $\max(X_1, X_2, X_3)$.
+  * <em>Sec. 4.2 (Normal vs. Pareto in $d=2$):</em> $\rho = 2/3$, $n = 1{,}000{,}000$ samples averaged over $m = 1{,}000$ Monte Carlo replications; empirical conditional ratios $P(X_1 &gt; t \mid X_2 &gt; \kappa t)$ ($\kappa = 1,\dots,5$, $t \in (0,50)$) vs. $P(Z_1 &gt; t \mid Z_2 &gt; \kappa t)$ ($\kappa = 1, 2, 2.5$, $t \in (0,2)$).</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equi-correlated $d$-dim subcone tail index</td>
+<td>$\alpha_i = \frac{i\alpha}{1 + (i-1)\rho}$ ($1 \le i \le d$)</td>
+<td>$X \in \text{RVGC}(\alpha, b, \Sigma_\rho)$, $-\frac{1}{d-1} &lt; \rho &lt; 1$</td>
+<td>Example 3.8, p. 16</td>
+</tr>
+<tr>
+<td>Asymmetric 3D example ($\rho = 0.2 &lt; \approx 0.55$ regime)</td>
+<td>Theoretical: $\alpha_1 = 2$, $\alpha_{A_{12}} = \mathbf{3.33}$, $\alpha_2 = \alpha_{A_{13}} = \alpha_{A_{23}} = \alpha_{A_{(2)}} = \mathbf{3.12}$, $\alpha_3 = \mathbf{3.98}$; Hill plots stabilize around ~2, ~3.1–3.3, and ~4</td>
+<td>$d=3$, Pareto(2), $n=20{,}000$, $\rho_{13}=\rho_{23}=\sqrt{2}\rho$</td>
+<td>Example 3.7(b)(i) p. 14; Sec. 4.1, Fig. 1, p. 19</td>
+</tr>
+<tr>
+<td>Asymmetric 3D example ($\rho = 0.6 \ge \approx 0.55$ regime)</td>
+<td>Theoretical: $\alpha_1 = 2$, $\alpha_2 = \alpha_{A_{(2)}} = \mathbf{2.16}$, $\alpha_{A_{12}} = \mathbf{2.50}$, and <strong>$\alpha_3 = \alpha_{A_{12}} = \mathbf{2.50}$</strong> ($I_3=\{1,2\}$); Hill plot for $\min(X_1,X_2,X_3)$ drops below 3 near 2.5</td>
+<td>$d=3$, Pareto(2), $n=20{,}000$; $P(X \in t(x,\infty)) \sim \frac{1}{2}P(X_1&gt;tx_1, X_2&gt;tx_2)$</td>
+<td>Example 3.7(b)(ii) p. 15; Sec. 4.1, Fig. 2, p. 20</td>
+</tr>
+<tr>
+<td>Bivariate off-diagonal conditional exceedance (Pareto vs. Normal, $\rho = 2/3$)</td>
+<td><strong>Pareto(2):</strong> $P(X_1 &gt; t \mid X_2 &gt; \kappa t) \to 0$ for all $\kappa \in \{1,2,3,4,5\}$. <strong>Normal:</strong> $P(Z_1 &gt; t \mid Z_2 &gt; t) \to 0$, but $P(Z_1 &gt; t \mid Z_2 &gt; 2t)$ and $P(Z_1 &gt; t \mid Z_2 &gt; 2.5t)$ <strong>stabilize at non-zero constants</strong></td>
+<td>$n=10^6$, $m=1{,}000$ runs; threshold $\rho \ge \min(x_1/x_2, x_2/x_1) \iff \kappa \ge 1/\rho = 1.5$</td>
+<td>Prop. 3.9 pp. 16–17; Sec. 4.2, Fig. 3, pp. 20–21</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* <strong>Computational scaling (<code>Sec. 3.1, p. 16</code>):</strong> Computing exact $\alpha_i$ and $\mu_i$ in general dimension $d$ requires solving up to $2^d$ quadratic programs $P_{\Sigma_S^{-1}}$.
+* <strong>Open theoretical questions (<code>Sec. 5, pp. 21–22</code>):</strong> Strict monotonicity $\alpha_1 &lt; \alpha_2 &lt; \dots &lt; \alpha_d$ holds in all tested positive-definite examples, but is conjectured rather than proved universally for arbitrary positive-definite $\Sigma$; heterogeneous marginal tail indices ($\alpha_j$ varying by $j$) are left for future derivation.
+* <strong>Regularity conditions (<code>Remark 3.2, p. 8</code>):</strong> Requires complete marginal tail equivalence ($\bar{F}_j(t)/\bar{F}_1(t) \to 1$) and $\log \ell(t) = o(\sqrt{\log t})$.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Slow Asymptotic Convergence of $(\log t)$ Terms:</strong> Both Theorem 3.1 and Lemma 3.3 involve $(\log t)^{(\gamma_S - |I_S|)/2}$ and $1/\sqrt{\log t}$ terms. At realistic financial quantiles (e.g., 99% or 99.9% daily loss, $t \approx 3\text{--}10$ in standardized units), $z_{x_1}(t)/z_{x_2}(t)$ may still be meaningfully away from $1$, so finite-sample joint exceedance probabilities can differ noticeably from the $t \to \infty$ limit.
+2. <strong>Equal Tail Index Assumption in Portfolios:</strong> Real multi-asset portfolios mix distinct tail indices (e.g., short-end rates vs. equities vs. commodities vs. credit), violating complete marginal tail equivalence ($\bar{F}_j/\bar{F}_1 \to 1$). Without extending Theorem 3.4 to unequal $\alpha_j$, applying $\alpha_i = \alpha \gamma_i$ directly to heterogeneous portfolios can misrank risk contributions.
+3. <strong>Positive-Definiteness &amp; Empirical Equity Tail Dependence:</strong> Empirical financial returns commonly exhibit non-zero asymptotic tail dependence ($\lambda_L &gt; 0$, better modeled by $t$-copulas or Clayton/survival-Gumbel copulas) rather than a Gaussian copula; the paper is most useful as a <em>diagnostic null model</em> to detect when Gaussian copula risk engines systematically underprice joint crashes.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+If a multivariate asset return vector follows a Gaussian copula with heavy-tailed (regularly varying) marginals of common tail index $\alpha$, then the tail index of the joint pairwise minimum $\min(-R_j, -R_k)$ must equal $\alpha_{jk} = \frac{2\alpha}{1+\rho_{jk}}$ (strictly larger than $\alpha$ for $\rho_{jk} &lt; 1$), and empirical conditional crash probabilities $\hat{P}(-R_j &gt; t \mid -R_k &gt; \kappa t)$ must decay toward zero as $t$ grows for all $\kappa \ge 1$. An observational test must preserve: (1) de-volatilized/standardized or raw return left-tail transformation into positive loss space $X_j = \max(-R_j, 0)$, (2) marginal tail-index calibration across assets, and (3) direct comparison between empirical joint-minimum tail indices and the Gaussian-copula theoretical benchmark $\frac{2\hat{\alpha}}{1+\hat{\rho}_{jk}}$.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> Daily returns (CRSP / Yahoo Finance / FRED) for liquid cross-asset indices or sector ETFs (e.g., <code>SPY</code>, <code>QQQ</code>, <code>IWM</code>, <code>EFA</code>, <code>HYG</code>, <code>TLT</code>, <code>GLD</code>, or U.S. banking/sector stocks) over 1995–2026; Python (<code>scipy</code>, <code>numpy</code>, <code>statsmodels</code>, Hill tail-index estimator).</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> <code>Observational diagnostic / risk-model validation study</code> (not a directional alpha signal). If used for risk budgeting or tail-hedge sizing, parameters ($\hat{\alpha}_j, \hat{\rho}_{jk}$) are estimated strictly over a trailing rolling window $[t-1000, t-1]$ before computing day-$t$ portfolio VaR/ES or stress-scenario weights.</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Not applicable for standalone observational diagnostic; if paired with a minimum-CVaR or tail-risk-parity allocator, standard liquid ETF execution conventions apply.</li>
+<li><strong>Deviations from paper:</strong> Real asset returns have finite-sample $t$, temporal volatility clustering (GARCH effects), and potentially unequal marginal $\alpha_j$; standardize marginal scales (e.g., match 95th-percentile loss scale so $\bar{F}_j(t)/\bar{F}_1(t) \approx 1$ in the observable tail) before comparing empirical joint tail indices against Theorem 3.1 / Example 3.8.</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> Does an empirical multi-asset equity/credit return panel follow the Gaussian-copula heavy-tail law $\hat{\alpha}_{\text{joint}, i} = \frac{i \hat{\alpha}}{1 + (i-1)\hat{\rho}}$ (and $\hat{P}(X_1 &gt; t \mid X_2 &gt; \kappa t) \to 0$ as $t$ enters the top 1%–0.1% tail), or do joint market crashes decay significantly <em>slower</em> (smaller $\hat{\alpha}_{\text{joint}}$ = fatter joint tail) than a Gaussian-copula Monte Carlo benchmark with matched marginals and correlation matrix? ($H_0: \hat{\alpha}_{\min(X_j, X_k)}^{\text{emp}} \ge \hat{\alpha}_{\min(X_j, X_k)}^{\text{GC-MC}}$ within 95% parametric bootstrap bands).</li>
+<li><strong>Market-data proxy and sample:</strong> Daily negative returns ($X_j = -R_j$) of 5 major U.S. equity/credit ETFs (<code>SPY</code>, <code>QQQ</code>, <code>IWM</code>, <code>XLF</code>, <code>HYG</code>) over <strong>2007-04 – 2026-10</strong> (~4,900 daily obs), scaled to common 95%-quantile tail scale; plus GARCH(1,1)-filtered standardized residuals as a second check.</li>
+<li><strong>Signal and parameter specification:</strong> Estimate marginal Hill indices $\hat{\alpha}_j$ (top $k \in [50, 250]$ order statistics) and Gaussian copula correlation matrix $\hat{\Sigma}$ (via normal-scores rank correlation $\hat{\rho}_{jk} = \text{corr}(\Phi^{-1}(\hat{F}_j), \Phi^{-1}(\hat{F}_k))$); compute theoretical $\alpha_{jk}^{\text{GC}} = \frac{2\hat{\alpha}}{1+\hat{\rho}_{jk}}$ and $\alpha_{\min}^{\text{GC}} = \hat{\alpha} \gamma(\hat{\Sigma})$ via quadratic program (Eq. 2.5).</li>
+<li><strong>Benchmark and position rule:</strong> Compare empirical Hill indices of $\min(X_j, X_k)$ and $\min_{j=1}^5 X_j$ (and empirical $P(X_1 &gt; q_p \mid X_2 &gt; q_p)$ for $p \in [0.90, 0.995]$) against 1,000 simulated $n=4{,}900$ Gaussian-copula samples with identical empirical marginals and $\hat{\Sigma}$ (as well as Student-$t$ copula comparator).</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> Split sample into <strong>2007–2016</strong> and <strong>2017–2026</strong> to test regime stability of copula rejection across GFC vs. COVID-19/2022 regimes; no parameter optimization on test metric.</li>
+<li><strong>Costs and primary metrics:</strong> Excess joint-tail exceedance ratio $\text{Empirical } P(\text{all } d &gt; q_p) / \text{GC } P(\text{all } d &gt; q_p)$, empirical vs. GC-theoretical joint Hill index $\hat{\alpha}_{\min}$, and bootstrap $p$-value.</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue (diagnostic confirms Gaussian copula understates joint crashes):</em> Empirical $\hat{\alpha}_{\min}$ is significantly below the 5th percentile of the matched Gaussian-copula Monte Carlo distribution in both subperiods (including on GARCH-filtered residuals), motivating replacement of Gaussian copula stress models with $t$-copula / EVT models.</li>
+<li><em>Stop / Kill (Gaussian copula sufficient):</em> Empirical joint tail indices and conditional exceedances at $p \le 0.995$ fall inside the matched Gaussian-copula finite-sample Monte Carlo envelope once GARCH volatility clustering is removed.</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Lightweight / easily replicable:</strong> Replicating Sections 4.1–4.2 (Figs. 1–3) requires ~50 lines of Python (<code>numpy</code>, <code>scipy.stats.norm</code>) to simulate $n=20{,}000$ ($d=3$) and $n=10^6$ ($d=2$) Pareto(2) Gaussian-copula draws and verify the Hill plots and off-diagonal conditional exceedance curves.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence cited by authors (<code>author_reported</code>):</em> Sibuya (1960, bivariate normal asymptotic independence), Savage (1962) &amp; Hashorva (2005) / Hashorva &amp; Hüsler (2002, 2003, multivariate Gaussian tail asymptotics), Hua, Joe &amp; Li (2014, hidden regular variation &amp; copula tail order), Furman et al. (2016, off-diagonal Gaussian copula dependence), Ledford &amp; Tawn (1996), Resnick (2002, 2007), Li (2000) &amp; Donnelly &amp; Embrechts (2010) <em>(pp. 1–3, 6–7, 22–23)</em>.</li>
+<li><em>Vault connections (<code>analyst_inference</code>):</em> Directly bridges multivariate EVT and copula modeling in <code>02_Wiki/Papers/</code>—specifically complementing <a href="../papers/Gatfaoui_2016_US_Stocks_Oil_Gas_Copula_Regimes_v0.1.1.html">Gatfaoui_2016_US_Stocks_Oil_Gas_Copula_Regimes_v0.1.1.md</a> (copula regime modeling), <a href="../papers/Chow_Gu_Wang_Tail_Risk_SWV_v0.1.1.html">Chow_Gu_Wang_Tail_Risk_SWV_v0.1.1.md</a>, <a href="../papers/Cheng_Liu_Yao_v0.1.1.html">Cheng_Liu_Yao_v0.1.1.md</a> (tail connectedness during crises), and <a href="../papers/Van_Oordt_Zhou_2014_Systemic_Risk_Bank_Business_Models_v0.1.1.html">Van_Oordt_Zhou_2014_Systemic_Risk_Bank_Business_Models_v0.1.1.md</a> (where EVT tail dependence $\tau_i$ enters systemic risk estimation).</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> A $d$-dimensional random vector with tail-equivalent regularly varying marginals (index $\alpha$) and positive-definite Gaussian copula $C_\Sigma$ exhibits multivariate regular variation across all subcones $E_d^{(i)}$ with exact decay index $\alpha_i = \alpha \gamma_i$ determined by quadratic programs on correlation submatrices (Theorem 3.4, pp. 10–11), and strictly satisfies off-diagonal asymptotic independence $P(X_1 &gt; tx_1, X_2 &gt; tx_2) = o(\min_j P(X_j &gt; tx_j))$ for all $x_1, x_2 &gt; 0$—unlike Gaussian marginals, where $P(Z_1 &gt; t \mid Z_2 &gt; \kappa t)$ stays bounded away from zero whenever $\rho \ge 1/\kappa$ (Proposition 3.9, pp. 16–17; Fig. 3, p. 21).</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Run the Section 5 diagnostic test on daily <code>SPY</code>/<code>QQQ</code>/<code>IWM</code>/<code>XLF</code>/<code>HYG</code> losses (and GARCH-filtered residuals) over 2007–2026 to test whether empirical joint-minimum Hill indices $\hat{\alpha}_{\min}$ fall inside or systematically below the Theorem 3.4 Gaussian-copula benchmark.</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>Rigorous theoretical foundation for tail-risk modeling.</strong> Clarifies a widely misunderstood subtle trap in Gaussian copula risk aggregation and provides an exact theoretical benchmark for testing whether empirical portfolio crash dependence violates Gaussian-copula asymptotics.</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by Gaussian copula, multivariate regular variation, asymptotic tail independence, Hill estimator, quadratic programming, EVT.</td>
+<td>AI Draft / 2026-12-05</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 explain the quantile-transformation geometry ($z_x(t) \sim \sqrt{2\alpha\log t}$), subcone theorems, active-set collapse in 3D, and normal-vs-Pareto dichotomy.</td>
+<td>AI Draft / 2026-12-05</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>L5 defines an observational falsification experiment comparing empirical multi-ETF joint-minimum Hill indices against Theorem 3.4 / Monte Carlo Gaussian-copula bounds.</td>
+<td>AI Draft / 2026-12-05</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>pass</td>
+<td>All theorems, equations, parameter values ($\rho=0.2, 0.6, 2/3$, $\alpha=2$), and simulation results tied to verified pages (pp. 1–23).</td>
+<td>AI Draft / 2026-12-05</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<p><strong>Source Drive ID / version:</strong> Local sync <code>On heavy-tailed risks under Gaussian copula the effects of marginal transformation.pdf 的副本.pdf</code> -&gt; archived as <code>Das and Fasen-Hartmann (2023) - On Heavy-Tailed Risks Under Gaussian Copula - The Effects of Marginal Transformation.pdf</code> (23 pp., arXiv:2304.05004v1, Apr 2023)<br />
+<strong>Schema version:</strong> 0.1.1<br />
+<strong>Changes / reviewer:</strong> Initial v0.1.1 draft created on 2026-12-05 (<code>pending_review</code>).</p>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-05 18:06 UTC+8</footer>
+</body>
+</html>

@@ -433,29 +433,80 @@ function toggleTheme() {
       <h1>Quant Research Paper Summaries</h1>
       <p>Automated daily synthesis of quantitative finance papers from Google Drive (L0–L7 schema, empirical tables, and reduced-form lab proposals).</p>
       <div class="stats-row">
-        <div class="stat-chip"><strong>33</strong> Papers</div>
-        <div class="stat-chip"><strong>19</strong> Primary Topics</div>
+        <div class="stat-chip"><strong>36</strong> Papers</div>
+        <div class="stat-chip"><strong>22</strong> Primary Topics</div>
         <div class="stat-chip"><strong>1</strong> Topic Wikis</div>
-        <div class="stat-chip">Last updated: <strong>2026-12-04 22:05 UTC+8</strong></div>
+        <div class="stat-chip">Last updated: <strong>2026-12-05 18:06 UTC+8</strong></div>
       </div>
     </section>
 
     <div class="controls">
       <input id="searchBox" class="search-input" type="search" placeholder="Search titles, authors, methods, universes, or findings...">
       <select id="roleFilter" class="select-input">
-        <option value="ALL">All Roles</option><option value="Crash forecasting">Crash forecasting</option><option value="Hedging / credit">Hedging / credit</option><option value="Hedging / redeployment">Hedging / redeployment</option><option value="Macro tail forecasting">Macro tail forecasting</option><option value="Measurement / pricing">Measurement / pricing</option><option value="Portfolio construction">Portfolio construction</option><option value="alpha">alpha</option><option value="hedge / implementation">hedge / implementation</option><option value="hedge / portfolio overlay">hedge / portfolio overlay</option><option value="indicator">indicator</option><option value="method">method</option><option value="portfolio construction">portfolio construction</option><option value="regime / portfolio overlay">regime / portfolio overlay</option><option value="risk">risk</option><option value="risk constraint / overlay">risk constraint / overlay</option><option value="risk evaluation / hedge">risk evaluation / hedge</option><option value="risk factor / forecasting">risk factor / forecasting</option>
+        <option value="ALL">All Roles</option><option value="Crash forecasting">Crash forecasting</option><option value="Hedging / credit">Hedging / credit</option><option value="Hedging / redeployment">Hedging / redeployment</option><option value="Macro tail forecasting">Macro tail forecasting</option><option value="Measurement / pricing">Measurement / pricing</option><option value="Portfolio construction">Portfolio construction</option><option value="alpha">alpha</option><option value="hedge / implementation">hedge / implementation</option><option value="hedge / portfolio overlay">hedge / portfolio overlay</option><option value="indicator">indicator</option><option value="method">method</option><option value="portfolio construction">portfolio construction</option><option value="portfolio_construction">portfolio_construction</option><option value="regime / portfolio overlay">regime / portfolio overlay</option><option value="risk">risk</option><option value="risk constraint / overlay">risk constraint / overlay</option><option value="risk evaluation / hedge">risk evaluation / hedge</option><option value="risk factor / forecasting">risk factor / forecasting</option><option value="risk_factor_and_macroprudential_diagnostic">risk_factor_and_macroprudential_diagnostic</option><option value="risk_theory">risk_theory</option>
       </select>
     </div>
 
     <div class="topic-pills" id="topicPills">
-      <button class="topic-pill active" data-topic="ALL">All Topics</button><button class="topic-pill" data-topic="Machine Learning &amp; Cross-Sectional Alpha">Machine Learning &amp; Cross-Sectional Alpha</button><button class="topic-pill" data-topic="Macro Regimes &amp; Business Cycle Measurement">Macro Regimes &amp; Business Cycle Measurement</button><button class="topic-pill" data-topic="Multi-Asset Diversification &amp; Copula Regimes">Multi-Asset Diversification &amp; Copula Regimes</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Asset Allocation">Portfolio Construction &amp; Asset Allocation</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Matrix Dynamics">Portfolio Construction &amp; Matrix Dynamics</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Tail Risk Control">Portfolio Construction &amp; Tail Risk Control</button><button class="topic-pill" data-topic="Rates &amp; Fixed Income Alpha">Rates &amp; Fixed Income Alpha</button><button class="topic-pill" data-topic="Tactical Asset Allocation &amp; Market Timing">Tactical Asset Allocation &amp; Market Timing</button><button class="topic-pill" data-topic="Tail Risk">Tail Risk</button><button class="topic-pill" data-topic="Tail Risk &amp; Asset Pricing">Tail Risk &amp; Asset Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Option Pricing">Tail Risk &amp; Option Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Rare Disasters">Tail Risk &amp; Rare Disasters</button><button class="topic-pill" data-topic="Tail Risk Forecasting">Tail Risk Forecasting</button><button class="topic-pill" data-topic="Tail Risk Hedging">Tail Risk Hedging</button><button class="topic-pill" data-topic="Tail Risk Hedging / Measurement">Tail Risk Hedging / Measurement</button><button class="topic-pill" data-topic="Tail Risk Measurement &amp; Pricing">Tail Risk Measurement &amp; Pricing</button><button class="topic-pill" data-topic="Uncategorized">Uncategorized</button><button class="topic-pill" data-topic="Volatility Markets &amp; Tail Behavior">Volatility Markets &amp; Tail Behavior</button><button class="topic-pill" data-topic="statarb">statarb</button>
+      <button class="topic-pill active" data-topic="ALL">All Topics</button><button class="topic-pill" data-topic="Machine Learning &amp; Cross-Sectional Alpha">Machine Learning &amp; Cross-Sectional Alpha</button><button class="topic-pill" data-topic="Macro Regimes &amp; Business Cycle Measurement">Macro Regimes &amp; Business Cycle Measurement</button><button class="topic-pill" data-topic="Multi-Asset Diversification &amp; Copula Regimes">Multi-Asset Diversification &amp; Copula Regimes</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Asset Allocation">Portfolio Construction &amp; Asset Allocation</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Execution">Portfolio Construction &amp; Execution</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Matrix Dynamics">Portfolio Construction &amp; Matrix Dynamics</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Tail Risk Control">Portfolio Construction &amp; Tail Risk Control</button><button class="topic-pill" data-topic="Rates &amp; Fixed Income Alpha">Rates &amp; Fixed Income Alpha</button><button class="topic-pill" data-topic="Systemic Risk &amp; Tail Dependence">Systemic Risk &amp; Tail Dependence</button><button class="topic-pill" data-topic="Tactical Asset Allocation &amp; Market Timing">Tactical Asset Allocation &amp; Market Timing</button><button class="topic-pill" data-topic="Tail Risk">Tail Risk</button><button class="topic-pill" data-topic="Tail Risk &amp; Asset Pricing">Tail Risk &amp; Asset Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Copula Dependence">Tail Risk &amp; Copula Dependence</button><button class="topic-pill" data-topic="Tail Risk &amp; Option Pricing">Tail Risk &amp; Option Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Rare Disasters">Tail Risk &amp; Rare Disasters</button><button class="topic-pill" data-topic="Tail Risk Forecasting">Tail Risk Forecasting</button><button class="topic-pill" data-topic="Tail Risk Hedging">Tail Risk Hedging</button><button class="topic-pill" data-topic="Tail Risk Hedging / Measurement">Tail Risk Hedging / Measurement</button><button class="topic-pill" data-topic="Tail Risk Measurement &amp; Pricing">Tail Risk Measurement &amp; Pricing</button><button class="topic-pill" data-topic="Uncategorized">Uncategorized</button><button class="topic-pill" data-topic="Volatility Markets &amp; Tail Behavior">Volatility Markets &amp; Tail Behavior</button><button class="topic-pill" data-topic="statarb">statarb</button>
     </div>
 
     <div class="section-title">
-      <span>Paper Summaries (<span id="visibleCount">33</span> / 33)</span>
+      <span>Paper Summaries (<span id="visibleCount">36</span> / 36)</span>
     </div>
     <section class="grid" id="paperGrid">
       
+            <article class="card paper-card"
+              data-topic="Tail Risk &amp; Copula Dependence"
+              data-role="risk_theory"
+              data-year="2023"
+              data-search="on heavy-tailed risks under gaussian copula: the effects of marginal transformation bikramjit das, vicky fasen-hartmann tail risk &amp; copula dependence extreme value theory multivariate regular variation quantitative risk management gaussian copula multivariate regular variation asymptotic tail independence quadratic programming hill estimator subcone asymptotics general multivariate heavy-tailed risk portfolios (simulation in d=2 and d=3 with pareto marginals) 2023 question: how does a gaussian copula dependence structure govern the exact asymptotic decay rates of joint extreme-tail probabilities when marginal risks are heavy-tailed (regularly varying), and how does joint tail behavior differ structurally from a multivariate normal distr...">
+              <div class="card-meta">
+                <span>2023</span>
+                <span>· risk_theory</span>
+                <span>· asymptotic_tail</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Das_Fasen-Hartmann_2023_Heavy_Tailed_Risks_Gaussian_Copula_v0.1.1.html">On Heavy-Tailed Risks Under Gaussian Copula: The Effects of Marginal Transformation</a></h3>
+              <div class="card-authors">Bikramjit Das, Vicky Fasen-Hartmann</div>
+              <p class="card-summary">Question: How does a Gaussian copula dependence structure govern the exact asymptotic decay rates of joint extreme-tail probabilities when marginal risks are heavy-tailed (regularly varying), and how does joint tail behavior differ structurally from a multivariate normal distr...</p>
+              <div class="tags"><span class="tag topic">Tail Risk &amp; Copula Dependence</span><span class="tag">Gaussian Copula</span><span class="tag">Multivariate Regular Variation</span><span class="tag">Asymptotic Tail Independence</span><span class="tag">Quadratic Programming</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Systemic Risk &amp; Tail Dependence"
+              data-role="risk_factor_and_macroprudential_diagnostic"
+              data-year="2014"
+              data-search="systemic risk and bank business models maarten r. c. van oordt, chen zhou systemic risk &amp; tail dependence extreme value theory bank business models macroprudential regulation financial stability extreme value theory tail beta mes hill estimator non-parametric tail dependence two-way clustered panel regression 461 u.s. bank holding companies (crsp + fr y-9c, 1991q3–2011q4, 11,597 bank-quarter obs) 2014 question: how do bank business-model characteristics (size, income mix, loan portfolio, funding structure, capital, and camel ratios) relate separately to an individual bank&#x27;s standalone tail risk versus its extreme systemic linkage to financial-sector crashes, and why do micr...">
+              <div class="card-meta">
+                <span>2014</span>
+                <span>· risk_factor_and_macroprudential_diagnostic</span>
+                <span>· 4yr_rolling_daily_returns_quarterly</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Van_Oordt_Zhou_2014_Systemic_Risk_Bank_Business_Models_v0.1.1.html">Systemic Risk and Bank Business Models</a></h3>
+              <div class="card-authors">Maarten R. C. van Oordt, Chen Zhou</div>
+              <p class="card-summary">Question: How do bank business-model characteristics (size, income mix, loan portfolio, funding structure, capital, and CAMEL ratios) relate separately to an individual bank&#x27;s standalone tail risk versus its extreme systemic linkage to financial-sector crashes, and why do micr...</p>
+              <div class="tags"><span class="tag topic">Systemic Risk &amp; Tail Dependence</span><span class="tag">Extreme Value Theory</span><span class="tag">Tail Beta</span><span class="tag">MES</span><span class="tag">Hill Estimator</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Portfolio Construction &amp; Execution"
+              data-role="portfolio_construction"
+              data-year="2026"
+              data-search="advances in portfolio construction dr. sebastian schmidt portfolio construction &amp; execution systematic futures mixed-integer optimization transaction cost control miqcp scip solver greedy rounding covariance shrinkage tracking variance rolling constraints numerical reproducibility global multi-asset futures (50, 150, and 301 instruments across 7 asset classes) 2026 question: how should a systematic futures portfolio convert continuous, unrounded target contract positions (e.g., 0.03 crude oil contracts) into executable whole-contract orders across 50–301 instruments at realistic capital levels (usd 100k–usd 1m) without losing diversifica...">
+              <div class="card-meta">
+                <span>2026</span>
+                <span>· portfolio_construction</span>
+                <span>· daily_rebalance_multiweek_hold</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Schmidt_2026_Advances_in_Portfolio_Construction_v0.1.1.html">Advances in Portfolio Construction</a></h3>
+              <div class="card-authors">Dr. Sebastian Schmidt</div>
+              <p class="card-summary">Question: How should a systematic futures portfolio convert continuous, unrounded target contract positions (e.g., 0.03 crude oil contracts) into executable whole-contract orders across 50–301 instruments at realistic capital levels (USD 100k–USD 1M) without losing diversifica...</p>
+              <div class="tags"><span class="tag topic">Portfolio Construction &amp; Execution</span><span class="tag">MIQCP</span><span class="tag">SCIP Solver</span><span class="tag">Greedy Rounding</span><span class="tag">Covariance Shrinkage</span></div>
+            </article>
+            
             <article class="card paper-card"
               data-topic="Macro Regimes &amp; Business Cycle Measurement"
               data-role="indicator"
@@ -1039,7 +1090,7 @@ function toggleTheme() {
         
   </main>
 
-  <footer>Quant Research Vault · Published via GitHub Pages · Built 2026-12-04 22:05 UTC+8</footer>
+  <footer>Quant Research Vault · Published via GitHub Pages · Built 2026-12-05 18:06 UTC+8</footer>
 
   <script>
     let activeTopic = "ALL";

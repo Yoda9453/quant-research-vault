@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Systemic Risk and Bank Business Models — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Maarten R. C. van Oordt, Chen Zhou</div><div class="meta-item"><strong>Date</strong>2014-10</div><div class="meta-item"><strong>Primary Topic</strong>Systemic Risk &amp; Tail Dependence</div><div class="meta-item"><strong>Role</strong>risk_factor_and_macroprudential_diagnostic</div><div class="meta-item"><strong>Horizon</strong>4yr_rolling_daily_returns_quarterly</div><div class="meta-item"><strong>Universe</strong>461 U.S. Bank Holding Companies (CRSP + FR Y-9C, 1991Q3–2011Q4, 11,597 bank-quarter obs)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-pass" title="q4_traceability: pass">Q4: pass</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Extreme Value Theory</span><span class="tag">Tail Beta</span><span class="tag">MES</span><span class="tag">Hill Estimator</span><span class="tag">Non-Parametric Tail Dependence</span><span class="tag">Two-Way Clustered Panel Regression</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="systemic-risk-and-bank-business-models">Systemic Risk and Bank Business Models</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> How do bank business-model characteristics (size, income mix, loan portfolio, funding structure, capital, and CAMEL ratios) relate separately to an individual bank's standalone tail risk versus its extreme systemic linkage to financial-sector crashes, and why do micro- and macroprudential risk indicators diverge? <em>(Sec. 1, pp. 4–6; Sec. 2.3, pp. 11–12)</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> Using Extreme Value Theory (EVT) on 4-year rolling daily equity returns for <strong>461 U.S. Bank Holding Companies</strong> (11,597 bank-quarter observations, 1991Q3–2011Q4), the authors measure systemic risk as the linear tail sensitivity $\hat{\beta}_i^T$ to severe financial-index shocks (proportional to cross-sectional Marginal Expected Shortfall, MES) and decompose $\log \hat{\beta}_{it}^T = SL_{it} + IR_{it}$ into <strong>Systemic Linkage</strong> ($SL_{it} = \frac{1}{\hat{\zeta}_s}\log \hat{\tau}_i(k/n)$) and <strong>Individual Bank Tail Risk</strong> ($IR_{it} = \log \frac{\widehat{\text{VaR}}_i(k/n)}{\widehat{\text{VaR}}_s(k/n)}$) <em>(Eqs. 2.1–2.6, pp. 9–12; Table 1, p. 33)</em>. Across banks, $\exp(SL)$ and $\exp(IR)$ are nearly orthogonal <em>(Fig. 2b, p. 15)</em>, causing striking divergences between micro- and macroprudential risk drivers <em>(Table 2, p. 34; Fig. 3, p. 26)</em>:
+* <strong>Bank size:</strong> Doubling total assets lowers standalone tail risk by <strong>~2%</strong> ($\hat{\gamma} = -0.034^{***}$) via diversification, yet increases systemic linkage by <strong>~8%</strong> ($\hat{\delta} = +0.114^{***}$), raising net systemic risk $\hat{\beta}^T$ by <strong>~6%</strong> ($\hat{\theta} = +0.080^{***}$) <em>(Sec. 4.1, p. 18; Table 2, p. 34)</em>.
+* <strong>Non-interest income (especially trading &amp; IB/VC):</strong> A +1 pp share raises $\hat{\beta}^T$ by <strong>~0.4%</strong> ($\hat{\theta} = +0.448^{***}$) purely through stronger systemic linkage ($\hat{\delta} = +0.564^{***}$), while standalone tail risk is <em>lower</em> ($\hat{\gamma} = -0.116^{***}$); trading revenue ($\hat{\delta} = +1.139^{***}$) and other non-interest income ($\hat{\delta} = +0.450^{***}$) drive systemic linkage without raising standalone tail risk <em>(Sec. 4.2, pp. 18–19; Table 3, p. 35)</em>.
+* <strong>Tier 1 capital ratio &amp; traditional balance sheets:</strong> +1 pp Tier 1 ratio lowers $\hat{\beta}^T$ by <strong>~1.8%</strong> ($\hat{\theta} = -0.018^{***}$, driven by $-2.5\%$ lower linkage despite $+0.7\%$ higher standalone tail risk). A +10 pp loans-to-assets ratio raises standalone tail risk by <strong>~2.5%</strong> ($\hat{\gamma} = +0.251^{***}$) but cuts systemic linkage by <strong>~2.7%</strong> ($\hat{\delta} = -0.274^{***}$), leaving net systemic risk near zero ($\hat{\theta} = -0.023$, n.s.) <em>(Sec. 4.3–4.4, pp. 19–22; Table 2, p. 34)</em>.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> Because $\hat{\beta}_{it}^T$ is estimated over a <strong>4-year forward/contemporaneous rolling window</strong> of daily returns ($k=40$, $k/n \approx 4\%$) regressed on lagged quarter-$t-1$ balance-sheet ratios (without bank fixed effects in the baseline), overlapping 16-quarter windows create heavy mechanical persistence across adjacent quarters (addressed via two-way clustering, though adding bank fixed effects turns asset growth insignificant in Table 6 Model 3, p. 38). Furthermore, excluding the 1.2% of observations with $\hat{\beta}_{it}^T = 0$ (required for $\log$) slightly attenuates liquid-asset significance <em>(Sec. 4.5, p. 23)</em>, and the equity-return tail model abstracts from debt/wholesale-funding run dynamics not yet priced into stock prices pre-crisis.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Regulators historically focused on standalone bank failure risk (microprudential soundness). Yet systemic crises occur when banks fail <em>simultaneously</em>—which depends not only on how fat each bank's left tail is ($IR$), but on what fraction of that tail risk stems from common extreme system shocks ($SL$) <em>(Sec. 1, pp. 4–6)</em>. Diversification (size, wealth-management fees, non-interest revenue) can reduce idiosyncratic bank variance/tail risk while simultaneously aligning the bank's remaining tail exposure with market-wide shocks (e.g., proprietary trading, IB, large wholesale exposures), making a "microprudentially safer" bank <em>more</em> systemically fragile <em>(Sec. 1, p. 6; Sec. 4.1–4.2, pp. 17–19; Sec. 5, pp. 25–27)</em>.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> The additive log-decomposition $\log \hat{\beta}_i^T = SL_i + IR_i$ is the paper's methodological centerpiece for quant equity and risk desks:
+1. <strong>Tail Beta vs. Equity Volatility:</strong> Standard OLS market beta and idiosyncratic volatility mix tranquil-day noise with crash behavior and fail to isolate whether a stock's fat tail is idiosyncratic ($IR$) or crash-coupled ($SL$). Because $\tau_i(p)$ is invariant to strictly increasing marginal transformations <em>(footnote 6, p. 12)</em>, $SL_i$ cleanly isolates copula tail dependence from marginal fatness.
+2. <strong>Factor-Risk / Banking-Sector Screening:</strong> In equity portfolios (or bank CDS/credit books), sorting financial stocks on $SL_i$ vs. $IR_i$ distinguishes <em>idiosyncratic credit risk</em> (high NPL ratio, high asset growth, concentrated loan books) from <em>macro-crash beta</em> (mega-cap banks, high trading/IB fee share, low Tier 1 capital, low deposit funding).</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Linear Tail Model &amp; MES Equivalence (Sec. 2.1, pp. 8–9):</strong>
+  Conditional on severe financial-system shocks $R_s &lt; -\text{VaR}_s(\bar{p})$ (no assumption on tranquil periods):
+  $$R_i = \beta_i^T R_s + \varepsilon_i, \qquad \varepsilon_i \perp R_s$$
+  For $p &lt; \bar{p}$, Marginal Expected Shortfall satisfies $\text{MES}_i(p) = -\mathbb{E}[R_i \mid R_s \le -\text{VaR}_s(p)] = \beta_i^T \cdot \text{ES}_s(p)$, so cross-sectional variation in MES is completely captured by $\beta_i^T$ <em>(Eqs. 2.1–2.2, p. 9)</em>.
+* <strong>EVT Estimator &amp; Additive Log Decomposition (Sec. 2.2–2.3, pp. 10–12):</strong>
+  Assuming $R_i$ and $R_s$ have power-law left tails with tail indices $\zeta_i, \zeta_s$ ($\zeta_s &lt; 2\zeta_i$, $\beta_i^T \ge 0$), using the $k = 40$ worst daily returns over $n \approx 1{,}000$ trading days (4-year rolling window, $k/n \approx 4\%$):
+  $$\hat{\beta}_i^T = \hat{\tau}_i(k/n)^{1/\hat{\zeta}_s} \frac{\widehat{\text{VaR}}_i(k/n)}{\widehat{\text{VaR}}_s(k/n)}$$
+  where $\hat{\zeta}_s$ is the Hill (1975) estimator on $R_s$, $\widehat{\text{VaR}}(k/n)$ is the $k$-th worst daily return, and $\hat{\tau}_i(k/n)$ is the non-parametric tail dependence estimator $\Pr(R_i &lt; -\text{VaR}_i(p) \mid R_s &lt; -\text{VaR}_s(p))$ <em>(Eqs. 2.3–2.5, pp. 10–11)</em>. Taking logs yields:
+  $$\log \hat{\beta}_i^T = \underbrace{\frac{1}{\hat{\zeta}_s} \log \hat{\tau}_i(k/n)}_{SL_i \text{ (Systemic Linkage)}} + \underbrace{\log \frac{\widehat{\text{VaR}}_i(k/n)}{\widehat{\text{VaR}}_s(k/n)}}_{IR_i \text{ (Individual Bank Tail Risk)}}$$
+  <em>(Eq. 2.6, p. 12)</em>.
+* <strong>Data &amp; Sample Construction (Sec. 3, pp. 13–16):</strong>
+  * <strong>Equities:</strong> CRSP daily stock returns for U.S. Bank Holding Companies (1991Q3–2011Q4, rolling 16-quarter windows; liquidity screen $\ge 60\%$ non-zero daily returns). Financial index $R_s$: Kenneth French 38 Industry Portfolios value-weighted Financial index (SIC 6000–6999) <em>(pp. 13–14)</em>.
+  * <strong>Balance Sheet (FR Y-9C, NY Fed link):</strong> Matched from quarter $t-1$ preceding the 4-year estimation window; all variables winsorized at 1%/99%. To isolate size from business-model ratios, <code>Bank Size (reslnTA)</code> is the residual from regressing $\ln(\text{Total Assets})$ on all other baseline regressors (except asset growth) <em>(p. 16)</em>.
+  * <strong>Sample size:</strong> <strong>11,597</strong> bank-quarter observations across <strong>461</strong> BHCs (excluding ~1.2% $\hat{\beta}_{it}^T = 0$ obs) <em>(p. 16, Table 2 p. 34)</em>.
+* <strong>Panel Regressions (Sec. 2.4, pp. 12–13):</strong>
+  $$\log \hat{\beta}_{it}^T = \alpha_{1t} + X_{it-1}\theta + \upsilon_{it}, \qquad SL_{it} = \alpha_{2t} + X_{it-1}\delta + \xi_{it}, \qquad IR_{it} = \alpha_{3t} + X_{it-1}\gamma + \nu_{it}$$
+  with time fixed effects ($\alpha_{\cdot t}$), no bank fixed effects in baseline, and <strong>two-way clustered standard errors</strong> (bank + time). Because all three use the same $X_{it-1}$ via OLS, $\hat{\theta} = \hat{\delta} + \hat{\gamma}$ holds exactly <em>(Eqs. 2.7–2.9, p. 13)</em>.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cross-sample descriptive stats ($\hat{\beta}^T$, $\exp(SL)$, $\exp(IR)$)</td>
+<td>$\hat{\beta}^T$: mean <strong>0.911</strong> (sd 0.305, range 0.127–3.711); $\exp(SL)$: mean <strong>0.625</strong> (range 0.179–0.923); $\exp(IR)$: mean <strong>1.485</strong> (range 0.469–8.525, &gt;90% &gt; 1)</td>
+<td>11,597 BHC-quarters, 461 banks (1991Q3–2011Q4)</td>
+<td>Sec. 3 p. 14; Table 1 Panel A, p. 33</td>
+</tr>
+<tr>
+<td>Baseline: Bank Size (<code>reslnTA</code>)</td>
+<td>$\hat{\theta} = \mathbf{+0.080^{***}}$, $\hat{\delta} = \mathbf{+0.114^{***}}$, $\hat{\gamma} = \mathbf{-0.034^{***}}$ (doubling assets $\approx +6\%$ $\hat{\beta}^T$, $+8\%$ linkage, $-2\%$ tail risk)</td>
+<td>Table 2 Models (1)–(3); time FE, two-way clustered SE</td>
+<td>Sec. 4.1 p. 18; Table 2, p. 34</td>
+</tr>
+<tr>
+<td>Baseline: Non-Interest Income Share</td>
+<td>$\hat{\theta} = \mathbf{+0.448^{***}}$, $\hat{\delta} = \mathbf{+0.564^{***}}$, $\hat{\gamma} = \mathbf{-0.116^{***}}$ (+1 pp $\approx +0.4\%$ $\hat{\beta}^T$)</td>
+<td>Table 2 Models (1)–(3)</td>
+<td>Sec. 4.2 p. 18; Table 2, p. 34</td>
+</tr>
+<tr>
+<td>Non-Interest Income Decomposition</td>
+<td><strong>Trading Revenue:</strong> $\hat{\theta}=+0.856^{***}$, $\hat{\delta}=+1.139^{***}$, $\hat{\gamma}=-0.283$ (n.s.). <strong>Other Non-Interest (IB/VC):</strong> $\hat{\theta}=+0.478^{***}$, $\hat{\delta}=+0.450^{***}$, $\hat{\gamma}=+0.028$ (n.s.). <strong>Service Charges:</strong> $\hat{\theta}=-0.023$ (n.s.), $\hat{\delta}=+1.280^{***}$, $\hat{\gamma}=-1.303^{***}$</td>
+<td>Table 3 Models (1)–(3)</td>
+<td>Sec. 4.2 p. 19; Table 3, p. 35</td>
+</tr>
+<tr>
+<td>Baseline: Traditional Balance Sheet (Loans/Assets &amp; Deposits/Assets)</td>
+<td><strong>Loans/Assets:</strong> $\hat{\theta}=-0.023$ (n.s.), $\hat{\delta}=-0.274^{***}$, $\hat{\gamma}=+0.251^{***}$. <strong>Deposits/Assets:</strong> $\hat{\theta}=-0.395^{***}$, $\hat{\delta}=-0.247^{***}$, $\hat{\gamma}=-0.148^{**}$</td>
+<td>Table 2; +10 pp loans $\implies +2.5\%$ $IR$, $-2.7\%$ $SL$</td>
+<td>Sec. 4.3 pp. 19–20; Table 2, p. 34</td>
+</tr>
+<tr>
+<td>Loan &amp; Deposit Subtypes (vs. Real Estate / Core Deposits)</td>
+<td><strong>Agricultural Loans:</strong> $\hat{\theta}=-1.352^{***}$ ($\hat{\delta}=-0.930^{***}$, $\hat{\gamma}=-0.422^{***}$). <strong>C&amp;I Loans:</strong> $\hat{\theta}=+0.167^{***}$ ($\hat{\delta}=+0.323^{***}$, $\hat{\gamma}=-0.156^{***}$). <strong>Large Time Deposits:</strong> $\hat{\theta}=+0.158^{***}$ ($\hat{\delta}=-0.145^{***}$, $\hat{\gamma}=+0.303^{***}$). <strong>Non-Interest-Bearing Deposits:</strong> $\hat{\theta}=+0.148^{***}$ ($\hat{\delta}=+0.504^{***}$, $\hat{\gamma}=-0.356^{***}$)</td>
+<td>Tables 4 &amp; 5 Models (1)–(3)</td>
+<td>Sec. 4.3 pp. 20–21; Tables 4–5, pp. 36–37</td>
+</tr>
+<tr>
+<td>Asset Growth &amp; NPL Ratio</td>
+<td><strong>Asset Growth:</strong> $\hat{\theta}=+0.187^{***}$ ($\hat{\delta}=-0.052$ n.s., $\hat{\gamma}=+0.238^{***}$). <strong>NPL Ratio:</strong> $\hat{\theta}=+2.875^{***}$ ($\hat{\delta}=-0.547^{**}$, $\hat{\gamma}=+3.422^{***}$)</td>
+<td>Table 2; NPL strongly drives $IR$, reduces $SL$</td>
+<td>Sec. 4.3 pp. 20–21; Table 2, p. 34</td>
+</tr>
+<tr>
+<td>Capital Buffers &amp; Profitability</td>
+<td><strong>Tier 1 Cap. Ratio:</strong> $\hat{\theta}=-0.018^{***}$ ($\hat{\delta}=-0.025^{***}$, $\hat{\gamma}=+0.007^{***}$). <strong>ROE:</strong> $\hat{\theta}=-0.380^{***}$ ($\hat{\delta}=-0.079^{**}$, $\hat{\gamma}=-0.301^{***}$)</td>
+<td>Table 2; +1 pp Tier 1 $\implies -1.8\%$ $\hat{\beta}^T$</td>
+<td>Sec. 4.4 pp. 21–22; Table 2, p. 34</td>
+</tr>
+<tr>
+<td>Explanatory Power &amp; Subsamples (Robustness)</td>
+<td>Partial $R^2$ in Table 2: <strong>0.196</strong> ($\log\hat{\beta}^T$), <strong>0.492</strong> ($SL$), <strong>0.090</strong> ($IR$). In top-20% largest banks (Table 6 Model 6), most coefficients weaken except Loans/Assets ($\hat{\theta}=+0.230^{***}$ vs. $-0.059$ n.s. in bottom 80%)</td>
+<td>Table 6 Models (1)–(6)</td>
+<td>Sec. 4.5 pp. 23–24; Table 6, p. 38</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* <strong>Asset growth instability (<code>Sec. 4.5, pp. 23–24</code>):</strong> Adding bank fixed effects (Table 6 Model 3) renders <code>Growth in Total Assets</code> insignificant ($\hat{\theta}=-0.009$), showing cross-sectional vs. within-bank differences.
+* <strong>Size endogeneity vs. direct control (<code>Sec. 4.5, p. 24</code>):</strong> Replacing residualized size with raw <code>log(Total Assets)</code> (Table 6 Model 4) shrinks coefficients on non-interest income (0.448 to 0.176) and Tier 1 capital (-0.018 to -0.004), indicating part of their systemic-risk link operates through their correlation with bank size.
+* <strong>Non-directional co-movement (<code>Sec. 1, p. 5</code>):</strong> $\beta_i^T$ and $SL_i$ measure tail co-movement regardless of whether a bank <em>causes</em> systemic shocks or <em>passively suffers</em> from common exposures.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Overlapping 16-Quarter Rolling Windows &amp; Crisis Contamination:</strong> For a quarter $t$ in 2005–2007, the "4-year estimation window" spans 2005–2008 or 2006–2009—wait: Table 2 note says explanatory variables are observed "in the quarter preceding the estimation horizon" <em>(pp. 16, 34)</em>, meaning $X_{t-1}$ (e.g., 2007Q3) predicts $\hat{\beta}^T$ estimated over the <em>subsequent</em> 16 quarters (2007Q4–2011Q3)! While predictive in time, overlapping 16-quarter windows across 1991–2011 induce strong autocorrelation in residuals and mean most variation in post-2004 observations reflects the single 2008–2009 GFC episode.
+2. <strong>Pre-Crisis Equity Market Complacency vs. Post-2011 Regulation:</strong> Sample ends in 2011Q4; post-Dodd-Frank/Basel III (CCAR stress tests, GSIB surcharges, Volcker Rule, LCR/NSFR) substantially altered capital buffers and proprietary trading share, so coefficient magnitudes require out-of-sample re-estimation on 2012–2026 banks.
+3. <strong>Zero-Beta Truncation &amp; Log Linearization:</strong> Dropping $\hat{\beta}^T=0$ (1.2% of obs) is benign in Table 6 Model 2, yet assuming linear additivity in $\log \hat{\beta}^T$ imposes multiplicative separability and excludes banks with negative or zero tail linkage.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Decomposing an individual financial stock's EVT tail beta $\log \hat{\beta}_i^T$ into standalone tail-risk magnitude ($IR_i = \log(\widehat{\text{VaR}}_i/\widehat{\text{VaR}}_s)$) and systemic tail-dependence linkage ($SL_i = \frac{1}{\hat{\zeta}_s}\log\hat{\tau}_i$) separates <strong>idiosyncratic asset-quality risk</strong> from <strong>systemic crash sensitivity</strong> out-of-sample. Specifically, in U.S. banks, high balance-sheet <strong>size, non-interest/trading income, and low Tier 1 capital</strong> predict high systemic crash losses during market drawdowns via $SL_i$, whereas traditional OLS beta or standalone volatility conflates the two channels. An MVP test must preserve: (1) non-parametric EVT $\hat{\beta}_i^T$, $SL_i$, and $IR_i$ computed strictly from trailing daily equity returns, and (2) out-of-sample evaluation during subsequent market/sector crash episodes.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> Daily equity returns for U.S. publicly traded banks (<code>KBE</code> / <code>KBWB</code> / S&amp;P 500 &amp; Russell 1000 Financials constituents via CRSP/Yahoo/SEC EDGAR XBRL FR Y-9C or Compustat Bank Fundamentals) plus <code>XLF</code> or Kenneth French Financials portfolio as $R_s$, over <strong>2012-01 – 2026-10</strong> (post-sample OOS validation covering March 2020 COVID crash and March 2023 SVB/regional banking crisis).</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> Compute trailing 4-year (1,008 trading days, $k=40$) $\hat{\beta}_{it}^T, SL_{it}, IR_{it}$ and lagged quarterly Call Report / 10-Q balance-sheet ratios available as of quarter-end $t$ (with 45-day reporting lag for fundamental ratios); form cross-sectional long-short defensive/systemic baskets or predict crash returns at $t+1$ quarter start.</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Long-short equal-weighted or cap-weighted top-vs-bottom quintile of U.S. liquid banks (ADTV $&gt; \text{USD 5M}$, price $&gt; \text{USD 5}$) or sector-hedged portfolio; quarterly rebalance, 10–15 bps one-way cost, borrow fee check for small regional banks.</li>
+<li><strong>Deviations from paper:</strong> Shift from contemporaneous/forward-window explanatory panel regressions (1991–2011) to <strong>strictly trailing-window OOS crash prediction</strong> (2012–2026), testing both (a) whether trailing $SL_{it}$ and $IR_{it}$ predict actual stock drawdowns in the 2020 and 2023 banking stress events, and (b) whether the paper's balance-sheet predictors (size, non-interest share, Tier 1 capital, large/uninsured deposits) still separate $SL$ vs. $IR$ post-Basel III (especially relevant to SVB 2023!).</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> In the post-2011 U.S. banking universe (2012–2026), do trailing EVT systemic risk ($\hat{\beta}_{it}^T = \exp(SL_{it} + IR_{it})$) and its business-model predictors forecast cross-sectional bank drawdowns during severe financial-sector downturns ($R_{s,\text{qtr}} &lt; -10\%$) better than trailing OLS market beta or standalone bank VaR? ($H_0$: Rank correlation / $R^2$ of trailing $\hat{\beta}_{it}^T$ with realized crash losses $\le$ that of trailing OLS $\hat{\beta}_i$ and standalone $\widehat{\text{VaR}}_i$).</li>
+<li><strong>Market-data proxy and sample:</strong> Top 150 liquid U.S. listed banks by market cap + <code>XLF</code> as $R_s$; daily returns from <strong>2008-01 – 2026-10</strong> so trailing 4-year EVT windows start OOS in <strong>2012-01</strong>; quarterly SEC/FDIC balance-sheet fundamentals with 45-day publication lag.</li>
+<li><strong>Signal and parameter specification:</strong> Exact paper EVT estimator: 4-year trailing window ($n \approx 1{,}008$ days), $k = 40$ worst $R_s$ days, Hill $\hat{\zeta}_s$ on $k=40$, $\hat{\tau}_i(k/n)$, $\widehat{\text{VaR}}_i(k/n)/\widehat{\text{VaR}}_s(k/n)$; compare against 4-year OLS beta and 4-year realized volatility.</li>
+<li><strong>Benchmark and position rule:</strong> Two tests: (1) Cross-sectional crash regression of realized bank return during worst 5% financial-sector months/quarters (2012–2026, incl. 2020 Q1 and 2023 Q1–Q2) on lagged $\hat{\beta}^T$, $SL$, $IR$, and OLS beta; (2) Long bottom-quintile $\hat{\beta}^T$ / Short top-quintile $\hat{\beta}^T$ beta-neutral defensive bank basket.</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> Strictly trailing equity windows and 45-day lagged balance-sheet data; zero overlap between estimation window and forward crash window.</li>
+<li><strong>Costs and primary metrics:</strong> Out-of-sample crash rank IC, cross-sectional $R^2$ on crisis quarters, conditional drawdown spread (Quintile 5 minus Quintile 1 during $R_s &lt; -10\%$ quarters), and Fama-MacBeth $t$-stat.</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue:</em> Trailing $\hat{\beta}^T$ (and specifically $SL$ + $IR$ jointly) beats trailing OLS beta in predicting realized bank crash drawdowns across 2020 and 2023 stress events ($p &lt; 0.05$), and decomposing $SL$ vs. $IR$ on post-2011 fundamentals replicates the opposite-sign divergence on size/non-interest income/loans-to-assets.</li>
+<li><em>Stop / Kill:</em> If trailing 4-year $\hat{\beta}^T$ adds zero incremental predictive power over 1-year realized volatility or OLS beta in 2012–2026 crisis episodes (e.g., if 2023 regional-bank idiosyncratic runs were uncorrelated with 2019–2022 equity tail linkage).</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued for exact 1991–2011 FR Y-9C sample:</strong> Replicating the exact 1991–2011 BHC dataset requires historical CRSP + NY Fed FR Y-9C PERMCO-RSSD link tables; however, the EVT estimator (Eqs. 2.5–2.6) is trivial (~30 lines of Python) and can be verified directly on modern public bank data (2012–2026).</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence cited by authors (<code>author_reported</code>):</em> Van Oordt &amp; Zhou (2011, DNB WP 281; forthcoming <em>JFQA</em> "Systematic tail risk"), Acharya et al. (2009, 2012, MES), Adrian &amp; Brunnermeier (2011, CoVaR), Baele et al. (2014, FR Y-9C business-model definitions), Brunnermeier et al. (2012, non-interest income &amp; systemic risk), De Jonghe (2010), Hill (1975), Embrechts et al. (1997, 2000) <em>(pp. 4–10, 15, 27–32)</em>.</li>
+<li><em>Vault connections (<code>analyst_inference</code>):</em> Directly links to <a href="../papers/Cheng_Liu_Yao_v0.1.1.html">Cheng_Liu_Yao_v0.1.1.md</a> (network tail connectedness during crises), <a href="../papers/Kelly_Jiang_2013_Tail_Risk_and_Asset_Prices_v0.1.1.html">Kelly_Jiang_2013_Tail_Risk_and_Asset_Prices_v0.1.1.md</a> (power-law Hill tail risk estimation across cross-sections), <a href="../papers/Wang_2023_v0.1.1.html">Wang_2023_v0.1.1.md</a> (commonality in tail risk premia), and <a href="../papers/Das_Fasen-Hartmann_2023_Heavy_Tailed_Risks_Gaussian_Copula_v0.1.1.html">Das_Fasen-Hartmann_2023_Heavy_Tailed_Risks_Gaussian_Copula_v0.1.1.md</a> (showing why Gaussian copula models miss the non-zero tail dependence $\tau_i &gt; 0$ central to $\hat{\beta}_i^T$).</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> Across 461 U.S. BHCs (1991–2011), EVT-based systemic tail sensitivity $\log \hat{\beta}_i^T$ cleanly decomposes into orthogonal Systemic Linkage ($SL_i$) and Individual Tail Risk ($IR_i$) components, showing that bank size, trading/IB non-interest income, and lower Tier 1 capital raise systemic risk via <em>higher systemic linkage</em> despite neutral or lower standalone tail risk, whereas high loans-to-assets and NPLs raise standalone tail risk while lowering systemic linkage <em>(pp. 18–22, 33–35)</em>.</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Run a strictly trailing-window (non-overlapping) OOS test of $\hat{\beta}^T = \exp(SL + IR)$ vs. OLS beta on U.S. listed banks over 2012–2026 (including the 2020 COVID shock and 2023 regional bank crisis) to verify whether $SL$ and $IR$ retain out-of-sample crash predictive power and business-model separation post-Basel III.</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>Foundational EVT systemic-risk decomposition paper.</strong> The $\log \hat{\beta}^T = SL + IR$ identity is algebraically clean, economically insightful, and directly applicable to cross-sectional tail-beta screening across any equity or sector universe beyond banking.</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by systemic risk, EVT tail beta, MES, Hill estimator, bank business models, systemic linkage, individual tail risk.</td>
+<td>AI Draft / 2026-12-05</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture the linear tail model, MES linkage, additive $\log \hat{\beta}^T = SL + IR$ decomposition, all empirical drivers, and overlapping-window caveats.</td>
+<td>AI Draft / 2026-12-05</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>L5 defines a non-overlapping trailing-window OOS crash-prediction horse race (2012–2026) comparing $\hat{\beta}^T$ vs. OLS beta and VaR.</td>
+<td>AI Draft / 2026-12-05</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>pass</td>
+<td>Every coefficient, standard error significance, sample size (11,597 / 461), and formula verified against DNB WP 442 text and Tables 1–6 (pp. 1–38).</td>
+<td>AI Draft / 2026-12-05</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<p><strong>Source Drive ID / version:</strong> Local sync <code>Systemic risk and bank business models.pdf 的副本.pdf</code> -&gt; archived as <code>van Oordt and Zhou (2014) - Systemic Risk and Bank Business Models.pdf</code> (41 pp., DNB Working Paper No. 442, Oct 2014)<br />
+<strong>Schema version:</strong> 0.1.1<br />
+<strong>Changes / reviewer:</strong> Initial v0.1.1 draft created on 2026-12-05 (<code>pending_review</code>).</p>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-05 18:06 UTC+8</footer>
+</body>
+</html>

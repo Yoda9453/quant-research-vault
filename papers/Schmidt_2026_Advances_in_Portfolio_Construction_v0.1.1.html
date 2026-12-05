@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advances in Portfolio Construction — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Dr. Sebastian Schmidt</div><div class="meta-item"><strong>Date</strong>2026-11</div><div class="meta-item"><strong>Primary Topic</strong>Portfolio Construction &amp; Execution</div><div class="meta-item"><strong>Role</strong>portfolio_construction</div><div class="meta-item"><strong>Horizon</strong>daily_rebalance_multiweek_hold</div><div class="meta-item"><strong>Universe</strong>Global multi-asset futures (50, 150, and 301 instruments across 7 asset classes)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-pass" title="q4_traceability: pass">Q4: pass</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">MIQCP</span><span class="tag">SCIP Solver</span><span class="tag">Greedy Rounding</span><span class="tag">Covariance Shrinkage</span><span class="tag">Tracking Variance</span><span class="tag">Rolling Constraints</span><span class="tag">Numerical Reproducibility</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="advances-in-portfolio-construction">Advances in Portfolio Construction</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> How should a systematic futures portfolio convert continuous, unrounded target contract positions (e.g., 0.03 crude oil contracts) into executable whole-contract orders across 50–301 instruments at realistic capital levels (USD 100k–USD 1M) without losing diversification, inflating turnover costs, or introducing unintended exposures? <em>(pp. 3–6)</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> Formulating daily portfolio construction as a mixed-integer quadratically constrained program (MIQCP) solved via SCIP—minimizing shrunk covariance-weighted tracking variance plus a linear transaction-cost penalty, subject to directional sign locks, zero-floored correlations, PSD repair, position limits, an 8-candidate iterative joint search, and a 1- and 2-contract numerical polishing step—beats Rob Carver's production greedy algorithm across <strong>9 out of 9</strong> backtest experiments (3 portfolio sizes × 3 capital levels, 1975–Oct 2026) <em>(pp. 10–15)</em>. SCIP delivers lower predicted annualized tracking error in <strong>9/9</strong> experiments, lower annualized transaction costs in <strong>8/9</strong> experiments (up to <strong>+0.49 pp</strong> cost savings in the 301-instrument USD 500k case, with only <strong>-0.06 pp</strong> higher cost in Small USD 100k), and <strong>less after-cost Sharpe loss</strong> relative to the unrounded benchmark in <strong>9/9</strong> experiments (e.g., losing only <strong>0.00–0.03</strong> Sharpe at USD 500k–1M vs. <strong>0.05–0.09</strong> for Greedy, and <strong>0.22</strong> vs. <strong>0.35</strong> in Large USD 100k) <em>(Sec. 06, Figs. 4–6, pp. 13–15)</em>.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> While the empirical backtest spans ~51 years (1975–2026) and uses realistic IB/Databento spread estimates, the paper omits exact solver-parameter tables (e.g., exact position-limit formulas, exact <code>capital</code> scaling under the 25% volatility target vs. USD 100k/500k/1M experiments, and exact burn-in/liquidity filter rules referenced in an external security-master note) <em>(Appendix A, p. 17)</em>. In addition, the reported Sharpe ratio uses $r_f = 0\%$ without compounding <em>(Appendix A, p. 17)</em>, and the greedy baseline serves as the sole comparator rather than testing alternative integer-rounding heuristics (e.g., continuous QP relaxation + randomized/branch-and-bound rounding).</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Naive contract rounding fails catastrophically for small/medium accounts trading broad futures universes—the author estimates ~USD 500M would be needed for a 301-instrument portfolio's most capital-intensive contract to reach at least 4 contracts under naive rounding, whereas rounding at USD 100k–1M zeroes out almost every position <em>(pp. 3–4)</em>. Because futures across an asset class (and across full/mini/micro variants) are strongly correlated, portfolio construction should evaluate the tracking error of the <em>entire portfolio</em> jointly rather than rounding instrument-by-instrument <em>(Sec. 02, p. 6)</em>. Unlike Carver's greedy algorithm—which adds one contract at a time without backtracking and applies a no-trade buffer only post-hoc—joint mixed-integer optimization evaluates interacting multi-contract substitutions simultaneously while charging every trade its one-way spread and commission upfront <em>(Secs. 04–05, pp. 10–12)</em>.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> Two engineering safeguards carry as much practical value as the MIQCP formulation itself:
+1. <strong>Zero-flooring negative correlations (<code>p. 8</code>)</strong>: Without flooring negative correlations at zero, a tracking-error optimizer can artificially pair positive errors in negatively correlated markets to "hedge" tracking error on paper, creating basis risk that breaks down in crises.
+2. <strong>Iterative 8-instrument active-set + 2-contract polish (<code>pp. 12–13</code>)</strong>: Full-universe MIQCP proofs can take up to 10 minutes per day (unusable over 12,000+ backtest days). Restricting each pass to the top 8 instruments ranked by 1-contract objective improvement cuts runtime to milliseconds, while a deterministic 1- and 2-contract neighborhood polish eliminates cross-CPU floating-point tie-breaking divergence that would otherwise compound in a path-dependent backtest.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Upstream Signal &amp; Target Weights (Sec. 01–02, pp. 4–6):</strong>
+  * Back-adjusted continuous futures histories (Norgate Data + CSI) generate bounded signals in $[-20, +20]$ ($+10$ normal long, $+20$ strong long), combined across divergent and convergent strategy ensembles <em>(p. 4; Appendix A, p. 17)</em>.
+  * Target portfolio weight for instrument $i$ given unrounded target contracts $n_i^\star$ and EOD FX-converted USD price:
+    $$w_i^\star = \frac{n_i^\star \times \text{multiplier}_i \times \text{price}_i}{\text{capital}}$$
+    <em>(Sec. 02, pp. 5–6; Appendix A, p. 17)</em>
+* <strong>Tracking Error &amp; Tracking Variance (Sec. 02 &amp; 05, pp. 6, 11):</strong>
+  * Let $\epsilon = w - w^\star$ be the weight tracking error vector of whole-contract weights $w$ vs. target weights $w^\star$.
+  * Annualized tracking error is $\epsilon_P = \sqrt{\epsilon^\top \Sigma \epsilon}$, squared for convexity in SCIP to tracking variance:
+    $$\epsilon_P^2 = \epsilon^\top \Sigma \epsilon$$
+    <em>(Sec. 02, p. 6; Sec. 05, p. 11)</em>
+* <strong>Covariance Estimation, Flooring &amp; Shrinkage (pp. 7–8, 11–12):</strong>
+  * Volatilities $\sigma_i$: blend of short-term exponentially decayed (~1 month daily) and long-term (up to 10 years daily) components <em>(p. 7)</em>.
+  * Correlations $R$: estimated over ~252 trading days (1 year of daily returns) <em>(pp. 7, 11)</em>.
+  * Negative correlations floored at zero to prevent unintended cross-hedges <em>(p. 8)</em>.
+  * Uniform shrinkage halfway toward identity matrix before scaling by volatilities:
+    $$R_{\text{shrunk}} = 0.5 R + 0.5 I, \qquad \Sigma_{ij} = \sigma_i \sigma_j (R_{\text{shrunk}})_{ij}$$
+    <em>(pp. 7, 11)</em>
+  * Daily PSD check: if minimum eigenvalue of $\Sigma$ is materially negative (occurring 1–2 times/year from flooring/missing data), apply the smallest additional uniform shrinkage toward $I$ needed to restore PSD while preserving individual variances <em>(p. 12)</em>.
+* <strong>MIQCP Objective &amp; Constraints (Sec. 05, pp. 11–12):</strong>
+  $$\min_{n \in \mathbb{Z}^N} \quad \epsilon^\top \Sigma \epsilon + \lambda \sum_{i=1}^{N} c_i |\Delta n_i|$$
+  where $\Delta n_i = n_i - n_{i,t-1}$ is the integer contract trade, $c_i$ is the estimated one-way spread + commission per contract as a fraction of capital (from IB and Databento quotes), and $\lambda = 1$ in all reported experiments <em>(pp. 11–12, 17)</em>.
+  * <strong>Operational constraints:</strong>
+    1. <em>Directional safeguard:</em> $n_i \ge 0$ if $n_i^\star &gt; 0$, $n_i \le 0$ if $n_i^\star &lt; 0$, $n_i = 0$ if $n_i^\star = 0$ <em>(pp. 7–8)</em>.
+    2. <em>Position limits:</em> cap concentration in cheap/granular contracts and enforce leverage limits <em>(pp. 8, 12)</em>.
+    3. <em>Roll handling:</em> on a roll day, set expiring contract limit to $0$, forcing exit without mandating automatic re-entry in the same underlying if another instrument tracks better <em>(p. 9)</em>.
+* <strong>Tractability &amp; Reproducibility Routine (pp. 12–13):</strong>
+  1. Rank all instruments by best single-contract objective reduction; pass top <strong>8</strong> candidates to SCIP (v10.0) to optimize jointly; re-rank iteratively across passes until convergence (runs in milliseconds) <em>(p. 12)</em>.
+  2. <em>Polishing step:</em> exhaustively check every feasible 1-contract move and every simultaneous 2-contract move to break near-ties deterministically across Apple Silicon (macOS), AMD, and Intel (Windows/Unix) CPUs <em>(p. 13)</em>.
+* <strong>Baseline Benchmark (Sec. 04, p. 10):</strong> Carver's dynamic greedy optimizer starting from 0 contracts, iteratively adding the best 1-contract move using the same objective, followed by a post-search no-trade buffer.
+* <strong>Experimental Grid (Sec. 06, pp. 13–15, Appendix C p. 19):</strong>
+  * 3 universes: <strong>Small</strong> (50 liquid institutional futures, start June 2, 1975), <strong>Medium</strong> (150 futures across Agriculture, Energy, Equity, FX, Metals, Rates, Volatility, start March 18, 1975), <strong>Large</strong> (301 futures, start March 18, 1975); all end October 1, 2026 <em>(p. 13, Fig. 6 p. 15, Appendix C p. 19)</em>.
+  * 3 capital levels: <strong>USD 100,000</strong>, <strong>USD 500,000</strong>, <strong>USD 1,000,000</strong>; 25% annualized volatility target, non-compounded, $r_f = 0\%$ <em>(p. 13, Appendix A p. 17)</em>.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unrounded benchmark Sharpe ($r_f=0\%$, non-compounded)</td>
+<td>Small: <strong>1.50</strong>; Medium: <strong>1.64</strong>; Large: <strong>1.68</strong></td>
+<td>Blend of divergent &amp; convergent strategies; 1975–Oct 1, 2026</td>
+<td>Sec. 06, Fig. 6 note, p. 15</td>
+</tr>
+<tr>
+<td>Tracking error across 9 experiments (SCIP vs. Greedy)</td>
+<td>SCIP beats Greedy in <strong>9 / 9</strong> experiments (approx. ~2.8–9.4% SCIP vs. ~3.7–9.7% Greedy; largest drop from USD 100k to USD 500k)</td>
+<td>Small (50), Medium (150), Large (301) × USD 100k / 500k / 1M</td>
+<td>Sec. 06, Fig. 4, p. 14</td>
+</tr>
+<tr>
+<td>Annualized cost advantage (Greedy minus SCIP, pp) — Small (50)</td>
+<td><strong>+0.14 pp</strong> (USD 1M), <strong>+0.14 pp</strong> (USD 500k), <strong>-0.06 pp</strong> (USD 100k)</td>
+<td>Positive = SCIP incurs lower spread + commission + roll costs</td>
+<td>Sec. 06, Fig. 5, p. 14</td>
+</tr>
+<tr>
+<td>Annualized cost advantage (Greedy minus SCIP, pp) — Medium (150)</td>
+<td><strong>+0.35 pp</strong> (USD 1M), <strong>+0.39 pp</strong> (USD 500k), <strong>+0.04 pp</strong> (USD 100k)</td>
+<td>SCIP beats Greedy in 8/9 total experiments</td>
+<td>Sec. 06, Fig. 5, p. 14</td>
+</tr>
+<tr>
+<td>Annualized cost advantage (Greedy minus SCIP, pp) — Large (301)</td>
+<td><strong>+0.46 pp</strong> (USD 1M), <strong>+0.49 pp</strong> (USD 500k), <strong>+0.07 pp</strong> (USD 100k)</td>
+<td>Peak cost saving in Large USD 500k (~0.5 pp headline)</td>
+<td>Sec. 03 p. 3; Fig. 5, p. 14</td>
+</tr>
+<tr>
+<td>After-cost Sharpe loss vs. unrounded — Small (50)</td>
+<td><strong>0.02</strong> vs. 0.05 (USD 1M); <strong>0.04</strong> vs. 0.09 (USD 500k); <strong>0.07</strong> vs. 0.12 (USD 100k)</td>
+<td>SCIP vs. Greedy (vs. 1.50 unrounded benchmark)</td>
+<td>Sec. 06, Fig. 6, p. 15</td>
+</tr>
+<tr>
+<td>After-cost Sharpe loss vs. unrounded — Medium (150)</td>
+<td><strong>0.01</strong> vs. 0.09 (USD 1M); <strong>0.00</strong> vs. 0.05 (USD 500k); <strong>0.20</strong> vs. 0.30 (USD 100k)</td>
+<td>SCIP vs. Greedy (vs. 1.64 unrounded benchmark)</td>
+<td>Sec. 06, Fig. 6, p. 15</td>
+</tr>
+<tr>
+<td>After-cost Sharpe loss vs. unrounded — Large (301)</td>
+<td><strong>0.03</strong> vs. 0.09 (USD 1M); <strong>0.01</strong> vs. 0.08 (USD 500k); <strong>0.22</strong> vs. 0.35 (USD 100k)</td>
+<td>SCIP vs. Greedy (vs. 1.68 unrounded benchmark); +0.06 avg headline</td>
+<td>Sec. 03 p. 3; Fig. 6, p. 15</td>
+</tr>
+<tr>
+<td>Cross-architecture numerical reproducibility</td>
+<td>Eliminated observed backtest divergence across Apple Silicon, AMD, and Intel (macOS, Windows, Unix)</td>
+<td>Post-SCIP 1- and 2-contract exhaustive polish</td>
+<td>Sec. 05, p. 13</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* <strong>Hypothetical backtest vs. live execution (<code>Appendix B, p. 18</code>):</strong> Cannot fully capture market impact, funding, capacity constraints, or changing market structure; effective samples vary by instrument inception and liquidity filters.
+* <strong>Single-period myopic objective (<code>Sec. 07, p. 16</code>):</strong> Current formulation ignores signal persistence across future days, does not explicitly optimize upcoming contract rolls as calendar spreads, and applies uniform 50% correlation shrinkage rather than structured shrinkage preserving near-unit correlations between full/mini/micro contracts.
+* <strong>Greedy active-set approximation (<code>Sec. 05, p. 12</code>):</strong> Optimizing 8 instruments per pass proves local subproblem optimality rather than full-portfolio global optimality (which took up to 10 min/day).</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Unreported Hyperparameters &amp; Constraints:</strong> Exact position-limit formulas, exact <code>capital</code> vs. leverage limits, exact no-trade buffer size in the Greedy baseline, and exact volatility decay half-lives are described qualitatively rather than parameterized, creating implementation degrees of freedom.
+2. <strong>Sensitivity to $\lambda$:</strong> The paper fixes $\lambda = 1$ across all 9 experiments without showing a Pareto frontier over $\lambda \in [0.1, 10]$; at USD 100k, where contract indivisibility is severe, optimal $\lambda$ may differ from USD 1M.
+3. <strong>Uniform Shrinkage vs. Mini/Micro Substitutability:</strong> Shrinking off-diagonal correlations by 50% toward $I$ shrinks <code>SP500</code>–<code>SP500_micro</code> from ~0.99 to ~0.495, artificially penalizing substitution between full and micro contracts on the same underlying! As the author notes in Sec. 07, structured/block shrinkage is likely strictly superior for multi-tier contract universes.
+4. <strong>Single-Day EOD Fill Assumption:</strong> Backtest uses end-of-day prices and IB/Databento spread estimates applied uniformly over 1975–2026 (including pre-electronic-trading eras where spreads and minimum tick sizes were much larger and micro contracts did not exist).</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Converting continuous risk-parity/trend target weights $w_t^\star$ into integer contract counts $n_t$ by jointly minimizing shrunk covariance tracking variance plus linear per-contract transaction costs ($\epsilon_t^\top \Sigma_t \epsilon_t + \lambda \sum_i c_i |\Delta n_{i,t}|$) under sign locks and zero-floored correlations delivers lower tracking error, lower turnover cost, and higher net Sharpe than sequential 1-contract greedy construction or naive rounding. The simplified test must preserve: (1) integer lot constraints, (2) covariance-weighted error across correlated ETFs/futures, (3) linear round-trip cost penalty inside the objective, and (4) directional sign lock.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<ul>
+<li><strong>Available data and instruments:</strong> Daily futures or liquid multi-asset ETF/micro-futures universe (e.g., 20–40 CME/ICE futures or micro futures—<code>MES</code>, <code>MNQ</code>, <code>M2K</code>, <code>MCL</code>, <code>MGC</code>, <code>ZN</code>, <code>ZB</code>, <code>6E</code>, <code>6J</code>, <code>ZC</code>, <code>ZS</code>—or high-price-per-share ETFs like <code>SPY</code>, <code>QQQ</code>, <code>TLT</code>, <code>GLD</code>, <code>USO</code>, <code>DBA</code>, <code>EEM</code> at small account sizes USD 25k–USD 100k where integer share/contract granularity binds).</li>
+<li><strong>Signal timestamp and first eligible trade:</strong> Compute continuous target weights $w_t^\star$ and covariance $\Sigma_t$ using close-of-day $t$ prices/returns; solve MIQCP (<code>scipy.optimize.milp</code> / <code>cvxpy</code> + <code>HIGHS</code> or <code>PySCIPOpt</code>) prior to market open $t+1$; execute integer orders $\Delta n_t$ at $t+1$ open or MOC with realistic half-spread + commission $c_i$.</li>
+<li><strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Enforce sign lock ($\text{sign}(n_i) \in \{0, \text{sign}(n_i^\star)\}$), per-instrument notional cap (e.g., $\le 2\times |w_i^\star|$ or max margin cap), gross leverage cap, and transaction cost $c_i$ calibrated to actual tick/spread + IBKR commission per contract.</li>
+<li><strong>Deviations from paper:</strong> Use open-source <code>HiGHS</code> or <code>SCIP</code> on the full 20–40 instrument vector directly (fast enough without needing the 8-candidate active-set loop) and test structured shrinkage (preserving high within-underlying correlation if trading full+micro pairs) vs. uniform $0.5 R + 0.5 I$.</li>
+</ul>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<ul>
+<li><strong>Question and null:</strong> For a 25-instrument multi-asset trend-following futures portfolio at USD 100k and USD 500k capital, does MIQCP portfolio construction ($\epsilon^\top \Sigma \epsilon + \lambda \sum c_i |\Delta n_i|$) outperform both (a) naive rounding and (b) Carver's Greedy optimizer on out-of-sample net Sharpe and annualized tracking error? ($H_0: \text{Sharpe}_{\text{MIQCP}} \le \max(\text{Sharpe}_{\text{Greedy}}, \text{Sharpe}_{\text{Naive}})$).</li>
+<li><strong>Market-data proxy and sample:</strong> Daily continuous futures (or liquid ETFs with artificial USD 10k–USD 50k lot-size friction) over <strong>2005-01 – 2026-10</strong>; rolling 252-day correlation (zero-floored, 50% shrunk, eigenvalue-repaired) and 20/252-day blended EWMA volatility.</li>
+<li><strong>Signal and parameter specification:</strong> Standard multi-horizon EMA crossover + volatility-targeted continuous weights (unrounded benchmark); test $\lambda \in \{0.5, 1.0, 2.0\}$ on a pre-2015 calibration split, then fix $\lambda$ out-of-sample on <strong>2015-01 – 2026-10</strong>.</li>
+<li><strong>Benchmark and position rule:</strong> Compare Unrounded ideal vs. Naive rounding vs. Carver Greedy (starting from 0) vs. MIQCP (warm-started / direct objective from $n_{t-1}$).</li>
+<li><strong>OOS / look-ahead controls / execution:</strong> Covariance and signal strictly $\le t$; trade execution at $t+1$; no tuning of $\lambda$ on 2015–2026 OOS period.</li>
+<li><strong>Costs and primary metrics:</strong> Realistic tick + slippage + commission per contract; Net Sharpe (excess of T-bill and $r_f=0$), Annualized Tracking Error ($\text{std}(r_{\text{int}} - r^\star)$), Annualized Cost (bps), Turnover, and Max Drawdown.</li>
+<li><strong>Robustness and predeclared continuation/failure criteria:</strong></li>
+<li><em>Continue:</em> MIQCP beats Greedy on both net Sharpe and tracking error in OOS (2015–2026) at both USD 100k and USD 500k, with solver runtime $&lt; 0.5$ s/day.</li>
+<li><em>Stop / Kill:</em> If MIQCP fails to beat Greedy net of costs by $\ge 0.02$ Sharpe or exhibits instability/infeasibility on roll days compared to Greedy.</li>
+</ul>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued:</strong> Original Norgate/CSI + IB/Databento security master is proprietary, and exact Carver greedy buffer / position limit formulas are not printed verbatim; reduced-form MVE on public ETFs or Yahoo/Quandl continuous futures captures the exact integer optimization mechanism.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<ul>
+<li><strong>Related papers / projects:</strong></li>
+<li><em>Evidence cited by author (<code>author_reported</code>):</em> Rob Carver (<em>Advanced Futures Trading Strategies</em>, 2023; <em>Mr Greedy</em> blog, 2021), Bertsimas et al. (1999, GMO MIP construction), Boyd et al. (2024, Markowitz at 70), Lobo et al. (2007, linear + fixed transaction costs), Valle (2025), Mutunge &amp; Haugland (2018), Ledoit &amp; Wolf (2004), SCIP 10.0 (Hojny et al., 2025) <em>(pp. 5, 9–11)</em>.</li>
+<li><em>Vault connections (<code>analyst_inference</code>):</em> Directly complements trend-following sizing &amp; execution papers in <code>02_Wiki/Papers/</code>—notably <a href="../papers/Clenow_2023_Trend_Following_Portfolio_Risk_v0.1.html">Clenow_2023_Trend_Following_Portfolio_Risk_v0.1.md</a> (diversified managed futures sizing), <a href="../papers/Strub_Trade_Sizing_Tail_Risk_Control_v0.1.1.html">Strub_Trade_Sizing_Tail_Risk_Control_v0.1.1.md</a>, and <code>Forecast-to-Fill</code> (<code>Singha et al. 2025</code>, gold futures capacity/execution)—by providing the concrete integer-lot execution layer between theoretical signal weights and live broker orders.</li>
+</ul>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<ul>
+<li><strong>Source-backed claim (<code>author_reported</code>):</strong> Across 50-, 150-, and 301-instrument futures portfolios from 1975 to Oct 2026 at USD 100k–1M capital, a SCIP-based MIQCP minimizing shrunk covariance-weighted tracking variance plus linear trading costs (with sign locks, zero-floored correlations, 8-candidate iterative search, and 1–2 contract polishing) achieves lower tracking error in 9/9 cases, lower trading costs in 8/9 cases (up to 0.49 pp/yr), and lower after-cost Sharpe loss in 9/9 cases compared to Carver's greedy algorithm <em>(pp. 11–15)</em>.</li>
+<li><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Implement a Python <code>HiGHS</code>/<code>SCIP</code> MIQCP vs. Carver Greedy horse race on a 25-instrument multi-asset futures/ETF trend portfolio (2015–2026 OOS) and compare uniform 50% correlation shrinkage against block-structured shrinkage across full/micro contract pairs.</li>
+<li><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>High-value production engineering &amp; portfolio construction reference.</strong> Immediately actionable for bridging continuous multi-asset quant models to small/medium real-money accounts, with clear testable extensions (structured correlation shrinkage and $\lambda$ sensitivity).</li>
+</ul>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Tagged by portfolio construction, MIQCP, SCIP, greedy rounding, systematic futures, tracking variance, covariance shrinkage.</td>
+<td>AI Draft / 2026-12-05</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture the full Hilbert-vs-Murphy mathematical formulation, practical safeguards (PSD repair, zero-flooring, 8-asset active set, 2-contract polish), and all 9 experimental results.</td>
+<td>AI Draft / 2026-12-05</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>L5 specifies observable futures/ETF inputs, close-to-open timing, linear cost objective, OOS 2015–2026 test against Greedy &amp; Naive rounding, and kill criteria.</td>
+<td>AI Draft / 2026-12-05</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>pass</td>
+<td>Equations, sample periods, benchmark Sharpes, and exact Figure 4–6 numerical values verified from PDF text and rendered page images (pp. 14–15).</td>
+<td>AI Draft / 2026-12-05</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<p><strong>Source Drive ID / version:</strong> Local sync <code>hm-paper-06-portfolio-construction-6b06d38a6c1009af12f11444592df33c1529ea2dbf71af73ac00ff0ab650c8e0.pdf</code> -&gt; archived as <code>Schmidt (2026) - Advances in Portfolio Construction.pdf</code> (19 pp., Handelsmeisterei Issue 06, Nov 2026)<br />
+<strong>Schema version:</strong> 0.1.1<br />
+<strong>Changes / reviewer:</strong> Initial v0.1.1 draft created on 2026-12-05 (<code>pending_review</code>).</p>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-05 18:06 UTC+8</footer>
+</body>
+</html>
