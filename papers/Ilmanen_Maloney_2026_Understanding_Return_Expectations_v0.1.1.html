@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Understanding Return Expectations — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Antti Ilmanen, Thomas Maloney</div><div class="meta-item"><strong>Date</strong>2026-04</div><div class="meta-item"><strong>Primary Topic</strong>Capital Market Assumptions &amp; Expected Returns</div><div class="meta-item"><strong>Role</strong>strategic_asset_allocation_and_cma_framework</div><div class="meta-item"><strong>Horizon</strong>multi_year_3_to_10_years</div><div class="meta-item"><strong>Universe</strong>Global Equities (US vs. Non-US Developed), US &amp; Global Government Bonds, Diversifying Liquid Alternatives (Trend, EMN, Macro), Private Equity, Cross-Asset Carry</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-pass" title="q4_traceability: pass">Q4: pass</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Return Decomposition (Yield + Growth + Repricing)</span><span class="tag">CAEY / DDM Forecasting</span><span class="tag">Survey-Based Expectations Analysis</span><span class="tag">Cross-Asset Carry Analysis</span><span class="tag">Term-Structure Yield Decomposition</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="understanding-return-expectations">Understanding Return Expectations</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> How do investors actually form multi-year return expectations across equities, bonds, and alternatives, how do survey-based "subjective" expectations diverge from yield/valuation-based "objective" expected returns, and what does this mean for asset allocation amid mid-2020s extreme US equity valuations? <em>(Ch. 1, pp. 1–12; Ch. 11, pp. 106–114)</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong>
+1. <strong>Objective vs. subjective expectations diverge sharply in equities (Ch. 1, 6, 7, Exhibits 1.1–1.2, 6.5, 7.1, pp. 1–11, 53–77):</strong> Over 1871–2025, starting US equity yield ($1/\text{CAPE}$, i.e., CAEY) correlates positively ($+0.51$) with next-10-year real S&amp;P 500 returns (and CAPE correlates $-0.49$, $R^2=24\%$), whereas the 3-to-10-year "rearview mirror" (past 10-year real return) predicts with the <strong>wrong sign</strong> ($-0.37$, and past 10-year EPS growth correlates $-0.21$ with next-10-year return and $-0.28$ with next-10-year EPS growth; <em>Exhibit 6.5, p. 60</em>). Yet individual investor surveys (UBS/Gallup, corr. $+0.66$ with trailing 12m return; Natixis 2023 US retail expecting <strong>15.6% real</strong> p.a., 12.6% in 2025) and equity analysts' 3–5 yr I/B/E/S EPS growth forecasts (averaging <strong>12.8%</strong>, corr. $+0.8$ with CAPE, $-0.5$ with next-10-year realized EPS growth; <em>Exhibit 4.3, p. 41; Ch. 6 App., p. 63</em>) are strongly procyclical and extrapolative—peaking at market tops (2000, 2021, 2025) and troughing in 2009—whereas institutional CMAs (Dahlquist–Ibert 2026; Horizon Actuarial 2025) co-move countercyclically with objective CAEY (<em>Exhibit 1.4, p. 10; Exhibit 7.1, p. 70</em>).
+2. <strong>US vs. Non-US equity exceptionalism is mostly valuation expansion (Ch. 2 &amp; 5, Exhibits 2.4, 5.2, 5.4, pp. 13–21, 44–52):</strong> US equities outperformed non-US developed equities by $3.5\%\text{--}4.0\%$/yr (hedged MSCI) over 1991–2025 and 2011–2025, pushing US weight in MSCI World to <strong>72%</strong> (63% in MSCI ACWI) and US relative CAPE to <strong>~2x non-US CAPE</strong> (up from $&lt;0.5\times$ in 1990). Decomposition shows most of the 35-year gap came from relative CAPE expansion ($+2.6\%$/yr hedged 1991–2025; $+3.7\%$/yr DMS unhedged) alongside a real EPS growth differential of $+1.4\%$/yr (vs. $\sim 1\%$/yr century-long edge). Based on Dec 2025 AQR CMAs ($3.9\%$ US vs. $5.7\%$ hedged non-US real return), US equities require a <strong>$2.0\%$/yr perpetual growth edge</strong> just to match non-US returns with zero valuation mean reversion (<em>p. 20–21</em>). Similarly, S&amp;P 500 1926–2025 real return of $7.3\%$ decomposes into $3.6\%$ dividend yield, $2.2\%$ real EPS growth, and $1.3\%$/yr CAPE expansion ($11.2 \to 39.4$; <em>Exhibit 5.2, p. 47</em>), while 1982–2025 ($9.5\%$) and 2016–2025 ($11.1\%$) relied on $+4.2\%$/yr repricing and one-off tax/rate tailwinds (nonfinancial EBIT real growth remained near $2.1\%$ in 1989–2024; <em>Exhibit 5.4, p. 50</em>).
+3. <strong>Why bond investors are contrarian while equity investors extrapolate (Ch. 3, 8, 9, Exhibits 3.1, 3.4, 8.1, 9.3, pp. 22–32, 79–95):</strong> Contrary to historical decadal return autocorrelations (equities $-0.31$ nominal / $-0.48$ real since 1900; bonds $+0.57$ nominal / $+0.24$ real; <em>Exhibit 3.4, p. 28</em>), bond investors and economists consistently expect <strong>mean-reverting interest rates</strong> (yield curve slope correlates $-0.7$ with 3m rate minus 10y rolling mean; <em>Exhibit 9.3, p. 91</em>), whereas equity investors extrapolate returns/growth. The authors attribute this to <strong>information salience</strong>: bonds are quoted in forward-looking yields, while equities are quoted in prices and realized returns (<em>pp. 22–23, 28, 93</em>). Decomposing the Dec 2025 10-year Treasury yield ($4.16\%$) via surveys yields $2.36\%$ expected inflation, $0.86\%$ expected real short rate, and <strong>$0.94\%$ bond risk premium</strong> (up from negative BRP in 2010s/2021; <em>Exhibit 8.1, p. 80</em>), and recent rational-learning models (Farmer et al. 2024) show persistent bond-rate forecast errors during the 1981–2021 disinflation reflected slow Bayesian learning of structural shifts rather than irrationality.
+4. <strong>Diversifying alternatives &amp; cross-asset carry suffer from rearview-mirror neglect (Ch. 10 &amp; 11, Exhibits 10.2–10.5, 11.1–11.3, pp. 96–114):</strong> Liquid diversifiers (HFR Equity Market Neutral + Macro combo achieved $0.80$ Sharpe vs. $0.59$ S&amp;P 500 over 1994–2025 with $0.36$ equity correlation; SG Trend protected 60/40 in 2000–02, 2008, 2022) and cross-market carry strategies disappointed in the 2010s, causing rearview-mirror allocators to underweight liquid diversifiers while crowding into private equity (despite PE outperformance over Russell 3000 concentrating mainly in 2000–2008; <em>Ch. 10 App. A, p. 104</em>). However, cross-market carry efficacy weakened post-GFC (<em>Exhibit 11.2, p. 110</em>), and yield-curve return predictability weakened in 2021–2023 (<em>Exhibit 11.1, p. 109</em>).</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> This is a <strong>synthesis monograph</strong> summarizing AQR research and academic literature rather than introducing a new statistical estimator; most empirical charts are descriptive/in-sample correlations over overlapping 10-year windows (yielding only ~14–20 effective independent observations since 1871; <em>p. 58</em>). Forward-looking CAEY/yield models suffered a decade-long underperformance error in US equities during 2011–2025 when CAPE expanded from ~20 to ~39 (<em>pp. 38–39, 58–59</em>), and the authors acknowledge that structural shifts (e.g., AI productivity, buyback-driven payout shifts) create deep parameter uncertainty around long-run valuation anchors (<em>pp. 43, 61–62</em>).</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Investors routinely conflate two fundamentally different meanings of "expected return" in the discounted cash flow identity $P = \frac{\text{Expected Cash Flows}}{\text{Required Discount Rate}}$, or $E(R) \approx Y + G + E(\Delta V)$ <em>(Eq. 1.1, p. 8; Ch. 6, p. 53)</em>. Academics and CMA providers define objective expected returns as the <strong>discount rate in the denominator</strong> (required risk premia, observable inversely via starting yields/CAEY). In contrast, rearview-mirror investors and equity analysts anchor on the <strong>cash-flow numerator</strong>—confusing "good companies / strong past growth" with high prospective returns without recognizing that past strength has already been priced into high valuations <em>(Ch. 1, pp. 2, 8; Ch. 7, pp. 68, 76, citing Andre et al. 2024 &amp; Bordalo et al. 2019 diagnostic expectations)</em>. Furthermore, <strong>salience</strong> explains why bonds and stocks trigger opposite biases: because bonds are quoted in yields, investors naturally think forward and expect rate mean reversion; because equities are quoted in prices and 3–10 year trailing returns, investors over-weight the 3–10 year reversal horizon while under-weighting 1-year momentum and multi-decade base rates (<em>Ch. 3, pp. 22–28; Exhibit 11.3, p. 114</em>).</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong>
+1. <strong>Why 3–10 year rearview mirrors are "acting like momentum investors at reversal horizons":</strong> Empirical asset returns exhibit continuation at 1–12 month horizons (underreaction) and reversal at 3–10 year horizons (overextrapolation/mean reversion), yet human performance evaluation cycles (3–5 year manager/asset-class reviews) maximize capital allocation precisely at the 3–10 year peak of overvaluation—buying US equities and private equity after 4%+/yr repricing windfalls while abandoning liquid diversifiers after fallow decades.
+2. <strong>Separating structural change from valuation bubbles is unresolved ex ante:</strong> When real riskless TIPS yields rose from $-1\%$ (2021) to $+2\%$ (2024) without compressing US equity CAPE (~high 30s; <em>p. 62</em>), the equity–bond premium compressed dramatically (<em>Exhibit 3.6, p. 31</em>). Whether AI-driven growth validates that compression or proves to be another 2000-style overextrapolation cannot be settled statistically in real time—making diversification/overlays (portable alpha, trend, neutral multi-factor) preferable to aggressive binary market-timing bets (<em>Ch. 10, pp. 102–103</em>).</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Datasets &amp; Horizons (various chapters through Dec 2025):</strong>
+  * <em>US Equities long run:</em> Robert Shiller S&amp;P 500 &amp; predecessor dataset (Jan 1871–Dec 2025), supplemented by McQuarrie (2024a) for 1800–1899; I/B/E/S &amp; Credit Suisse bottom-up 3–5 yr EPS growth forecasts (1985–2025, S&amp;P 500 to 2009 / Russell 1000 after); Hillenbrand–McCarthy (2024) street EPS; Smolyansky (2023) nonfinancial EBIT; FRED corporate profits &amp; GDP.
+  * <em>Global Equities:</em> MSCI USA vs. MSCI World ex-USA (hedged, 1980–2025; non-US CAPE across 8 largest EAFE/DM markets); Dimson–Marsh–Staunton (DMS 2026) 89-country unhedged returns (1900–2025).
+  * <em>Surveys:</em> UBS/Gallup (1996–2011 via Greenwood–Shleifer 2014 &amp; McCarthy–Hillenbrand 2025), Duke/Richmond Fed Graham–Harvey CFO survey (2000–2019/2025), Blue Chip &amp; Consensus Economics 10-yr inflation and T-bill surveys (1983–2025), Philadelphia Fed SPF, Horizon Actuarial (2025, ~40 CMA providers), Dahlquist–Ibert (2026) institutional CMAs, Natixis (2025), Vanguard (2025).
+  * <em>Alternatives &amp; Carry:</em> HFR Equity Market Neutral &amp; Macro indices (1994–2025), SG Trend Index (2000–2025), Cambridge Associates US PE Index (1986–2025), AQR cross-market carry indices (equities $DY - r$, bonds curve slope, FX $r_{\text{foreign}}-r_{\text{dom}}$, commodities front-to-second roll; 1970–2024).
+* <strong>Core Accounting &amp; Objective ER Formulations:</strong>
+  * <em>Equity Return Decomposition (Ch. 2 &amp; 5, pp. 19, 44, 47):</em>
+    $$\text{Real Return} \approx \text{Dividend Yield Income} + \text{Real EPS Growth} + \Delta\text{Valuation (CAPE)}$$
+    (with real interest-rate differential capturing currency-hedged return spread in US vs. non-US comparisons).
+  * <em>Objective Equity Expected Return Models (Ch. 4, 6 &amp; 10 App. B, pp. 37–38, 53–55, 105):</em>
+    1. <strong>Simple CAEY:</strong> $E(R_{\text{real}}) = 1/\text{CAPE}_{10}$ (assumes retained earnings earn cost of capital).
+    2. <strong>DDM (Zero Repricing):</strong> $E(R_{\text{real}}) = D/P + G$ (or AQR composite averaging (i) $0.5 \times \text{adjusted CAEY} + 1.8\%$ real EPS growth and (ii) $D/P + \text{10y smoothed net buyback yield} + G_{\text{payout}}$; <em>p. 105</em>).
+    3. <strong>Mean-Reverting DDM:</strong> $E(R_{\text{real}}) = D/P + G + E(\Delta V)$ (e.g., half-reversion toward rolling 40-yr mean CAPE over 10 yrs; <em>Exhibit 4.2, p. 38</em>).
+  * <em>Bond Yield &amp; Term-Structure Decompositions (Ch. 8 &amp; 9 App., pp. 79–80, 93–95):</em>
+    $$Y_{10} \approx E(\text{avgInf}_{10}) + E(\text{avg}R_{1,10}) + BRP_Y$$
+    $$YC \equiv Y_{10} - Y_1 = [E(\text{avg}Y_1) - Y_1] + BRP_Y \approx \text{Duration}_{10} \cdot E(\Delta Y_{10}) + BRP_H$$
+    where $E(\text{avgInf})$ and $E(\text{avg}Y_1)$ come directly from Blue Chip / Consensus 10-year surveys, isolating survey-based Bond Risk Premium ($BRP_Y$) and neutral real rate proxy $E(\text{avg}R_1)$.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CAEY vs. Rearview-Mirror 10y US equity prediction</td>
+<td>CAEY corr. <strong>$+0.51$</strong> (CAPE <strong>$-0.49$</strong>, $R^2=24\%$; MAE $3.5\%$/yr, worst $\pm 10\%$); Past 10y return corr. <strong>$-0.37$</strong>; Past 10y EPS growth corr. <strong>$-0.21$</strong></td>
+<td>S&amp;P 500, Jan 1871–Dec 2025 (~14–20 effective independent 10y obs); CAPE cheapest vs. richest quintile: <strong>11% vs. 3%</strong> real</td>
+<td>Ch. 1, Ex. 1.2, p. 5; Ch. 6, Ex. 6.3–6.5, pp. 57–60</td>
+</tr>
+<tr>
+<td>Subsample CAPE predictive illusion &amp; regime shift</td>
+<td>1881–1986: $R^2=38\%$ (corr. $-0.62$, CAEY slope $\approx 1$); 1987–2015: $R^2=83\%$ (corr. $-0.91$, CAEY slope $3.4$)</td>
+<td>Mean CAPE shifted from ~15 (pre-1987) to ~26 (post-1987), creating real-time underweight drag</td>
+<td>Ch. 6, Ex. 6.4 &amp; fn. 75, pp. 58–59</td>
+</tr>
+<tr>
+<td>Analysts' I/B/E/S growth forecasts vs. realized EPS</td>
+<td>Avg forecast <strong>12.8%</strong> (vs. 6–8% realized nominal); corr. $+0.8$ with CAPE, $+0.2\text{--}0.3$ with past growth, <strong>$-0.5$ with next-10y growth</strong></td>
+<td>S&amp;P 500 / Russell 1000, 1985–2025; actual 10y EPS growth autocorr. is <strong>$-0.28$</strong> (to $-0.4$)</td>
+<td>Ch. 1, p. 5; Ch. 3, p. 26; Ch. 4, Ex. 4.3, p. 41; Ch. 6 App., p. 63</td>
+</tr>
+<tr>
+<td>US vs. Non-US equity return decomposition</td>
+<td><strong>1991–2025 (hedged):</strong> $+3.5\%$/yr = $-0.7\%$ DY diff + $+1.4\%$ EPS growth + <strong>$+2.6\%$ CAPE expansion</strong>; <strong>2011–2025:</strong> $+4.0\%$/yr = $-1.2\%$ DY + $+2.5\%$ EPS + <strong>$+2.9\%$ CAPE</strong></td>
+<td>US CAPE went from $&lt;0.5\times$ (1990) to $\sim 2\times$ non-US CAPE (2024–25); MSCI World US weight 72%; 2%/yr growth edge needed for parity</td>
+<td>Ch. 2, Ex. 2.1, 2.4, pp. 14–21</td>
+</tr>
+<tr>
+<td>S&amp;P 500 historical real return decomposition</td>
+<td><strong>1881–2025:</strong> $6.7\%$ ($4.1\%$ DY, $1.9\%$ EPS, $0.5\%$ val.); <strong>1926–2025:</strong> $7.3\%$ ($3.6\%$, $2.2\%$, $1.3\%$); <strong>1982–2025:</strong> $9.5\%$ ($2.2\%$, $2.7\%$, $4.2\%$); <strong>2016–2025:</strong> $11.1\%$ ($1.6\%$, $4.8\%$, $4.2\%$)</td>
+<td>Shiller Data; 1989–2024 street EPS $+3.9\%$/yr real vs. nonfinancial EBIT $+2.1\%$/yr and GDP $+2.1\%$/yr (tax/rate tailwind)</td>
+<td>Ch. 5, Ex. 5.2 &amp; 5.4, pp. 47, 50</td>
+</tr>
+<tr>
+<td>Decadal return autocorrelations (Equities vs. Bonds)</td>
+<td><strong>Since 1900:</strong> Equities <strong>$-0.31$</strong> nominal (<strong>$-0.48$</strong> real) vs. Bonds <strong>$+0.57$</strong> nominal (<strong>$+0.24$</strong> real)</td>
+<td>22 overlapping/decadal windows 1800–2019 (McQuarrie 2024a/b); contradicts investor habits</td>
+<td>Ch. 3, Ex. 3.4, p. 28</td>
+</tr>
+<tr>
+<td>Survey-based 10-yr Treasury decomposition (Dec 2025)</td>
+<td><strong>4.16%</strong> nominal = <strong>2.36%</strong> expected inflation + <strong>0.86%</strong> expected real short rate + <strong>0.94%</strong> Bond Risk Premium (slope $+0.54\% = -0.41\%$ expected cuts $+0.94\%$ BRP)</td>
+<td>Consensus Economics / Bloomberg; BRP fell from ~3% (1983) to negative (2010s) and rebounded post-2021</td>
+<td>Ch. 8, Ex. 8.1–8.3, pp. 80–82</td>
+</tr>
+<tr>
+<td>Yield curve vs. detrended short rate</td>
+<td>Corr. <strong>$-0.7$</strong> between $10\text{Y}-3\text{M}$ slope and (3M rate minus 10y rolling average); quintile avg YCs: $2.7\%, 1.7\%, 1.6\%, 1.0\%, 0.2\%$</td>
+<td>Jan 1925–Dec 2025; YC return predictive corr. ($+0.2$ to $+0.5$ over 1970–2020) dropped sharply in 2021–2023</td>
+<td>Ch. 9, Ex. 9.3, pp. 90–91; Ch. 11, Ex. 11.1, p. 109</td>
+</tr>
+<tr>
+<td>Diversifying Hedge Funds &amp; PE rearview mirror</td>
+<td>HFR EMN+Macro avg Sharpe <strong>0.80</strong> vs. S&amp;P 500 <strong>0.59</strong> (1994–2025, corr. $0.36$); Cambridge PE $+3\%$/yr over Russell 3000 (1986–2025) concentrated in <strong>2000–2008</strong></td>
+<td>Horizon Actuarial PE 10y CMA stayed narrow ($8.9\%\text{--}9.7\%$ over 2014–25) despite rising inflows &amp; compressed spreads</td>
+<td>Ch. 10, Ex. 10.2–10.4, App. A, pp. 97–104</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* <strong>Extreme "small data problem" (<code>Ch. 4, p. 42; Ch. 6, pp. 58–59</code>):</strong> Since 1871 there are only ~14 non-overlapping 10-year return observations (effective sample size ~20 even with monthly overlapping data per Boudoukh et al. 2019), and only 4–5 in the post-1987 regime—so statistical significance is weak and long-horizon forecasts carry ~3.5%/yr MAE ($\pm 10\%$/yr tail errors).
+* <strong>In-sample look-ahead &amp; structural valuation drift (<code>Ch. 6, pp. 58–59</code>):</strong> Full-sample CAPE quintile backtests fail out-of-sample when average CAPE shifts upward (from ~15 to ~26 in the 1980s–90s), causing real-time contrarians to stay persistently underweight equities from 1990 onward.
+* <strong>Commercial interest &amp; data biases (<code>Ch. 10, fn. 124 &amp; p. 97</code>):</strong> Authors explicitly disclose AQR manages diversifying alternative strategies covered in Ch. 10, and acknowledge hedge fund/PE index survivorship/reporting/smoothing biases and factor overfitting/crowding decay.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Absence of a unified formal econometric test table:</strong> As a CFA Research Foundation monograph adapted from AQR white papers, the empirical evidence relies heavily on visual charts, univariate correlations, and cited papers rather than presenting out-of-sample walk-forward strategy backtests with explicit transaction costs, leverage constraints, or Newey–West / Clark–West statistical tests.
+2. <strong>Post-GFC failure of cross-market carry &amp; valuation timing (<code>Ex. 11.1–11.2, pp. 109–110</code>):</strong> The monograph honestly shows that cross-market equity carry, FX carry, and commodity carry all suffered severe post-2008 Sharpe decay, and US equity valuation timing missed a 15-year rally. Without a formal conditioning rule (e.g., momentum + valuation, or portable-alpha overlays), purely valuation-anchored market/country timing faces extreme career/tracking-error risk.
+3. <strong>Unresolved AI &amp; fiscal structural-break hypothesis (<code>Ch. 2, 5, 8</code>):</strong> If AI genuinely elevates trend real GDP/EPS growth or if fiscal dominance de-anchors US inflation expectations, historical 1871–2025 real-return and BRP anchors may both break simultaneously—requiring adaptive estimators rather than static century-long means.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Because equity investors overextrapolate 3–10 year earnings growth and returns (pushing relative valuations to extremes) while under-reacting at 1–12 month horizons, <strong>combining objective forward-looking valuation yield (CAEY / excess CAPE yield) with 12-month momentum (or conditioning valuation tilts on analyst long-term growth over-optimism)</strong> should outperform both pure valuation timing (which suffers multi-year early underweighting during bubbles) and pure rearview-mirror allocation (which overweights expensive markets at cycle peaks). A reduced-form test must preserve: (1) strictly point-in-time expanding/rolling valuation percentiles (zero full-sample quintile look-ahead), (2) realistic multi-year holding/rebalancing cadence or momentum-buffered timing, and (3) transaction costs/FX hedging on cross-market equity allocations. Detail discardable: subjective retail survey series unavailable in real time globally, 19th-century pre-CRSP splices.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<p><strong>Available data and instruments (<code>proposed_test</code>):</strong>
+* <em>Data:</em> MSCI USA &amp; MSCI World ex-USA (or G7/DM country equity index total returns + country CAPE / trailing earnings yields + 12M total returns), US 10Y Treasury &amp; 3M T-bill yields, I/B/E/S consensus LTG (if testing the contrarian analyst-optimism signal).
+* <em>Signal timestamp and first eligible trade:</em> Monthly close at $t$ (using lagged earnings/CPI available at $t$), rebalanced at $t+1$ close.
+* <em>Positions, cash, costs, leverage, liquidity, other constraints:</em> Trade liquid country equity ETFs/futures (SPY / EFA / country MSCI futures, currency-hedged via 1M FX forwards to isolate equity relative valuation from FX noise, matching <em>Ch. 2, fn. 17</em>). Round-trip index futures + FX forward roll costs ~5–10 bps/rebalance; no shorting required for long-only global equity tilts ($\pm 20\%$ around 50/50 or market-cap baseline) or dollar-neutral US vs. EAFE relative pair.
+* <em>Deviations from paper:</em> Operationalizes the qualitative Ch. 2 ("US vs. Non-US") and Ch. 6 ("CAEY + momentum"; <em>p. 60</em>) recommendations into an explicit point-in-time OOS allocation rule, removing full-sample CAPE quintiles.</p>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<p><strong>Question and null (<code>proposed_test</code>):</strong>
+On developed-market regional equities (US vs. Non-US Developed, currency-hedged), does an out-of-sample <strong>CAEY-spread + 12M-momentum composite tilt</strong> outperform (a) market-cap weighting, (b) pure rearview-mirror (trailing 5–10y return) weighting, and (c) pure unbuffered CAEY-spread value weighting?
+* <em>Null ($H_0$):</em> Over 1995–2025 out-of-sample (after a 1980–1994 expanding burn-in), the CAEY+momentum composite achieves no higher net Sharpe ratio or lower 5-year max drawdown than market-cap weighting or pure CAEY value weighting ($p &gt; 0.05$).
+* <em>Market-data proxy and sample:</em> MSCI USA and MSCI World ex-USA hedged USD total returns + monthly country CAPE / 12m returns, Jan 1980–Dec 2025 (OOS test 1995–2025 to capture both the 1990s/2000s rotation and the post-GFC US run).
+* <em>Signal and parameter specification:</em> At each month $t$: (i) valuation signal $V_t = \text{z-score}_{1980:t}(\text{CAEY}_{\text{US}} - \text{CAEY}_{\text{exUS}})$ using strictly expanding historical mean/SD; (ii) momentum signal $M_t = \text{z-score}_{1980:t}(R_{12\text{m},\text{US}} - R_{12\text{m},\text{exUS}})$; (iii) composite $S_t = 0.5 V_t + 0.5 M_t$ (fixed equal weights, no optimization).
+* <em>Benchmark and position rule:</em> Long-only global equity portfolio starting at 50% US / 50% ex-US (and alternative MSCI World market-cap benchmark), tilting US weight by $\pm 25\%$ proportional to $\text{clip}(S_t/2, -1, 1)$. Compare against pure $V_t$ tilt, pure 5-year trailing-return tilt (rearview mirror), and passive benchmark.
+* <em>OOS / look-ahead controls / execution:</em> Strictly causal expanding standardization (<code>1980:t</code>); 1-month lag on CPI/EPS inputs; monthly rebalance at $t+1$.
+* <em>Costs and primary metrics:</em> 10 bps one-way transaction + FX-hedge roll cost on weight turnover; evaluate annualized net return, volatility, Sharpe ratio, information ratio vs. MSCI World, max drawdown, and rolling 5-year relative hit rate.
+* <em>Robustness and predeclared continuation/failure criteria:</em> <strong>Pursue</strong> if <code>CAEY + 12M Momentum</code> achieves positive net IR over both passive MSCI World and pure <code>CAEY-only</code> (mitigating the 2011–2025 value drag while still rotating out of valuation bubbles) and beats the 5-year rearview-mirror rule; <strong>Revise/Stop</strong> if momentum fails to materially reduce value tracking error during 2011–2025 or if costs/turnover erase the relative edge.</p>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued (<code>proposed_test</code>):</strong> Reproducing all 60+ exhibits across 11 chapters requires proprietary I/B/E/S, Consensus Economics, Blue Chip, Dahlquist–Ibert CMA, and GFD datasets; partial replication of Shiller S&amp;P 500 CAEY predictive regressions (Ch. 6) is trivially reproducible from public Shiller data if needed.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<p><strong>Related papers / projects (evidence versus proposal):</strong>
+* <strong>Cross-asset tail &amp; regime interaction (<code>Baele &amp; Bekaert 2026</code>; <code>Ilmanen 2021</code>):</strong> Ch. 10 directly complements Ilmanen (2021) on trend following vs. put hedging and links to Baele &amp; Bekaert (2026) by explaining the behavioral cycle ("what have you done for me lately?") that causes allocators to capitulate on liquid diversifiers right after prolonged normal-up bull regimes.
+* <strong>Market timing &amp; factor premia (<code>Nouvellon &amp; Zhou 2026</code>; <code>Schmidt 2026</code>; <code>Simaan 2021</code>):</strong> Connects directly to systematic EM country timing (<code>Nouvellon &amp; Zhou 2026</code>) and Bayesian TAA (<code>Simaan 2021</code>) by quantifying the "small data problem" of multi-year valuation signals and recommending value + momentum + portfolio-overlay combinations rather than naked market timing.
+* <strong>Survey-based macro &amp; FX valuation (<code>Anonymous 2026</code> Argentine Peso RER):</strong> Echoes Ch. 11's carry/UIP discussion—survey/forward expectations often mispredict persistent structural shifts, while real valuation anchors work slowly over 3–5+ year horizons and fail over shorter tactical windows.</p>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<p><strong>Source-backed claim (<code>author_reported</code>):</strong> Across 155 years of US equity data, multi-country equity histories, Treasury survey decompositions, and investor polls, forward-looking market yields (CAEY, bond yields) provide the most reliable—though noisy—anchor for 5–10 year expected returns, whereas 3–10 year rearview-mirror extrapolation by retail investors and equity analysts predicts multi-year reversals with the wrong sign and currently fuels extreme US equity overvaluation and under-allocation to liquid diversifiers.</p>
+<p><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Run an expanding-window out-of-sample backtest (1995–2025) on currency-hedged MSCI USA vs. MSCI World ex-USA comparing a causal <code>CAEY-spread + 12M-momentum</code> composite against passive MSCI World, pure CAEY value, and a 5-year rearview-mirror rule net of 10 bps turnover/hedge costs.</p>
+<p><strong>Verdict and decision owner:</strong> Pending review (human QC required before <code>approved</code> status).</p>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Frontmatter populated with authors, CFA monograph ISBN/date, primary/secondary topics, 5 method tags, role, horizon, universe</td>
+<td>Automated ingestion / 2026-12-06</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 synthesize all 11 chapters: objective vs. subjective ER, US vs. non-US decomposition, bond contrarianism vs. equity extrapolation, CAPE pitfalls, survey BRP, diversifiers/PE</td>
+<td>Automated ingestion / 2026-12-06</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>L5.A–C translate US vs. ex-US CAEY + momentum framework into causal expanding-window OOS test with explicit cost, benchmark, and pursue/stop rules</td>
+<td>Automated ingestion / 2026-12-06</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>pass</td>
+<td>Every empirical figure tied to specific chapters, Exhibits (1.1–11.3), and page numbers (pp. 1–125)</td>
+<td>Automated ingestion / 2026-12-06</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<p><strong>Source Drive ID / version:</strong> Local sync <code>00_Inbox/Understanding Return Expectations.pdf</code> -&gt; archived to <code>03_Raw/Ilmanen and Maloney (2026) - Understanding Return Expectations.pdf</code> (140 pages, CFA Institute Research Foundation Monograph, April 2026).
+<strong>Schema version:</strong> 0.1.1
+<strong>Changes / reviewer:</strong> Initial L0–L7 card drafted (2026-12-06); <code>review_status: pending_review</code>.</p>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-06 18:04 UTC+8</footer>
+</body>
+</html>

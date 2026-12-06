@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¿Tiene el peso argentino un tipo de cambio real de equilibrio? (Does the Argentine Peso Have an Equilibrium Real Exchange Rate?) — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Unlisted (Working Paper, 2026-10-05)</div><div class="meta-item"><strong>Date</strong>2026-10-05</div><div class="meta-item"><strong>Primary Topic</strong>FX Valuation &amp; Macro Econometrics</div><div class="meta-item"><strong>Role</strong>macro_fx_signal_and_valuation</div><div class="meta-item"><strong>Horizon</strong>multi_year_12_to_60_months</div><div class="meta-item"><strong>Universe</strong>Argentine Peso (ARS/USD bilateral 1880–2026; multilateral ITCRM/REER 1960–2026; parallel CCL/blue 2011–2026; 51-country panel 1970–2023)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-pass" title="q4_traceability: pass">Q4: pass</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Unit Root Tests (ADF, DF-GLS, PP, KPSS, Ng-Perron, Zivot-Andrews, Lee-Strazicich, Fourier ADF, KSS, Kruse, QKS, Exact Local Whittle)</span><span class="tag">Hansen Grid Bootstrap</span><span class="tag">DOLS / Panel FE-DOLS</span><span class="tag">Clark-West OOS Test</span><span class="tag">LightGBM + TreeSHAP</span><span class="tag">Double Machine Learning (DML)</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="tiene-el-peso-argentino-un-tipo-de-cambio-real-de-equilibrio-does-the-argentine-peso-have-an-equilibrium-real-exchange-rate">¿Tiene el peso argentino un tipo de cambio real de equilibrio? (Does the Argentine Peso Have an Equilibrium Real Exchange Rate?)</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Does the Argentine peso possess a stationary equilibrium real exchange rate (mean-reverting attractor $q_t^*$) rather than following a unit root, is that equilibrium constant (PPP with rare shifts) or driven by macroeconomic fundamentals (Balassa–Samuelson / BEER), and do real-time deviations from equilibrium causally forecast future real exchange rate changes out-of-sample? <em>(Abstract, p. 3; Sec. 1, pp. 3–4)</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong>
+1. <strong>Stationarity &amp; finite half-life (Sec. 3, Cuadros 1–2, pp. 7–10):</strong> Using a newly spliced ARS/USD real exchange rate series (1880–2025 annual, $T=146$; 1943:1–2026:9 monthly, $T=1{,}005$) that replaces manipulated 2007–2015 INDEC CPI data with BCRA/provincial (San Luis &amp; CABA) CPI indices (avoiding ~100 log points of cumulative distortion), 11 of 12 unit-root tests reject $H_0$ at 5% (Ng–Perron $MZ_\alpha$ at 10% in 1880–2025, 5% from 1914 onward), and the exact two-stage local Whittle estimator yields fractional integration $d = 0.66$ ($\text{s.e.} = 0.10$, $p &lt; 0.001$ vs. $d=1$). Hansen grid-bootstrap median-unbiased half-lives are <strong>3.0–4.5 years</strong> (annual bilateral: 4.5 yrs for 1880–2025, 90% CI [3.0, 8.7]; 3.3 yrs for 1914–2025, 90% CI [2.3, 6.0]), <strong>2.3 years</strong> (monthly bilateral 1943–2026, 90% CI [1.4, 5.3]), and <strong>1.9 years</strong> (annual multilateral 1960–2025, 90% CI [1.1, 4.5]). Note that the short 1997–2026 BCRA ITCRM ($T=357$ months) fails linear unit-root tests simply due to low Monte Carlo power (15–25% for true half-lives of 2–3 years; <em>Sec. 6, Gráfico 6, pp. 12–13</em>).
+2. <strong>Equilibrium is a rarely-shifting mean, not a fundamentals function (Sec. 7, Cuadros 3–4, pp. 13–15):</strong> A single structural level shift occurs around the early 1930s (Gregory–Hansen 1931–1933; Lee–Strazicich 1934 on GBP series, ~60 log points lower mean in 1880–1930 vs. 1931–1990). Balassa–Samuelson relative productivity is insignificant/wrong-signed over 146 years ($0.20, t=1.0$), domestic BEER coefficients flip signs recursively in real time (gcons swings $-19$ to $+6$; <em>Gráfico 7, p. 14</em>), and a 51-economy panel FE-DOLS ($1975\text{--}2023$) finds economically tiny effects and does not beat simple PPP out-of-sample.
+3. <strong>Real-time out-of-sample causality &amp; regime dependence (Secs. 8–10, Cuadros 5–9, pp. 15–23):</strong> Strictly causal real-time gaps (verified with exact truncation checks at 1999, 2008, 2015, 2023 with $\max|\Delta|=0$ across 9,988 values) outperform a random walk out-of-sample at all 1–5 year horizons (annual 1914–2020 MSFE ratio $0.966 \to 0.833$, finite-sample wild-bootstrap joint $p = 0.010$; multilateral 2000–2025 5-year MSFE ratio $0.419$, $p=0.003$, 90% sign hit rate). Reversion operates through post-devaluation domestic inflation rather than nominal appreciation (<em>Sec. 4, Gráfico 4, pp. 10–11</em>), is <strong>suspended under fixed exchange rate regimes</strong> ($\hat{\beta}_{24}=-0.15$, n.s.; OOS MSFE ratio $1.27$) until abrupt regime collapse (1971, 1981, 2001, 2015 exits all occurred with overvalued gaps of $-15$ to $-103$ log points followed by $+13$ to $+95$ p.l. real depreciations), and is strongest under <strong>floating</strong> (MSFE $0.59, p=0.002$) and <strong>free-fall</strong> ($0.72, p=0.030$). Neither LightGBM/Ridge over 18 real-time features nor DML alters the gap effect ($\theta_{24} = -0.50$, s.e. $0.27$ vs. simple OLS $-0.57$), and no other determinant block passes Holm-corrected out-of-sample exclusion tests (<em>Cuadros 8–9, pp. 22–23</em>).
+4. <strong>September 2026 valuation diagnosis (Sec. 11, Cuadros 10–14, pp. 23–27):</strong> Across 14 metrics, the peso is overvalued by a median of <strong>20.6 log points</strong> (IQR 13.0–26.4) and <strong>26.6 log points</strong> (90% CI [16.8, 36.5]) under the best OOS approach (real-time multilateral PPP anchor: ITCRM $85.8$ vs. equilibrium $112.0$, requiring $+30.5\%$ real depreciation), while flow-based IMF Article IV 2026 ($12.9\text{--}25.4\%$) and external sustainability ($6.7\text{--}15.6\%$ central) imply smaller gaps due to projected energy/mining surplus improvements.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> The working paper has <strong>no named author or institutional affiliation</strong> in the PDF or metadata, limiting provenance attribution. Furthermore, the post-2003 monthly bilateral rule actually exhibits OOS MSFE $&gt; 1$ ($1.12\text{--}1.22$ in 2003–2026; <em>Cuadro 5B, p. 18</em>) even though sign accuracy remains positive (Clark–West $p \approx 0.02\text{--}0.11$), meaning managed/crawling regimes delay correction timing and render magnitude/horizon timing unreliable for tactical trading. Finally, pseudo-real-time data use final revised vintages (not point-in-time statistical releases) and exclude pre-2011 parallel FX series (<em>Sec. 2, p. 5; Sec. 12, p. 31</em>).</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> If an equilibrium real exchange rate $q_t^*$ exists, shocks to the real gap $g_t = q_t - q_t^*$ must dissipate with finite half-life, and real-time gaps must predict future real exchange rate changes $\Delta q_{t,t+h}$ with negative slope $\beta_h &lt; 0$ <em>(Sec. 1, pp. 3–4)</em>. Quantile autoregression (Koenker–Xiao QADF) shows how reversion actually operates in Argentina: nominal devaluation shocks in the upper conditional tail ($\tau = 0.9$, $\rho(0.9)=1.04$) behave like unit-root jumps (occurring even when already depreciated, as in 1975–76, 1989, 2002, 2018–19), whereas reversion occurs in the lower half of the conditional distribution ($\rho(0.1)=0.93$ monthly, $0.75$ annual) as subsequent domestic inflation outpaces nominal depreciation and erodes real undervaluation—consistent with administered nominal exchange rates and upward-flexible domestic prices <em>(Sec. 4, pp. 10–11)</em>. Under fixed nominal pegs, domestic inflation converges toward international inflation, suspending price-level adjustment until balance-of-payments stress forces a discrete regime exit <em>(Sec. 9, pp. 19–20)</em>.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong>
+1. <strong>Why naive macro-fundamental models fail in high-instability EM FX:</strong> Overfitting 18 macro/global features or 5 BEER fundamentals in-sample destroys OOS accuracy because parameter instability and regime switches dominate smooth linear relationships. A simple expanding or long rolling PPP mean captures the true stationary level shift once post-1930s monetary regimes are separated, whereas short samples (like ITCRM 1997–2026) mistake structural crises (2002 Convertibility exit) for unit roots.
+2. <strong>Direction vs. timing asymmetry for macro/FX strategies:</strong> Equilibrium valuation tells an investor <em>which way</em> the rubber band will snap (overvalued ARS predicts real depreciation; 64–71% directional accuracy over 2–3 years) and predicts large-depreciation episode risk rises from 30% to 42% in the most overvalued quintile (<em>Sec. 8, p. 19</em>), <strong>but</strong> cannot time regime exits (logit on 8 fixed/crawl exits has wrong sign, $p &gt; 0.05$; <em>Sec. 9, p. 20</em>). Thus, PPP valuation alone is a poor standalone short-horizon carry/timing rule unless conditioned on FX regime (floating vs. pegged) and reserve adequacy.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Convention &amp; Series Construction (Sec. 2, pp. 4–6):</strong> $q_t = \log(S_t) + p_t^* - p_t$ (increase = real depreciation of ARS).
+  * <em>Annual bilateral USD (1880–2026, $T=146$ through 2025):</em> Global Macro Database (GMD) ARS/USD official rate and CPIs chained across 1970, 1983, 1985, 1992 redenominations for 1880–1996, spliced at 1997 overlap to BCRA bilateral ITCRB-USD (which uses INDEC GBA CPI through Dec 2006, San Luis CPI to Jul 2012, simple average of CABA &amp; San Luis CPI changes to Apr 2016, and new INDEC CPI thereafter; $\max|\Delta|=0$ vs. BCRA series). <em>Crucial audit:</em> avoids 2007–2015 manipulated INDEC CPI (~9%/yr vs. ~25% true, which created a ~100 log-point artificial real depreciation; <em>Cuadro A1 &amp; Gráfico A1, p. 6</em>).
+  * <em>Monthly bilateral USD (1943:1–2026:9, $T=1{,}005$):</em> BIS monthly averages &amp; long CPIs (1943–1996) spliced to BCRA ITCRB-USD (1997–2026; uses BCRA market rate in Jan 2002 instead of BIS 1.40 official parity).
+  * <em>Multilateral &amp; Parallel (1960–2026):</em> GMD annual REER (1960–1996) spliced to BCRA ITCRM (base 17 Dec 2015 = 100, 1997:1–2026:9, $T=357$); parallel ITCRM scales by CCL/blue gap vs. official (2011–2026).
+  * <em>Fundamentals &amp; 51-Country Panel (1970–2023, $N=51, NT=2{,}315$):</em> Relative GDP per capita (Maddison 2023 + WDI), labor productivity &amp; ToT ($P_X/P_M$) from PWT 11.0, NFA/GDP from External Wealth of Nations (to 2024), public consumption &amp; trade openness from GMD.
+* <strong>Causality &amp; Truncation Protocol (Sec. 2, pp. 4–5; Appendix p. 30):</strong> Every date-$t$ object uses only data $\le t$; publication lags enforced (2 years for PWT productivity/ToT and NFA; 1 year for GDP/capita, govt consumption, openness; 1 month for price-index ML features). Truncation test re-runs entire pipeline cutting data at 1999, 2008, 2015, and 2023: all 9,988 overlapping real-time values match full-sample run identically ($\max|\Delta| = 0$).
+* <strong>Econometric &amp; ML Specifications (Secs. 3–10 &amp; Appendix, pp. 7–29):</strong>
+  * <em>Unit-root / stationarity battery:</em> ADF, DF-GLS, PP, KPSS, Ng–Perron $MZ_\alpha$ (GLS detrended, MAIC), Zivot–Andrews (15% trim), Lee–Strazicich 1 &amp; 2 breaks (10% trim, Model A), Enders–Lee Fourier ADF ($k \in \{1,2,3\}$), KSS ($t_{\text{NL}}$) &amp; Kruse Wald ESTAR tests, Koenker–Xiao QADF ($\tau \in \{0.1,\dots,0.9\}$), Shimotsu (2010) 2-stage exact local Whittle ($m = T^{0.65}$), Hansen (1999) grid bootstrap for AR sum $\alpha$ and IRF half-lives, Cochrane variance ratios $VR(k)$ with 999 permutations.
+  * <em>Cointegration / BEER:</em> Stock–Watson DOLS ($\pm 1$ lead/lag, Newey–West), Engle–Granger, Gregory–Hansen (500 RW sims), Pesaran–Shin–Smith ARDL bounds, Johansen trace (Reinsel–Ahn small-sample adj.), Mark–Sul panel FE-DOLS (Driscoll–Kraay SEs, bootstrap CIPS).
+  * <em>OOS Predictive Regression &amp; Finite-Sample Bootstrap (Sec. 8, pp. 15–18):</em> $\Delta q_{t,t+h} = a_{t,h} + b_{t,h}(q_t - q_t^*) + \varepsilon_{t,h}$ estimated recursively using only pairs $(s, s+h)$ with $s+h \le t$, evaluated via Clark–West (2007) adjusted MSFE with HAC($h-1$) SEs and a sieve-AR Rademacher wild bootstrap re-running the entire real-time estimation under $H_0$ (plus max-across-horizons joint test).
+  * <em>Real-Time Exchange Rate Regimes (Sec. 9, pp. 19–20):</em> Replicates Ilzetzki–Reinhart–Rogoff (IRR) thresholds causally: <em>Free-fall</em> if trailing 12m inflation $&gt; 40\%$; <em>Fixed</em> if trailing 12m official FX change within $\pm 2\%$ and no month $&gt; \pm 1\%$; <em>Crawling/Slide</em> if $\ge 10$ of 12 months within $\pm 2\%$ around positive median monthly change; else <em>Floating</em>.
+  * <em>ML &amp; Double ML (Sec. 10, pp. 21–23):</em> 18 real-time features across 5 blocks (equilibrium gaps, RER momentum/vol, domestic nominal inflation/depreciation, US inflation/real rate/USD cycle/WB agricultural prices, regime &amp; dual-market dummies). Annual purged walk-forward models (1980–2026 origins): Ridge, shallow LightGBM, LightGBM with early stopping (last 60 labeled months), and Hybrid (equilibrium rule + LightGBM residual). Causal effect of gap $\theta$ estimated via Chernozhukov et al. (2018) partially linear DML ($\Delta q_{t,t+h} = \theta g_t + \phi(X_t) + u_t$) with forward-chaining LightGBM cross-fitting.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear &amp; break-robust unit-root tests (bilateral USD annual)</td>
+<td>ADF $-3.88^{***}$, DF-GLS $-2.56^{**}$, PP $-3.16^{**}$, ZA $-5.87^{***}$, LS-2breaks $-5.10^{***}$, Fourier ADF $-5.12^{***}$, KSS $-4.95^{***}$, Kruse $24.37^{***}$, QKS $3.68^{**}$</td>
+<td>1880–2025 ($T=146$); 11/12 reject at 5%, $MZ_\alpha = -7.06^*$ at 10%; KPSS $=0.57^\dagger$ reflects 1930s level shift</td>
+<td>Sec. 3, Cuadro 1, pp. 7–9</td>
+</tr>
+<tr>
+<td>Exact local Whittle fractional memory $d$</td>
+<td>$d = 0.66^{***}$ ($\text{s.e.} = 0.10$) annual USD; $0.61^{***}$ ($\text{s.e.} = 0.13$) multilateral; $0.84^{***}$ ($\text{s.e.} = 0.05$) monthly USD</td>
+<td>1880–2025 / 1960–2025 / 1943–2026; PWT price level fails ($d=0.97$) due to 2007–15 INDEC deflators</td>
+<td>Sec. 3, Cuadro 1 Panel B, pp. 8–9</td>
+</tr>
+<tr>
+<td>Hansen grid-bootstrap median-unbiased half-lives</td>
+<td><strong>4.5 yrs</strong> [3.0, 8.7] (1880–2025); <strong>3.3 yrs</strong> [2.3, 6.0] (1914–2025); <strong>2.3 yrs</strong> [1.4, 5.3] (monthly 1943–2026); <strong>1.9 yrs</strong> [1.1, 4.5] (multilat. 1960–2025)</td>
+<td>90% CIs exclude $\infty$ for all long samples; ITCRM 1997–2026 has 3.9 yrs [2.0, $\infty$] due to 15–25% ADF power</td>
+<td>Cuadro 2, p. 10; Sec. 6, Gráfico 6, pp. 12–13</td>
+</tr>
+<tr>
+<td>Balassa–Samuelson &amp; BEER fundamentals</td>
+<td>B–S DOLS coeff. $0.20$ ($t=1.0$, 1880–2025), $-0.23$ (1914–2025), $-0.60$ (1950–2025); recursive BEER <code>gcons</code> swings $-19$ to $+6$; 51-country panel FE-DOLS tiny ($-0.060$ prod., $t=-1.96$)</td>
+<td>Domestic &amp; 51-country panel ($N=51, NT=2{,}315$); panel CIPS ADF $-2.06$ ($p&lt;0.005$) driven by country means</td>
+<td>Sec. 7, Cuadros 3–4, Gráfico 7, pp. 13–15</td>
+</tr>
+<tr>
+<td>Real-time OOS forecast accuracy vs. random walk</td>
+<td>Annual 1880-mean (1914–2020): MSFE $0.966$ (1y) to <strong>$0.833$</strong> (5y, $p_{\text{CW}}=0.002$, boot $p=0.009$, joint $p=0.010$); Multilat. 1960-mean (2000–25): <strong>$0.419$</strong> at 5y ($p=0.003$, 90% sign hit); Monthly 1943-mean: <strong>$0.775$</strong> at 36m ($p=0.003$, boot $p=0.018$)</td>
+<td>Outperforms RW across long samples; post-2003 monthly bilateral MSFE is $1.12\text{--}1.22$ (direction right, speed overestimated)</td>
+<td>Sec. 8, Cuadros 5, 5B, 5C, Gráfico 8, pp. 15–18</td>
+</tr>
+<tr>
+<td>Regime dependence (real-time classification, $h=24\text{m}$)</td>
+<td><strong>Fixed:</strong> $b_{24}=-0.15$ (n.s.), MSFE $1.27$, DML $\theta=+0.16$; <strong>Crawl:</strong> $b_{24}=-0.42$, MSFE $2.12$, $\theta=-0.23$; <strong>Float:</strong> $b_{24}=-0.61$, MSFE <strong>$0.59$</strong> ($p=0.002$); <strong>Free-fall:</strong> $b_{24}=-0.82$, MSFE <strong>$0.72$</strong> ($p=0.030$), $\theta=-1.01$</td>
+<td>1960–2026 monthly; IRR vs. real-time agreement 58.4% ($\kappa=0.43$); 4 IRR fixed/crawl exits (1971, 1981, 2001, 2015) preceded by $-15$ to $-103$ p.l. overvaluation</td>
+<td>Sec. 9, Cuadro 7, Gráfico 11, pp. 19–21</td>
+</tr>
+<tr>
+<td>ML &amp; Double ML feature importance ($h=24\text{m}$, 1980–2026)</td>
+<td>Gap rule MSFE <strong>$0.838$</strong> ($R^2_{\text{OOS}}=16.2\%$, $p=0.023$); Hybrid <strong>$0.824$</strong> ($p_{\text{DM vs rule}}=0.440$, 71% sign hit); Ridge $1.489$; LightGBM $1.269$; DML gap $\theta_{24} = -0.497$ (s.e. $0.265$) vs. OLS $-0.565$</td>
+<td>Only equilibrium gap raises Hybrid MSFE on exclusion ($1.28\times$, though Holm $p=0.90$); no other block beats random/rule</td>
+<td>Sec. 10, Cuadros 8–9, Gráfico 12, pp. 21–23</td>
+</tr>
+<tr>
+<td>Sep 2026 Peso Valuation Triangulation (14 metrics)</td>
+<td><strong>Median:</strong> <strong>20.6 p.l.</strong> overvaluation (IQR 13.0–26.4); <strong>Best OOS (Multilat. PPP):</strong> <strong>26.6 p.l.</strong> (90% CI [16.8, 36.5], ITCRM $85.8$ vs. $112.0$ eq., $+30.5\%$ dep. needed); <strong>IMF Art. IV 2026 re-expressed:</strong> 19.2% (12.9–25.4%); <strong>External Sustainability:</strong> 11.2% central (6.7–15.6%)</td>
+<td>Price anchors median 24.8 vs. flow anchors median 18.5; CA gap $-2.5\%$ GDP, ARA reserves coverage 38.1%, NIR $-\text{USD }11.7\text{bn}$</td>
+<td>Sec. 1 &amp; 11, Cuadros 10–14, Gráfico 15, pp. 1–2, 23–27</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* <strong>Pre-1914 data quality (<code>Advertencias, p. 31</code>):</strong> Pre-1914 Argentine price indices in GMD rely on sparse/partially interpolated sources (hence 1914–2025 and 1950–2025 subsamples are separately verified).
+* <strong>Historical parallel markets &amp; pseudo-real-time vintages (<code>p. 29 &amp; p. 31</code>):</strong> Continuous parallel FX rates are unavailable before 2011 (1931–58, 1971–76, 1982–89 exchange controls make official rates a "policy price"); data respect causal dates/lags but use final revised vintages (not historical point-in-time releases, especially PWT).
+* <strong>Provisional recent CPI &amp; timing uncertainty (<code>Sec. 11–12, pp. 24, 28, 31</code>):</strong> Latest ITCRM months use BCRA REM inflation expectations until INDEC publishes (~$\pm 0.2$ pp revisions); OOS forecast RMSE at 24m is 37 log points (over twice the $+14$ p.l. point forecast), and logit models fail to predict <em>when</em> fixed regimes break.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Unattributed authorship &amp; potential selection of Argentina-specific 1930s cutoff:</strong> The PDF contains no author/institutional attribution, preventing verification of independent code audit despite listing Python module names (<code>p. 31</code>). Moreover, while the 1930s level shift is historically plausible (gold standard exit in Dec 1929), any expanding-mean anchor starting in 1880 or 1943 mixes pre- and post-structural-break regimes differently, creating a $&gt;20$ log-point dispersion across credible anchors ($10.7$ to $32.9$ p.l. in Sep 2026; <em>p. 2</em>).
+2. <strong>Non-investability &amp; carry/control friction in EM FX:</strong> The econometric target is <em>real</em> exchange rate reversion $\Delta q_{t,t+h}$, which mainly closes via domestic inflation exceeding nominal depreciation (<em>Sec. 4</em>). In an actual FX trade (long USD / short ARS via NDF, local rates, or parallel CCL), an investor pays <strong>negative carry</strong> (high Argentine local real/nominal rates or NDF implied yields) while waiting an uncertain 2–4.5 years—and during fixed/crawling regimes, carry bleeds heavily while OOS MSFE $&gt;1$ ($1.27\text{--}2.12$).
+3. <strong>Small effective $N$ in multilateral &amp; regime-exit tests:</strong> The winning multilateral OOS test covers only $n=21$ overlapping 5-year windows (2000–2025) and relies on GMD REER spliced to ITCRM; the fixed-regime exit logit has only 8 events.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Real-time real exchange rate misalignment $g_t = q_t - q_t^*$ (defined strictly causally from expanding or long rolling means of CPI-deflated FX) predicts <em>subsequent medium-horizon real depreciation</em> ($\Delta q_{t,t+h}$) and <em>excess FX return direction</em> <strong>only when the FX regime is floating or non-pegged</strong> (or as a risk-off tail-risk filter during pegs). A reduced-form test must preserve: (1) verified, non-distorted CPI deflation (excluding 2007–2015 official INDEC CPI), (2) strict point-in-time causal estimation of $q_t^*$ and $\beta_{t,h}$, (3) separation of real exchange rate adjustment vs. nominal FX + interest-rate carry (total return), and (4) regime conditioning (pegged/crawling vs. floating). Detail discardable: 18-feature LightGBM/DML overlays (shown empirically to add zero OOS edge over the univariate gap) and domestic BEER regressions (unstable signs).</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<p><strong>Available data and instruments (<code>proposed_test</code>):</strong>
+* <em>Data:</em> BIS / IMF / BCRA daily/monthly ITCRM and ITCRB-USD, parallel USD/ARS (CCL / MEP / Blue) and official wholesale A3500 spot, US CPI, and 1M/3M/12M ARS NDF implied yields or local Lecap/BADLAR/TAMAR short rates. For a cross-country EM FX generalization (e.g., 15–20 liquid EM currencies from BIS REER + Bloomberg/WM FX forwards), test the same expanding-PPP + regime-conditioned rule.
+* <em>Signal timestamp and first eligible trade:</em> Monthly close at $t$ (lagged by 1 month for CPI publication availability, as in Sec. 10), trading at $t+1$ month-end/open via 1M or 3M USD/ARS NDFs (or liquid EM FX forwards in cross-country panel).
+* <em>Positions, cash, costs, leverage, liquidity, other constraints:</em> NDF bid-ask spreads (20–100+ bps in stressed ARS regimes; 5–15 bps in liquid EM FX), capital-control segmentation (official vs. CCL spread), rollover carry cost (short ARS / long USD pays the ARS–USD interest rate differential).
+* <em>Deviations from paper:</em> The paper forecasts real exchange rate changes $\Delta q_{t,t+h}$ (spot + relative inflation), whereas a tradable strategy earns <strong>nominal spot return minus interest-rate differential</strong> ($\Delta s_{t,t+h} + r^*_t - r_t$). Under high inflation where $\Delta q$ closes via inflation rather than nominal depreciation, carry can offset or dominate real valuation convergence.</p>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<p><strong>Question and null (<code>proposed_test</code>):</strong>
+Does a strictly causal, regime-conditioned real-exchange-rate PPP gap signal generate positive out-of-sample risk-adjusted excess returns (or superior 12m/24m total-return directional accuracy) across EM FX forwards—and specifically avoid the negative-carry bleed of naïve valuation shorts during fixed/crawling pegs?
+* <em>Null ($H_0$):</em> Regime-conditioned PPP gap signals do not outperform either an unconditional random-walk spot forecast (in excess return after carry) or an unconditioned PPP value rule in Sharpe ratio / Clark–West OOS test ($p &gt; 0.05$).
+* <em>Market-data proxy and sample:</em> (a) Single-country ARS/USD historical proxy using BIS/BCRA monthly real series (1997–2026) paired with offshore 3M NDF / local rate carry proxy (2003–2026 where available); (b) Broader liquid EM FX panel (15 BIS/JPM EM currencies, 1998–2026) with monthly CPI-lagged REER and 1M/3M FX forwards.
+* <em>Signal and parameter specification:</em> Expanding historical mean $q_t^*$ (minimum 10-year burn-in) and 10-year rolling mean (sensitivity check), computed with 1-month CPI lag. Real-time FX regime filter following Sec. 9's exact causal rules (<em>Fixed/Crawl</em> vs. <em>Float</em>).
+* <em>Benchmark and position rule:</em> Long USD / short local currency (or cross-sectional top-tercile overvalued vs. bottom-tercile undervalued) scaled by $\text{clip}(-g_t / \sigma_g, -1, 1)$ when regime = <em>Float</em>, and $0$ (flat) or capped at $0.25\times$ when regime = <em>Fixed/Crawl</em> (to test the paper's key finding that pegs suspend reversion). Benchmarks: (i) unconditioned PPP signal, (ii) unhedged carry, (iii) 50/50 carry + PPP.
+* <em>OOS / look-ahead controls / execution:</em> Expanding-window estimation only; 1-month CPI publication lag; execute at $t+1$ close; zero parameter optimization on test window.
+* <em>Costs and primary metrics:</em> Model realistic NDF/forward roll costs (10 bps/month baseline, 50 bps stressed); track net annualized Sharpe ratio, information ratio vs. unconditioned PPP, 12m/24m directional hit rate, max drawdown, and Clark–West $p$-value.
+* <em>Robustness and predeclared continuation/failure criteria:</em> <strong>Pursue</strong> if regime-conditioned PPP improves OOS Sharpe by $\ge +0.20$ over unconditioned PPP and maintains positive net carry-adjusted returns in Float regimes; <strong>Revise/Stop</strong> if carry losses in Float/Free-fall regimes erase $&gt;80\%$ of spot gains or if regime-conditioning fails to reduce max drawdown vs. unconditioned PPP.</p>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued (<code>proposed_test</code>):</strong> Full replication of all 146-year spliced GMD/BIS/PWT datasets and 51-country FE-DOLS / wild-bootstrap pipelines is not required before testing the tradable FX-regime-conditioned PPP signal on liquid EM FX forwards. Note that exact replication would require GMD (Müller et al. 2025), Maddison 2023, PWT 11.0, Lane–Milesi-Ferretti EWN, BCRA daily ITCRM, and Factiva/IRR regime series.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<p><strong>Related papers / projects (evidence versus proposal):</strong>
+* <strong>Cross-asset carry &amp; PPP (<code>Ilmanen &amp; Maloney 2026</code>, Chapter 11):</strong> Directly parallels Ilmanen &amp; Maloney's observation that UIP fails on average (so survey/interest-differential depreciation predictions often fail to materialize over carry horizons), whereas this paper shows that in high-inflation EM FX (Argentina), real exchange rate reversion <em>does</em> hold over 2–5 year horizons via relative inflation, while failing over 1–3 years during fixed nominal pegs.
+* <strong>Regime-dependent dynamics (<code>Baele &amp; Bekaert 2026</code>; <code>Jungle Rock 2026</code>):</strong> Reinforces the vault theme that unconditional linear models hide strong regime heterogeneity—just as equity drawdowns split into crash/down/recovery regimes, EM RER reversion is conditional on nominal FX regime (suspended in pegs, rapid in floats/free-falls).
+* <strong>Vault Topic Wiki (<code>Short_Term_Mean_Reversion.md</code>):</strong> Contrasts short-horizon equity mean reversion with multi-year macro FX PPP mean reversion (half-life 1.9–4.5 years).</p>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<p><strong>Source-backed claim (<code>author_reported</code>):</strong> Across 146 annual and 1,005 monthly observations audited against 2007–2015 INDEC CPI manipulation, the Argentine peso's real exchange rate rejects a unit root with a finite half-life of 2.3–4.5 years, and strictly causal real-time PPP gaps outperform a random walk out-of-sample across 1–5 year horizons—whereas BEER fundamentals and 18-feature ML models add no robust predictive edge, and reversion is suspended under fixed nominal regimes until discrete exits.</p>
+<p><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Implement the L5.C minimum viable experiment across a liquid 15-currency EM FX forward panel (plus an ARS NDF case study) comparing unconditioned PPP value against the paper's causal <em>Float-only</em> regime-conditioned PPP signal, net of forward carry and roll transaction costs.</p>
+<p><strong>Verdict and decision owner:</strong> Pending review (human QC required before <code>approved</code> status; source PDF left in <code>00_Inbox</code> due to unlisted author identity).</p>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Frontmatter populated with bilingual title, primary/secondary topics, 6 method tags, role, horizon, universe</td>
+<td>Automated ingestion / 2026-12-06</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 cover unit-root battery, INDEC CPI audit, B-S/BEER failure, OOS Clark–West + wild bootstrap, regime dependence, ML/DML, and Sep 2026 valuation</td>
+<td>Automated ingestion / 2026-12-06</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>L5.A–C define causal CPI-lagged PPP signal, exact IRR-style regime filter, EM FX forward implementation, carry adjustment, costs, and pursue/stop thresholds</td>
+<td>Automated ingestion / 2026-12-06</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>pass</td>
+<td>All statistics linked to exact sections, Cuadros 1–14, Gráficos 1–15, and page numbers (pp. 1–32)</td>
+<td>Automated ingestion / 2026-12-06</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<p><strong>Source Drive ID / version:</strong> Local sync <code>00_Inbox/41vpfy.pdf 的副本.pdf</code> (32 pages, Working Paper dated 5 October 2026; PDF metadata title <code>¿Tiene equilibrio el peso argentino?</code>, author field empty). <strong>Archival exception logged:</strong> Source PDF left in <code>00_Inbox</code> per Step 5 ambiguity safeguard because no author or institution is credited in the document or metadata.
+<strong>Schema version:</strong> 0.1.1
+<strong>Changes / reviewer:</strong> Initial L0–L7 card drafted (2026-12-06); <code>review_status: pending_review</code>.</p>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-06 18:04 UTC+8</footer>
+</body>
+</html>

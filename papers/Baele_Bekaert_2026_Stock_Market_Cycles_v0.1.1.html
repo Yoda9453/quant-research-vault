@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock Market Cycles — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Lieven Baele, Geert Bekaert</div><div class="meta-item"><strong>Date</strong>2026-10</div><div class="meta-item"><strong>Primary Topic</strong>Market Regimes &amp; Drawdown Dynamics</div><div class="meta-item"><strong>Role</strong>regime_classification_and_risk_dynamics</div><div class="meta-item"><strong>Horizon</strong>daily_to_multi_month_cycles</div><div class="meta-item"><strong>Universe</strong>US Broad Equity Market (CRSP value-weighted daily total returns, Jan 1926–Feb 2024; post-1960 benchmark)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-pass" title="q4_traceability: pass">Q4: pass</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Turning-Point Algorithm</span><span class="tag">GMM Random-Walk Rejection Calibration</span><span class="tag">Cumulative-Return Regime Switching</span><span class="tag">Independent Mean-Volatility RS</span><span class="tag">LLM-Constructed WSJ Dictionary Validation</span><span class="tag">Multinomial Logit &amp; Encompassing Regressions</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="stock-market-cycles">Stock Market Cycles</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> How can bull (expansion) and bear (drawdown) phases in the US stock market be dated with minimal ad hoc assumptions, and within each phase, how can directional sub-regimes (crash, normal down, recovery; risk-on, normal up, correction) be statistically identified and validated? <em>(Abstract, p. 1; Sec. 1, pp. 2–5)</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong>
+1. <strong>Optimal bandwidth $\tau = 8$ months for phase dating (Sec. 2, Table 1, Fig. 1, pp. 5–11, 60–61):</strong> Defining peaks and troughs as local extrema over a centered window of $\tau$ months (with 22 trading days/month) and selecting $\tau$ to maximize GMM rejection of a Gaussian random walk across spell cumulative return, duration, and return impact (10,000 simulations) yields $\tau = 8$ months (0.14% non-rejection rate at 1% significance in post-1960; 0.12% in full 1926–2024 sample vs. 0.11% for $\tau=9$). In post-1960, <strong>bear markets</strong> cover <strong>22.7%</strong> of days across 70 spells with a median duration of <strong>74 days</strong> (note: text p. 11 mentions 70 days while Abstract p. 1, Intro p. 2, and Table 1 p. 60 report <strong>74 days</strong>) and median cumulative return <strong>$-16.2\%$</strong> (IQR $[-27.9\%, -10.8\%]$); <strong>bull markets</strong> have median duration <strong>294 days</strong> (IQR $[147, 527]$) and median cumulative return <strong>$+37.0\%$</strong> (IQR $[22.7\%, 55.0\%]$).
+2. <strong>Cumulative-return regime switching isolates directional mean states (Sec. 3, Tables 4–5, pp. 17–28, 64–66):</strong> Standard daily-return regime-switching models (<code>Ret-Common-RS</code>) are dominated by volatility clustering and fail to separate directional regimes (assigning $\mu_3 = 0$ on boundaries and labeling crash days as recoveries). Estimating a 3-state model on <strong>within-spell cumulative log returns</strong> relative to the filtered expected path (<code>Cumul-Common-RS</code>, 24 parameters) cleanly separates bear phases into <strong>crash</strong> ($-2.36\%$/day, $\sigma=1.80\%$, ergodic prob. $19.5\%$), <strong>normal down</strong> ($-0.24\%$/day, $\sigma=0.69\%$, $54.2\%$), and <strong>recovery</strong> ($+1.57\%$/day, $\sigma=1.19\%$, $26.3\%$); and bull phases into <strong>risk-on</strong> ($+1.74\%$/day, $\sigma=1.05\%$, $15.0\%$), <strong>normal up</strong> ($+0.21\%$/day, $\sigma=0.46\%$, $59.8\%$), and <strong>correction</strong> ($-1.05\%$/day, $\sigma=0.79\%$, $25.2\%$). Notably, crash days (12.2% of bear days) account for <strong>82%</strong> of median drawdown return (offset by $-71\%$ from recoveries), while risk-on days (8.5% of bull days) account for <strong>103%</strong> of median bull return (vs. $-133\%$ for corrections; <em>Table 5, p. 66</em>).
+3. <strong>Statistical, textual (WSJ), and crisis-episode validation (Secs. 3.4 &amp; 4, Tables 6–11, pp. 31–55, 66–69):</strong> While independent-mean/volatility daily-return models (<code>Ret-Indep-RS</code>) match 1–3 day ranked return quantiles well, they <strong>understate spell-level downside tail risk</strong> (11.8% lower-tail 90%-interval violations vs. 5% nominal in post-1960 bear spells; <code>Ret-Common-RS</code> is rejected at 29.4% violations; <em>Table 7, p. 67</em>) and assign 89–100% of crisis days to the "normal" state (<em>Sec. 4.2.3, Fig. 11, pp. 54, 84–85</em>). Tested against 7,487 trading days of <em>Wall Street Journal</em> articles (1995–2024) using an LLM-consensus dictionary ($\ge 3$ of 4 LLMs), <code>Cumul-Common-RS</code> outperforms all daily-return models in multinomial logits and 12 paired encompassing regressions for crash ($t=7.09\text{--}7.55$), correction ($t=5.18\text{--}5.69$), and risk-on ($t=5.60\text{--}6.85$) vocabulary (<em>Table 11, p. 69</em>).</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> Both the Phase I turning-point algorithm ($\tau/2 = 4$ months forward look-ahead around date $t$) and the Phase II smoothed regime probabilities are <strong>strictly ex-post descriptive filters, not real-time trading signals</strong> (<em>Sec. 5, p. 56</em>: <em>"Our modeling is based on the ex-post identification of peaks and troughs... whether the transition between bull and bear market phases... is predictable [is] defer[red] to future work"</em>). Furthermore, the within-phase model assumes fixed phase transition probability $1$ between peaks and troughs, meaning live implementation requires either a causal trailing/filtered regime model or macro/option predictors.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Financial markets do not switch smoothly between monolithic "good" and "bad" states; rather, prolonged drawdowns are punctured by violent bear-market rallies ("dead cat bounces" / short squeezes), and prolonged expansions are punctuated by sharp pullbacks and speculative surges <em>(Secs. 1 &amp; 3.1, pp. 2, 17–18)</em>. Standard daily-return HMMs fail to extract these directional regimes because daily return signal-to-noise is low ($\mu \ll \sigma$), causing maximum likelihood to lock onto persistent volatility regimes instead of mean dynamics <em>(Sec. 3.2 &amp; 3.3.2, pp. 20, 28–29)</em>. By resetting the cumulative log-return path at each peak/trough and modeling deviations from the <em>probability-weighted expected cumulative path</em> $\hat{x}_{i,t} = \hat{x}_{i,t-1} + FP_t' Dr$, persistent directional streaks (multi-day crashes, corrections, risk-on bursts) accumulate in the conditional mean and become cleanly identifiable <em>(Sec. 3.2.1, pp. 20–21; Sec. 4.2.3, p. 55)</em>.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong>
+1. <strong>Why cumulative-path filtering beats daily-return HMMs for regime labeling:</strong> In daily log-returns, a $-2\%$ crash day followed by a $+1.5\%$ bounce looks statistically similar to high-variance white noise around zero. Cumulating returns against an expected drift anchor acts as an implicit low-pass filter on the mean—turning 2- to 5-day directional clusters (median regime durations are 1–3 days; <em>Table 4B.2, p. 65</em>) into distinct level trajectories while keeping high-frequency noise out of the state classification.
+2. <strong>Risk-management implication (fat tails &amp; concentration of returns):</strong> Because 82% of drawdown losses occur on just 12.2% of bear-market days (crash regime) and 103% of bull-market gains occur on just 8.5% of bull-market days (risk-on regime), static volatility-targeting or naive "buy-the-dip / sell-the-rip" rules face acute timing asymmetry: missing risk-on bursts leaves an investor flat/negative in bull markets, while failing to de-risk during crash clusters leaves nearly the entire drawdown intact.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Data &amp; Sample (Sec. 2.1, p. 6):</strong> CRSP daily value-weighted US stock returns (including dividends), Jan 1926–Feb 2024. Log prices $p_t = \log(P_t)$ and daily log returns $r_t = \log(P_t/P_{t-1})$. Benchmark sample: post-1960 (through Feb 2024; 34 bear and 34 bull spells in Table 7); Full sample: 1926–2024 (57 bear, 58 bull spells). CPI-adjusted real index also tested (<em>Sec. 2.5, p. 16</em>).
+* <strong>Step 1 — Turning-Point Phase Dating &amp; Bandwidth Calibration (Secs. 2.1–2.2, pp. 5–11):</strong>
+  * Potential peak (trough) at $t$: $p_t = \max$ ($\min$) over centered window of $k = 22\tau$ trading days ($k/2$ before, $k/2 - 1$ after). Enforce alternation by taking highest of consecutive peaks / lowest of consecutive troughs.
+  * Calibrate $\tau \in \{5,\dots,20\}$: Compute sample mean &amp; SD of spell Cumulative Return ($CR$), Duration ($DUR$), and Return Impact ($RI = CR/DUR$) separately for bull and bear spells. Simulate $10{,}000$ Gaussian random walks $p_t - p_{t-1} = \bar{\mu} + \bar{\sigma}\varepsilon_t$, standardize each simulated spell metric into $z$-scores vs. empirical $(\mu_S, \sigma_S)$, and run a 6-df Hansen (1982) GMM test (Newey–West HAC with lag $N^{1/3}$) for zero mean and unit variance at the 1% level. Select $\tau=8$ (minimizes non-rejection rate at $0.14\%$ post-1960).
+* <strong>Step 2 — Five Within-Phase Regime-Switching Models (Sec. 3.2, pp. 19–23):</strong>
+  * Within bear spells $x_{j,t}^{\text{bear}} = I_t - Pe_j$ and bull spells $x_{i,t}^{\text{bull}} = I_t - Tr_i$, define 3 states per phase: $\{\text{crash}, \text{down}, \text{recov}\}$ and $\{\text{ro}, \text{up}, \text{correc}\}$ with $3\times 3$ Markov transition matrices $\Pi^{\text{bear}}, \Pi^{\text{bull}}$.
+  * <strong>Benchmark <code>Cumul-Common-RS</code> (24 params: 12 per phase):</strong>
+    $$x_{j,t+1}^{\text{bear}} = \hat{x}_{j,t}^{\text{bear}} + \mu_{S_{t+1}^{\text{bear}}} + \sigma_{S_{t+1}^{\text{bear}}}^{\text{bear}}\varepsilon_{j,t+1}, \quad \mu^{\text{bear}} = [-|d_1|-|d_2|,\ -|d_1|,\ +|d_3|]'$$
+    $$x_{i,t+1}^{\text{bull}} = \hat{x}_{i,t}^{\text{bull}} + \mu_{S_{t+1}^{\text{bull}}} + \sigma_{S_{t+1}^{\text{bull}}}^{\text{bull}}\varepsilon_{i,t+1}, \quad \mu^{\text{bull}} = [+|u_1|+|u_2|,\ +|u_1|,\ -|u_3|]'$$
+    where the anchor path updates via filtered probabilities $FP_t$: $\hat{x}_{z,t} = \hat{x}_{z,t-1} + FP_t' Dr$, initialized at $\hat{x}_{z,0}=0$, and $\varepsilon \sim \mathcal{N}(0,1)$ estimated by QMLE (Huber–White SEs).
+  * <strong>4 Competing Models:</strong> <code>Cumul-Indep-RS-R</code> (26 params: cumulative path with 3 mean regimes $\times$ 2 independent volatility regimes via Kronecker product $\Pi_\mu \otimes \Pi_\sigma$); <code>Ret-Common-RS</code> (24 params: daily returns $r_{t|k} = \mu_{S_t} + \sigma_{S_t}\varepsilon_t$); <code>Ret-Indep-RS</code> (36 params: daily returns with 3 mean $\times$ 3 independent vol regimes); <code>Ret-Indep-RS-R</code> (26 params: daily returns with 3 mean $\times$ 2 independent vol regimes).
+* <strong>Step 3 — Statistical Fit &amp; WSJ Text Validation (Secs. 3.4 &amp; 4.1, pp. 31–48):</strong>
+  * <em>Ranked quantile MAD:</em> Pool daily returns per phase, rank into bottom 15%, middle 70%, top 15%, compute 25th/50th/75th percentiles for $\sqrt{h}$-scaled forward returns ($h=1,2,3,5$d; 36 targets/phase) across $R=1{,}000$ Monte Carlo simulations.
+  * <em>Spell-level coverage:</em> Simulate $R=1{,}000$ paths of each spell's length $T_j$ and test empirical 90% interval coverage via Kupiec/Christoffersen $z$-stat.
+  * <em>LLM-panel WSJ validation:</em> Factiva WSJ equity-anchored articles (Jan 1995–Feb 2024, 7,487 trading days, avg 11.8 articles/day). Dictionary built blindly by agreement ($\ge 3$ of 4 LLMs: Gemini 3.1 Pro, Claude Opus 5, Grok 4.20, GPT-5.6) using symmetric phase-conditioned prompts excluding routine-day stems (<em>Table 8, p. 68</em>). Tested via reactive ($t+1$ text on day-$t$ regime) multinomial logit, paired encompassing regressions $C_{t+1}^g = \alpha + \gamma_C D_{C,t}^g + \gamma_R D_{R,t}^g + u_{t+1}$, placebo ratio, spell confirmation rate, and mention coverage rate.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optimal bandwidth $\tau$ (GMM RW test)</td>
+<td><strong>$\tau = 8$ months</strong>: <strong>0.14%</strong> non-rejection at 1% (post-1960); <strong>0.12%</strong> (full sample; $\tau=9$ is 0.11%)</td>
+<td>10,000 RW simulations; $\tau \ge 12$ jumps $&gt;7\%$ non-rejection</td>
+<td>Sec. 2.2.2, Fig. 1, pp. 10–11</td>
+</tr>
+<tr>
+<td>Post-1960 bull &amp; bear spell stats ($\tau=8$)</td>
+<td><strong>Bear:</strong> 22.7% of days, 70 spells, median <strong>74d</strong> (IQR 44–157), median return <strong>$-16.2\%$</strong>; <strong>Bull:</strong> 77.3%, median <strong>294d</strong> (IQR 147–527), median <strong>$+37.0\%$</strong></td>
+<td>Full 1926–2024: Bear 25.9%, 102d, $-17.1\%$; Bull 219d, $+34.6\%$; 80.1% overlap with Pagan–Sossounov (2003), 30.1% with NBER</td>
+<td>Sec. 2.3–2.4, Tables 1–2, pp. 11–15, 60–62</td>
+</tr>
+<tr>
+<td><code>Cumul-Common-RS</code> Bear parameters (post-1960)</td>
+<td>Means: Crash <strong>$-2.36\%$</strong>, Down <strong>$-0.24\%$</strong>, Recov <strong>$+1.57\%$</strong>/day; Daily vol: $1.80\%, 0.69\%, 1.19\%$; Staying probs: $0.537, 0.734, 0.546$; Ergodic: $20\%/54\%/26\%$</td>
+<td>In-sample incidence: $12.2\%/70.2\%/17.6\%$; median duration: 2d crash (max 13d), 3d down, 2d recov</td>
+<td>Sec. 3.3.1, Table 4, pp. 24–26, 64–65</td>
+</tr>
+<tr>
+<td><code>Cumul-Common-RS</code> Bull parameters (post-1960)</td>
+<td>Means: Risk-on <strong>$+1.74\%$</strong>, Up <strong>$+0.21\%$</strong>, Corr <strong>$-1.05\%$</strong>/day; Daily vol: $1.05\%, 0.46\%, 0.79\%$; Staying probs: $0.368, 0.713, 0.510$; Ergodic: $15\%/60\%/25\%$</td>
+<td>In-sample incidence: $8.5\%/73.5\%/18.1\%$; median duration: 1d RO (max 8d), 3d up, 2d corr</td>
+<td>Sec. 3.3.1, Table 4, pp. 24–26, 64–65</td>
+</tr>
+<tr>
+<td>Return attribution across regimes (post-1960)</td>
+<td>Bear median share of total return: Crash <strong>82%</strong>, Down <strong>92%</strong>, Recov <strong>$-71\%$</strong>; Bull median share: Risk-on <strong>103%</strong>, Up <strong>126%</strong>, Corr <strong>$-133\%$</strong></td>
+<td>Post-1960 spells; illustrates extreme concentration of returns in low-incidence regimes</td>
+<td>Sec. 3.3.1, Table 5, pp. 27, 66</td>
+</tr>
+<tr>
+<td>Distributional quantile fit (MAD in pp, post-1960)</td>
+<td><strong>1d:</strong> <code>Ret-Indep-RS</code> best (Bear $0.12$, Bull $0.04$) vs. <code>Cumul-Common-RS</code> ($0.68, 0.39$); <strong>5d:</strong> <code>Cumul-Common-RS</code> best in Bear (<strong>$0.16$</strong> vs. $0.24$–$0.41$) &amp; <code>Cumul-Indep-RS-R</code> best in Bull (<strong>$0.06$</strong> vs. $0.14$–$0.16$)</td>
+<td>1,000 Monte Carlo sims; <code>Ret-Common-RS</code> worst at 2d–5d ($0.28\text{--}0.41$ Bear)</td>
+<td>Sec. 3.4.1, Table 6, Fig. 8, pp. 31–34, 66, 79</td>
+</tr>
+<tr>
+<td>Spell-level 90% interval coverage (post-1960 Bear, $S=34$)</td>
+<td><code>Cumul-Common-RS</code>: <strong>97.1%</strong> (2.9% lower viol.); <code>Ret-Indep-RS</code>: <strong>88.2%</strong> (11.8% lower viol.); <code>Ret-Common-RS</code>: <strong>70.6%*</strong> (29.4% lower viol., rejected at 5%)</td>
+<td>Full sample Bull ($S=58$): <code>Ret-Indep-RS-R</code> rejected at 79.3%*; <code>Cumul-Common-RS</code> 96.6%</td>
+<td>Sec. 3.4.2, Table 7, pp. 34–36, 67</td>
+</tr>
+<tr>
+<td>WSJ text validation (1995–2024, $t+1$ text)</td>
+<td>Bear-state WSJ terms $1.52\times$ higher in bear vs. bull ($t=12.3$). Encompassing $\gamma_C$: Crash <strong>$0.234\text{--}0.254^{***}$</strong> ($t=7.1\text{--}7.6$), Correction <strong>$0.042\text{--}0.045^{***}$</strong> ($t=5.2\text{--}5.7$), Risk-on <strong>$0.111\text{--}0.131^{***}$</strong> ($t=5.6\text{--}6.9$)</td>
+<td>Rivals insignificant in 11/12 encompassing pairings (only <code>Ret-Indep-RS-R</code> risk-on $0.091^{***}$ survives); Recovery uninformative day-by-day but confirmed at spell level (85% conf. / 42% cov.)</td>
+<td>Sec. 4.1.4, Tables 9–11, pp. 44–48, 68–69</td>
+</tr>
+<tr>
+<td>Crisis episode anatomies (<code>Cumul-Common-RS</code>)</td>
+<td><strong>Black Monday (73d, $-28.8\%$):</strong> 26% crash ($-2.1\%$/d); <strong>TMT Bust (420d, $-41.3\%$):</strong> 15% crash ($-2.0\%$/d); <strong>GFC (369d, $-49.5\%$):</strong> 21% crash ($-2.4\%$/d); <strong>COVID-19 (23d, $-32.4\%$):</strong> 78% crash ($-2.4\%$/d)</td>
+<td><code>Ret-Indep-RS</code> labels 89–100% of crisis days and 93–99% of rally days as "normal"</td>
+<td>Sec. 4.2, Fig. 9–11, pp. 48–55, 80–85</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* <strong>Ex-post phase identification (<code>Sec. 5, p. 56</code>):</strong> The turning-point algorithm requires $\tau/2 = 4$ months of future prices around date $t$, and within-phase models assume phase persistence equals $1$ between turning points; real-time phase-transition forecasting is explicitly deferred to future research.
+* <strong>Day-level recovery lexicon failure (<code>Sec. 4.1.4, pp. 46–47</code>):</strong> None of the five models' recovery-regime labels load significantly on recovery-specific WSJ vocabulary at day $t+1$ (though recovery spells align at the episode window level, and recovery days load positively on bull-state/risk-on vocabulary).
+* <strong>Gaussian shocks &amp; constant transition probabilities (<code>Sec. 3.2.1, pp. 19–21</code>):</strong> Shocks within regimes are modeled as $\mathcal{N}(0,1)$ and transition probabilities are time-invariant within phases (no macro or volatility-feedback covariates).</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Look-ahead disqualification for direct backtesting:</strong> Any strategy using $\tau=8$ turning points or smoothed regime probabilities as a live signal suffers severe 4-month forward look-ahead bias. The framework is immediately valid as an <strong>ex-post performance attribution / risk-labeling benchmark</strong> (e.g., evaluating tail hedges or active managers across crash vs. recovery vs. risk-on days), whereas live trading requires converting Step 1–2 into a causal <em>filtered</em> (one-sided) specification.
+2. <strong>Sample-size discrepancy &amp; minor table typo check:</strong> The paper alternates between citing median bear duration as "74 days" (Abstract p. 1, Intro p. 2, Table 1 p. 60) and "70 days" in Sec. 2.3 text (p. 11, conflating <code># Spells = 70</code> with <code>Median = 74</code> in Table 1 Panel A), and full-sample Table 1B vs. Table 7C/D has 57 bear / 58 bull spells vs. 116 total spells ($58+58$, edge spell boundary). Minor, but worth noting when scripting replication checks.
+3. <strong>Filtered probability drift sensitivity:</strong> In <code>Cumul-Common-RS</code>, the cumulative path benchmark $\hat{x}_{z,t} = \hat{x}_{z,t-1} + FP_t' Dr$ assumes exact spell-start alignment at the true peak/trough. In real time, when the exact peak/trough date is unknown, cumulative-deviation anchors can drift if a bull/bear transition is missed by weeks.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Because short-term directional equity sub-regimes (crash/recovery within drawdowns; correction/risk-on within expansions) exhibit 1-to-3 day persistence and are masked by volatility clustering in standard daily-return HMMs, <strong>filtering cumulative returns relative to an expected filtered-drift anchor</strong> (or causal rolling drawdown/run-up) extracts directional mean persistence far more cleanly than daily-return HMMs. A reduced-form live test must preserve: (1) causal (one-sided, zero look-ahead) phase &amp; within-phase estimation, (2) cumulative-path (or multi-day smoothed return) mean identification rather than pure daily return volatility regimes, and (3) separate parameterization of crash vs. recovery vs. normal-down dynamics. Detail discardable: ex-post centered $\tau=8$ turning points, 4-LLM WSJ dictionary construction.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<p><strong>Available data and instruments (<code>proposed_test</code>):</strong>
+* <em>Data:</em> Daily S&amp;P 500 total return index (CRSP or SPY total return + FRED TB3MS risk-free rate), VIX / realized volatility for benchmark comparison.
+* <em>Signal timestamp and first eligible trade:</em> Estimate causal filtered regime probabilities $FP_t$ using market close at day $t$; execute equity/cash or equity-beta scaling at $t+1$ close (1-day execution lag to avoid close-of-day auction look-ahead).
+* <em>Positions, cash, costs, leverage, liquidity, other constraints:</em> Trade SPY / ES E-mini futures against 3M T-bills (0% to 100% net equity exposure, or 0%–125% if testing volatility-managed overlay); transaction cost 2–5 bps one-way on ES/SPY; no shorting needed for defensive cash-scaling baseline.
+* <em>Deviations from paper:</em> Replace the ex-post centered $\tau=8$ phase splitter with a <strong>causal trailing drawdown/rally rule</strong> (e.g., causal Lunde–Timmermann 15% drawdown / 20% rally trigger, or a unified 6-state causal <code>Cumul-Common-RS</code> / rolling-anchor cumulative HMM initialized from rolling $N$-day highs/lows), using <strong>filtered</strong> probabilities $P(S_t \mid I_t)$ rather than smoothed probabilities $P(S_t \mid I_T)$.</p>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<p><strong>Question and null (<code>proposed_test</code>):</strong>
+Does a <strong>causal (filtered) cumulative-return regime-switching model</strong> deliver superior out-of-sample risk-adjusted returns and drawdown control (or superior 5-day ahead left-tail VaR/ES calibration) compared to (a) a standard daily-return 3-state HMM (<code>Ret-Common-RS</code> / <code>Ret-Indep-RS-R</code>) and (b) simple volatility-managed equity (Moreira–Muir style)?
+* <em>Null ($H_0$):</em> Out-of-sample Sharpe ratio, max drawdown, and 5-day 5% VaR coverage of the causal cumulative-RS allocation rule do not significantly beat the causal daily-return RS rule or buy-and-hold SPY after costs.
+* <em>Market-data proxy and sample:</em> S&amp;P 500 daily total return (or CRSP VW index), 1960–2024; initial training burn-in 1960–1984 (25 years), expanding/rolling annual re-estimation and OOS evaluation 1985–2024.
+* <em>Signal and parameter specification:</em> Causal two-level state model: (1) causal phase state via trailing peak-to-trough $-15\%$ / trough-to-peak $+20\%$ threshold (or causal 6-state cumulative HMM reset at trailing 176-day ($\tau=8$) rolling extrema once confirmed by threshold); (2) <code>Cumul-Common-RS</code> drift/vol parameters estimated strictly on pre-$t$ data; daily filtered crash probability $P_t^f(\text{crash})$ and risk-on probability $P_t^f(\text{ro})$.
+* <em>Benchmark and position rule:</em> Equity weight $w_{t+1} = 1 - \min(0.8, P_t^f(\text{crash}) + 0.5 P_t^f(\text{down}))$ (or binary de-risk when $P_t^f(\text{crash}) &gt; 0.5$, floored at 20% equity to avoid permanent whipsaw). Benchmarks: (i) 100% buy-and-hold, (ii) causal <code>Ret-Common-RS</code> using same weight mapping, (iii) realized-vol-targeted equity scaled to match long-run vol.
+* <em>OOS / look-ahead controls / execution:</em> Strictly causal filtered probabilities only; parameters frozen on prior year-end expanding window; 1-day execution delay ($t \to t+1$ close).
+* <em>Costs and primary metrics:</em> 3 bps round-trip execution cost on weight changes $\Delta w_t$; track OOS Sharpe, Sortino, max drawdown, Calmar ratio, turnover, and Kupiec/Christoffersen 5-day 5% VaR exceedance test.
+* <em>Robustness and predeclared continuation/failure criteria:</em> <strong>Pursue</strong> if causal <code>Cumul-Common-RS</code> beats causal <code>Ret-Common-RS</code> in OOS Calmar ratio by $\ge 15\%$ and maintains positive net alpha over buy-and-hold at equalized volatility across 1985–2024 and post-2000; <strong>Revise/Stop</strong> if whipsaw turnover erodes Sharpe below buy-and-hold or if causal reset lags eliminate the crash-identification edge.</p>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued (<code>proposed_test</code>):</strong> Exact replication of the ex-post $\tau=8$ GMM calibration and LLM-WSJ multinomial logit validation is not needed for live trading research, though implementing the Section 2.1/3.2.1 Python MLE estimator on CRSP/S&amp;P 500 daily returns is straightforward as an ex-post regime-labeling utility for evaluating other Vault strategies (such as tail hedges or trend following).</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<p><strong>Related papers / projects (evidence versus proposal):</strong>
+* <strong>Regime &amp; drawdown literature (<code>Ilmanen et al. 2021</code>, <code>Haase &amp; Neuenkirch 2021</code>, <code>Jungle Rock 2026</code>):</strong> Provides an empirical ex-post taxonomy of equity drawdowns and rallies that can serve as a <em>benchmark evaluation grid</em> for tail-risk hedging and macro-regime indicators in the Vault—specifically separating crash days (82% of bear losses) from recovery bounces ($-71\%$ offset).
+* <strong>Crash alarm &amp; tail-risk systems (<code>Montana et al. 2022</code>, <code>Strub n.d.</code>):</strong> Baele &amp; Bekaert's finding that <code>Cumul-Common-RS</code> achieves accurate spell-level 90% drawdown coverage (97.1% vs. 70.6% for <code>Ret-Common-RS</code>) directly motivates testing cumulative-path regime filters as inputs to dynamic trade-sizing and drawdown-control modules.
+* <strong>Return expectations &amp; market cycles (<code>Ilmanen &amp; Maloney 2026</code>, Chapter 10):</strong> Explains behaviorally why investors abandon diversifiers during prolonged normal-up bull spells (73.5% of bull days, $\sigma=7.3\%$ ann.) even though crash days carry nearly all drawdown damage.</p>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<p><strong>Source-backed claim (<code>author_reported</code>):</strong> Using a single GMM-calibrated turning-point bandwidth ($\tau = 8$ months) and a cumulative-return regime-switching model (<code>Cumul-Common-RS</code>), US stock market cycles decompose cleanly into persistent directional sub-regimes (crash/down/recovery in bears; risk-on/up/correction in bulls) that match <em>Wall Street Journal</em> market vocabulary, reproduce major historical crisis/rally narratives, and preserve spell-level downside tail coverage where daily-return HMMs fail.</p>
+<p><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Build a causal (one-sided filtered) cumulative-return regime-switching model on S&amp;P 500 daily returns (OOS 1985–2024) and test whether de-risking on filtered crash probabilities outperforms causal daily-return HMMs and volatility targeting net of 3 bps turnover costs.</p>
+<p><strong>Verdict and decision owner:</strong> Pending review (human QC required before <code>approved</code> status).</p>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Frontmatter populated with authors, date, topic, 6 method tags, role, horizon, universe</td>
+<td>Automated ingestion / 2026-12-06</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture $\tau=8$ GMM calibration, 5 RS model specs, Table 4–7 fit/coverage, WSJ LLM-dictionary validation, and crisis/rally anatomies</td>
+<td>Automated ingestion / 2026-12-06</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>L5.A–C convert ex-post filter into causal one-sided filtered experiment with explicit OOS window, benchmarks, costs, and stop rules</td>
+<td>Automated ingestion / 2026-12-06</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>pass</td>
+<td>Every numerical claim tied to Tables 1–11, Figs. 1–11, and exact pages (pp. 1–87)</td>
+<td>Automated ingestion / 2026-12-06</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<p><strong>Source Drive ID / version:</strong> Local sync <code>00_Inbox/Stock Market Cycles.pdf</code> -&gt; archived to <code>03_Raw/Baele and Bekaert (2026) - Stock Market Cycles.pdf</code> (97 pages, October 2026).
+<strong>Schema version:</strong> 0.1.1
+<strong>Changes / reviewer:</strong> Initial L0–L7 card drafted (2026-12-06); <code>review_status: pending_review</code>.</p>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-06 18:04 UTC+8</footer>
+</body>
+</html>

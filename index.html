@@ -433,29 +433,80 @@ function toggleTheme() {
       <h1>Quant Research Paper Summaries</h1>
       <p>Automated daily synthesis of quantitative finance papers from Google Drive (L0–L7 schema, empirical tables, and reduced-form lab proposals).</p>
       <div class="stats-row">
-        <div class="stat-chip"><strong>36</strong> Papers</div>
-        <div class="stat-chip"><strong>22</strong> Primary Topics</div>
+        <div class="stat-chip"><strong>39</strong> Papers</div>
+        <div class="stat-chip"><strong>25</strong> Primary Topics</div>
         <div class="stat-chip"><strong>1</strong> Topic Wikis</div>
-        <div class="stat-chip">Last updated: <strong>2026-12-05 18:06 UTC+8</strong></div>
+        <div class="stat-chip">Last updated: <strong>2026-12-06 18:04 UTC+8</strong></div>
       </div>
     </section>
 
     <div class="controls">
       <input id="searchBox" class="search-input" type="search" placeholder="Search titles, authors, methods, universes, or findings...">
       <select id="roleFilter" class="select-input">
-        <option value="ALL">All Roles</option><option value="Crash forecasting">Crash forecasting</option><option value="Hedging / credit">Hedging / credit</option><option value="Hedging / redeployment">Hedging / redeployment</option><option value="Macro tail forecasting">Macro tail forecasting</option><option value="Measurement / pricing">Measurement / pricing</option><option value="Portfolio construction">Portfolio construction</option><option value="alpha">alpha</option><option value="hedge / implementation">hedge / implementation</option><option value="hedge / portfolio overlay">hedge / portfolio overlay</option><option value="indicator">indicator</option><option value="method">method</option><option value="portfolio construction">portfolio construction</option><option value="portfolio_construction">portfolio_construction</option><option value="regime / portfolio overlay">regime / portfolio overlay</option><option value="risk">risk</option><option value="risk constraint / overlay">risk constraint / overlay</option><option value="risk evaluation / hedge">risk evaluation / hedge</option><option value="risk factor / forecasting">risk factor / forecasting</option><option value="risk_factor_and_macroprudential_diagnostic">risk_factor_and_macroprudential_diagnostic</option><option value="risk_theory">risk_theory</option>
+        <option value="ALL">All Roles</option><option value="Crash forecasting">Crash forecasting</option><option value="Hedging / credit">Hedging / credit</option><option value="Hedging / redeployment">Hedging / redeployment</option><option value="Macro tail forecasting">Macro tail forecasting</option><option value="Measurement / pricing">Measurement / pricing</option><option value="Portfolio construction">Portfolio construction</option><option value="alpha">alpha</option><option value="hedge / implementation">hedge / implementation</option><option value="hedge / portfolio overlay">hedge / portfolio overlay</option><option value="indicator">indicator</option><option value="macro_fx_signal_and_valuation">macro_fx_signal_and_valuation</option><option value="method">method</option><option value="portfolio construction">portfolio construction</option><option value="portfolio_construction">portfolio_construction</option><option value="regime / portfolio overlay">regime / portfolio overlay</option><option value="regime_classification_and_risk_dynamics">regime_classification_and_risk_dynamics</option><option value="risk">risk</option><option value="risk constraint / overlay">risk constraint / overlay</option><option value="risk evaluation / hedge">risk evaluation / hedge</option><option value="risk factor / forecasting">risk factor / forecasting</option><option value="risk_factor_and_macroprudential_diagnostic">risk_factor_and_macroprudential_diagnostic</option><option value="risk_theory">risk_theory</option><option value="strategic_asset_allocation_and_cma_framework">strategic_asset_allocation_and_cma_framework</option>
       </select>
     </div>
 
     <div class="topic-pills" id="topicPills">
-      <button class="topic-pill active" data-topic="ALL">All Topics</button><button class="topic-pill" data-topic="Machine Learning &amp; Cross-Sectional Alpha">Machine Learning &amp; Cross-Sectional Alpha</button><button class="topic-pill" data-topic="Macro Regimes &amp; Business Cycle Measurement">Macro Regimes &amp; Business Cycle Measurement</button><button class="topic-pill" data-topic="Multi-Asset Diversification &amp; Copula Regimes">Multi-Asset Diversification &amp; Copula Regimes</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Asset Allocation">Portfolio Construction &amp; Asset Allocation</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Execution">Portfolio Construction &amp; Execution</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Matrix Dynamics">Portfolio Construction &amp; Matrix Dynamics</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Tail Risk Control">Portfolio Construction &amp; Tail Risk Control</button><button class="topic-pill" data-topic="Rates &amp; Fixed Income Alpha">Rates &amp; Fixed Income Alpha</button><button class="topic-pill" data-topic="Systemic Risk &amp; Tail Dependence">Systemic Risk &amp; Tail Dependence</button><button class="topic-pill" data-topic="Tactical Asset Allocation &amp; Market Timing">Tactical Asset Allocation &amp; Market Timing</button><button class="topic-pill" data-topic="Tail Risk">Tail Risk</button><button class="topic-pill" data-topic="Tail Risk &amp; Asset Pricing">Tail Risk &amp; Asset Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Copula Dependence">Tail Risk &amp; Copula Dependence</button><button class="topic-pill" data-topic="Tail Risk &amp; Option Pricing">Tail Risk &amp; Option Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Rare Disasters">Tail Risk &amp; Rare Disasters</button><button class="topic-pill" data-topic="Tail Risk Forecasting">Tail Risk Forecasting</button><button class="topic-pill" data-topic="Tail Risk Hedging">Tail Risk Hedging</button><button class="topic-pill" data-topic="Tail Risk Hedging / Measurement">Tail Risk Hedging / Measurement</button><button class="topic-pill" data-topic="Tail Risk Measurement &amp; Pricing">Tail Risk Measurement &amp; Pricing</button><button class="topic-pill" data-topic="Uncategorized">Uncategorized</button><button class="topic-pill" data-topic="Volatility Markets &amp; Tail Behavior">Volatility Markets &amp; Tail Behavior</button><button class="topic-pill" data-topic="statarb">statarb</button>
+      <button class="topic-pill active" data-topic="ALL">All Topics</button><button class="topic-pill" data-topic="Capital Market Assumptions &amp; Expected Returns">Capital Market Assumptions &amp; Expected Returns</button><button class="topic-pill" data-topic="FX Valuation &amp; Macro Econometrics">FX Valuation &amp; Macro Econometrics</button><button class="topic-pill" data-topic="Machine Learning &amp; Cross-Sectional Alpha">Machine Learning &amp; Cross-Sectional Alpha</button><button class="topic-pill" data-topic="Macro Regimes &amp; Business Cycle Measurement">Macro Regimes &amp; Business Cycle Measurement</button><button class="topic-pill" data-topic="Market Regimes &amp; Drawdown Dynamics">Market Regimes &amp; Drawdown Dynamics</button><button class="topic-pill" data-topic="Multi-Asset Diversification &amp; Copula Regimes">Multi-Asset Diversification &amp; Copula Regimes</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Asset Allocation">Portfolio Construction &amp; Asset Allocation</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Execution">Portfolio Construction &amp; Execution</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Matrix Dynamics">Portfolio Construction &amp; Matrix Dynamics</button><button class="topic-pill" data-topic="Portfolio Construction &amp; Tail Risk Control">Portfolio Construction &amp; Tail Risk Control</button><button class="topic-pill" data-topic="Rates &amp; Fixed Income Alpha">Rates &amp; Fixed Income Alpha</button><button class="topic-pill" data-topic="Systemic Risk &amp; Tail Dependence">Systemic Risk &amp; Tail Dependence</button><button class="topic-pill" data-topic="Tactical Asset Allocation &amp; Market Timing">Tactical Asset Allocation &amp; Market Timing</button><button class="topic-pill" data-topic="Tail Risk">Tail Risk</button><button class="topic-pill" data-topic="Tail Risk &amp; Asset Pricing">Tail Risk &amp; Asset Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Copula Dependence">Tail Risk &amp; Copula Dependence</button><button class="topic-pill" data-topic="Tail Risk &amp; Option Pricing">Tail Risk &amp; Option Pricing</button><button class="topic-pill" data-topic="Tail Risk &amp; Rare Disasters">Tail Risk &amp; Rare Disasters</button><button class="topic-pill" data-topic="Tail Risk Forecasting">Tail Risk Forecasting</button><button class="topic-pill" data-topic="Tail Risk Hedging">Tail Risk Hedging</button><button class="topic-pill" data-topic="Tail Risk Hedging / Measurement">Tail Risk Hedging / Measurement</button><button class="topic-pill" data-topic="Tail Risk Measurement &amp; Pricing">Tail Risk Measurement &amp; Pricing</button><button class="topic-pill" data-topic="Uncategorized">Uncategorized</button><button class="topic-pill" data-topic="Volatility Markets &amp; Tail Behavior">Volatility Markets &amp; Tail Behavior</button><button class="topic-pill" data-topic="statarb">statarb</button>
     </div>
 
     <div class="section-title">
-      <span>Paper Summaries (<span id="visibleCount">36</span> / 36)</span>
+      <span>Paper Summaries (<span id="visibleCount">39</span> / 39)</span>
     </div>
     <section class="grid" id="paperGrid">
       
+            <article class="card paper-card"
+              data-topic="Capital Market Assumptions &amp; Expected Returns"
+              data-role="strategic_asset_allocation_and_cma_framework"
+              data-year="2026"
+              data-search="understanding return expectations antti ilmanen, thomas maloney capital market assumptions &amp; expected returns behavioral finance &amp; extrapolation equity valuation &amp; cape yield curve &amp; term premia diversifying alternatives &amp; carry return decomposition (yield + growth + repricing) caey / ddm forecasting survey-based expectations analysis cross-asset carry analysis term-structure yield decomposition global equities (us vs. non-us developed), us &amp; global government bonds, diversifying liquid alternatives (trend, emn, macro), private equity, cross-asset carry 2026 question: how do investors actually form multi-year return expectations across equities, bonds, and alternatives, how do survey-based &quot;subjective&quot; expectations diverge from yield/valuation-based &quot;objective&quot; expected returns, and what does this mean for asset allocation amid mi...">
+              <div class="card-meta">
+                <span>2026</span>
+                <span>· strategic_asset_allocation_and_cma_framework</span>
+                <span>· multi_year_3_to_10_years</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Ilmanen_Maloney_2026_Understanding_Return_Expectations_v0.1.1.html">Understanding Return Expectations</a></h3>
+              <div class="card-authors">Antti Ilmanen, Thomas Maloney</div>
+              <p class="card-summary">Question: How do investors actually form multi-year return expectations across equities, bonds, and alternatives, how do survey-based &quot;subjective&quot; expectations diverge from yield/valuation-based &quot;objective&quot; expected returns, and what does this mean for asset allocation amid mi...</p>
+              <div class="tags"><span class="tag topic">Capital Market Assumptions &amp; Expected Returns</span><span class="tag">Return Decomposition (Yield + Growth + Repricing)</span><span class="tag">CAEY / DDM Forecasting</span><span class="tag">Survey-Based Expectations Analysis</span><span class="tag">Cross-Asset Carry Analysis</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="Market Regimes &amp; Drawdown Dynamics"
+              data-role="regime_classification_and_risk_dynamics"
+              data-year="2026"
+              data-search="stock market cycles lieven baele, geert bekaert market regimes &amp; drawdown dynamics bull and bear market dating regime-switching models tail risk &amp; crash dynamics financial text analysis turning-point algorithm gmm random-walk rejection calibration cumulative-return regime switching independent mean-volatility rs llm-constructed wsj dictionary validation multinomial logit &amp; encompassing regressions us broad equity market (crsp value-weighted daily total returns, jan 1926–feb 2024; post-1960 benchmark) 2026 question: how can bull (expansion) and bear (drawdown) phases in the us stock market be dated with minimal ad hoc assumptions, and within each phase, how can directional sub-regimes (crash, normal down, recovery; risk-on, normal up, correction) be statistically identified and...">
+              <div class="card-meta">
+                <span>2026</span>
+                <span>· regime_classification_and_risk_dynamics</span>
+                <span>· daily_to_multi_month_cycles</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Baele_Bekaert_2026_Stock_Market_Cycles_v0.1.1.html">Stock Market Cycles</a></h3>
+              <div class="card-authors">Lieven Baele, Geert Bekaert</div>
+              <p class="card-summary">Question: How can bull (expansion) and bear (drawdown) phases in the US stock market be dated with minimal ad hoc assumptions, and within each phase, how can directional sub-regimes (crash, normal down, recovery; risk-on, normal up, correction) be statistically identified and...</p>
+              <div class="tags"><span class="tag topic">Market Regimes &amp; Drawdown Dynamics</span><span class="tag">Turning-Point Algorithm</span><span class="tag">GMM Random-Walk Rejection Calibration</span><span class="tag">Cumulative-Return Regime Switching</span><span class="tag">Independent Mean-Volatility RS</span></div>
+            </article>
+            
+            <article class="card paper-card"
+              data-topic="FX Valuation &amp; Macro Econometrics"
+              data-role="macro_fx_signal_and_valuation"
+              data-year="2026"
+              data-search="¿tiene el peso argentino un tipo de cambio real de equilibrio? (does the argentine peso have an equilibrium real exchange rate?) unlisted (working paper, 2026-10-05) fx valuation &amp; macro econometrics purchasing power parity (ppp) behavioral equilibrium exchange rate (beer) exchange rate regimes double machine learning unit root tests (adf, df-gls, pp, kpss, ng-perron, zivot-andrews, lee-strazicich, fourier adf, kss, kruse, qks, exact local whittle) hansen grid bootstrap dols / panel fe-dols clark-west oos test lightgbm + treeshap double machine learning (dml) argentine peso (ars/usd bilateral 1880–2026; multilateral itcrm/reer 1960–2026; parallel ccl/blue 2011–2026; 51-country panel 1970–2023) 2026 question: does the argentine peso possess a stationary equilibrium real exchange rate (mean-reverting attractor $q_t^$) rather than following a unit root, is that equilibrium constant (ppp with rare shifts) or driven by macroeconomic fundamentals (balassa–samuelson / beer), an...">
+              <div class="card-meta">
+                <span>2026</span>
+                <span>· macro_fx_signal_and_valuation</span>
+                <span>· multi_year_12_to_60_months</span>
+                <span class="badge badge-warn">pending_review</span>
+              </div>
+              <h3><a href="papers/Anonymous_2026_Argentine_Peso_Real_Exchange_Rate_Equilibrium_v0.1.1.html">¿Tiene el peso argentino un tipo de cambio real de equilibrio? (Does the Argentine Peso Have an Equilibrium Real Exchange Rate?)</a></h3>
+              <div class="card-authors">Unlisted (Working Paper, 2026-10-05)</div>
+              <p class="card-summary">Question: Does the Argentine peso possess a stationary equilibrium real exchange rate (mean-reverting attractor $q_t^$) rather than following a unit root, is that equilibrium constant (PPP with rare shifts) or driven by macroeconomic fundamentals (Balassa–Samuelson / BEER), an...</p>
+              <div class="tags"><span class="tag topic">FX Valuation &amp; Macro Econometrics</span><span class="tag">Unit Root Tests (ADF, DF-GLS, PP, KPSS, Ng-Perron, Zivot-Andrews, Lee-Strazicich, Fourier ADF, KSS, Kruse, QKS, Exact Local Whittle)</span><span class="tag">Hansen Grid Bootstrap</span><span class="tag">DOLS / Panel FE-DOLS</span><span class="tag">Clark-West OOS Test</span></div>
+            </article>
+            
             <article class="card paper-card"
               data-topic="Tail Risk &amp; Copula Dependence"
               data-role="risk_theory"
@@ -1090,7 +1141,7 @@ function toggleTheme() {
         
   </main>
 
-  <footer>Quant Research Vault · Published via GitHub Pages · Built 2026-12-05 18:06 UTC+8</footer>
+  <footer>Quant Research Vault · Published via GitHub Pages · Built 2026-12-06 18:04 UTC+8</footer>
 
   <script>
     let activeTopic = "ALL";
