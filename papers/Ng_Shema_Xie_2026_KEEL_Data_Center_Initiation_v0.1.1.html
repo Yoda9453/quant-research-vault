@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keel Infrastructure Corp (KEEL): Initiate at Neutral as data center pipeline opportunity offset by limited track record — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Michael Ng, CFA, Lindsey Shema, Lizzy Xie</div><div class="meta-item"><strong>Date</strong>2026-11-06</div><div class="meta-item"><strong>Primary Topic</strong>Equities &amp; AI Infrastructure</div><div class="meta-item"><strong>Role</strong>fundamental_equity_and_thematic_factor</div><div class="meta-item"><strong>Horizon</strong>medium_to_long_term_12m_to_2030</div><div class="meta-item"><strong>Universe</strong>US Data Centers &amp; Former Bitcoin Miner HPC Converters (KEEL; peers APLD, CIFR, CORZ, HUT, IREN, RIOT, WULF; REITs DLR, EQIX)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-pass" title="q4_traceability: pass">Q4: pass</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Probability-Weighted NAV</span><span class="tag">EV/EBITDA Valuation</span><span class="tag">Levered Project IRR Sensitivity</span><span class="tag">Peer Comps</span><span class="tag">Sector Supply-Demand Modeling</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="keel-infrastructure-corp-keel-initiate-at-neutral-as-data-center-pipeline-opportunity-offset-by-limited-track-record">Keel Infrastructure Corp (KEEL): Initiate at Neutral as data center pipeline opportunity offset by limited track record</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Should investors buy Keel Infrastructure Corp (<code>KEEL</code>)—a former Bitcoin miner pivoting its 2.2 GW gross powered-land pipeline into AI/HPC data centers—amid strong AI data center demand and power bottlenecks, or stay on the sidelines given zero signed HPC leases and heightened permitting, construction, and financing risks? <em>(pp. 1, 3–4, 13–14)</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong> Goldman Sachs initiates <code>KEEL</code> at <strong>Neutral</strong> with a 12-month target price of <strong>USD 2.00</strong> (+21.2% vs. USD 1.65 close on 5 Nov 2026; 13.0x 2030E EBITDA of USD 343mn less 2029E net debt of USD 2,072mn, discounted at 19.0%) <em>(pp. 1, 3–4, 19)</em>. While global/US data center capacity is forecast to scale to 273 GW-IT / 152 GW-IT by 2030E—leaving a ~4 GW/yr supply shortfall against cloud capex demand <em>(pp. 4–5, 7)</em>—and <code>KEEL</code> holds 2,169–2,177 MW gross pipeline with USD 780mn in 3Q26 liquidity <em>(pp. 4, 14–15)</em>, its <strong>HPC Infrastructure segment is pre-revenue (0 MW-IT leased)</strong> vs. a peer median of <strong>1,035 MW-IT leased</strong> <em>(pp. 3, 14, 16, Exhibit 19)</em>. Roughly 2.0 GW (including 1.513 GW still under application, 70% of total pipeline) sits in Pennsylvania, where new permitting rules forced <code>KEEL</code> to abandon its May 2026 target of signing 3 leases by YE 2026 and where 79% of surveyed PA voters oppose local data centers <em>(pp. 3, 16–17)</em>. A probability-weighted pipeline NAV yields ~USD 1.49bn equity value (~USD 2/share before corporate overhead), closely in line with <code>KEEL</code>'s ~USD 1.0bn market cap <em>(pp. 17–18, Exhibit 21)</em>.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> This is a <strong>sell-side fundamental equity initiation</strong>, not a statistical alpha paper. Key valuation anchors rest on 2030E–2031 stabilized EBITDA/NOI (4–5 years out) under heavy capital intensity (GS models USD 1,852mn combined 2027E–2028E capex and USD 1,937mn negative FCF over 2027E–2028E, funded by LT debt rising from USD 572mn in 2025 to USD 2,406mn in 2028E) <em>(pp. 2, 18)</em>. Moreover, Goldman Sachs discloses investment banking client/compensation relationships and &gt;=1% beneficial ownership in <code>KEEL</code> <em>(p. 20)</em>.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Grid interconnection queues in major US markets now average <strong>5–7 years</strong> and new generation buildouts take 2–10 years, turning legacy Bitcoin miners' energized substations and electric service agreements (ESAs) into scarce "speed-to-market" real estate <em>(pp. 5–6, Exhibits 5–6)</em>. However, outside powered land, <strong>little from crypto mining transfers to AI/HPC data centers</strong>: HPC requires stronger structural loads, liquid cooling, different power topologies, high-bandwidth fiber, 45–96 week lead-time electrical gear (generators, switchgear, UPS), and specialized labor <em>(p. 6, Exhibit 7)</em>. Simultaneously, rising US voter opposition (53% opposed in Apr 2026 vs. 14% in Mar 2025; USD 130bn of projects blocked/delayed in 1Q26) and wider tenant/developer credit spreads make <strong>contracted lease visibility and balance-sheet/credit-wrapped financing</strong> the decisive differentiators <em>(pp. 3, 9, 11–12)</em>. At 85% loan-to-cost (LTC) and 6.5% debt cost, project levered IRRs reach ~30% (vs. 12% unlevered), making developer equity returns highly convex to LTC, interest rates, and construction delays <em>(pp. 11–12, Exhibits 14–16)</em>.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong> Economically, <code>KEEL</code> is a <strong>deeply out-of-the-money levered real option on powered land monetization</strong>. Two cross-sectional mechanisms are generalizable beyond <code>KEEL</code>:
+1. <strong>Contracted vs. uncontracted pipeline dispersion:</strong> When credit spreads widen and permitting tightens, the market shifts from paying for <em>raw GW pipeline optionality</em> to discounting uncontracted developers (high beta, negative FCF) relative to peers with signed IG-backed leases (<code>APLD</code>, <code>CORZ</code>, <code>WULF</code>, <code>RIOT</code>) or stabilized REITs (<code>DLR</code>, <code>EQIX</code>).
+2. <strong>Proof-of-concept step-function catalysts:</strong> Because <code>KEEL</code>'s 18 MW gross (12 MW-IT) Moses Lake site is already balance-sheet-funded and scheduled for 4Q26 shell completion / 2027 RFS, signing an initial lease—even though ARR (~USD 24mn) is small—acts as a credibility de-risking event for the remaining 460 MW of PA ESA-secured capacity <em>(pp. 3–4, 13)</em>.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Industry Supply-Demand Model <em>(pp. 4–8, Exhibits 1–4, 9–10)</em>:</strong>
+  * Supply side built from 451 Research + GS Global Investment Research projections: global DC capacity grows from ~103 GW-IT (2025) to <strong>273 GW-IT (2030E)</strong> (+36 GW-IT/yr avg 2027–2030); US capacity grows from ~49 GW-IT (2025) to <strong>152 GW-IT (2030E)</strong> (+22 GW-IT/yr avg 2027–2030), with 66% of 2030 net adds in builds $\ge 75\text{ MW}$ <em>(pp. 4–5)</em>.
+  * Demand side maps 650 Group cloud provider DC capex (USD 1.2tn in 2026E to USD 2.9tn in 2030E) at Nvidia's USD 50bn/GW total DC build benchmark to ~40 GW/yr capacity demand (2026E–2030E), implying a <strong>4 GW/yr supply shortfall</strong> vs. GS's 36 GW/yr supply forecast <em>(pp. 7–8)</em>.
+* <strong>Illustrative Project Finance / Levered IRR Model <em>(pp. 11–12, Exhibits 14–16)</em>:</strong>
+  * Baseline 100 MW-IT powered-shell build: USD 15mn/MW-IT capex (USD 1,500mn total), 12-month construction, <strong>85% LTC</strong> (USD 1,275mn debt + USD 46mn capitalized interest; USD 225mn equity), <strong>6.50% debt rate</strong> (5.0% 10Y UST + 150 bps IG AI spread), <strong>10.0% yield on cost</strong> (USD 150mn/yr NOI at USD 125/kW/month and 75–90% NOI margin), and <strong>7.0% exit cap rate</strong> in Year 10 (USD 2,143mn sale proceeds less USD 1,321mn debt repayment). Yields <strong>12.1% unlevered IRR</strong> vs. <strong>30.4% levered IRR</strong> <em>(p. 12, Exhibits 14–15)</em>. <em>(Note: p. 12 text states ~200 bps levered IRR drop per 25 bps rate hike, whereas Exhibit 16 table reports -208 bps for +50 bps interest rate, i.e., ~104 bps per 25 bps.)</em>
+* <strong>Company Operating &amp; Capacity Model <em>(pp. 14–15, 18, Exhibits 17–18, 23)</em>:</strong>
+  * Converts gross MW to IT load using an industry-average <strong>1.5x PUE</strong> (vs. <code>KEEL</code> target 1.15–1.35x; Exhibit 19) and prices leases at <strong>USD 1.96mn/MW-IT/yr</strong> (USD 163/kW/month, slightly above USD 1.90mn 2026 avg; p. 4).
+  * Assigns stage-based probability weights to <code>KEEL</code>'s 2,169 MW gross pipeline (1,441 MW-IT at 1.5x PUE): <strong>75%</strong> to 2027 capacity (Moses Lake 18 MW gross / 12 MW-IT), <strong>50%</strong> to 2028 ESA-secured PA capacity (Panther Creek 350 MW gross / 233 MW-IT; Sharon 110 MW gross / 73 MW-IT), <strong>5%</strong> to unpermitted/application expansion (Panther Creek +150 MW, Scrubgrass 1,363 MW, Sherbrooke 96 MW), and <strong>2.5%</strong> to unrezoned Quebec sites (Baie-Comeau 22.5 MW gross / 15 MW-IT; Other Canada 52.5 MW gross / 35 MW-IT) -&gt; <strong>217.2 MW-IT</strong> probability-weighted by 2031 (216 MW-IT by 2030 in Exhibit 18; 15.1% blended probability) <em>(pp. 14, 18, Exhibits 18 &amp; 21)</em>.
+* <strong>Valuation &amp; Target Price Methodology <em>(pp. 4, 14, 17–19, Exhibits 21–22, 24)</em>:</strong>
+  * <em>Primary 12m Target Price (USD 2.00):</em> $13.0\times$ 2030E EBITDA (USD 343mn) minus 2029E net debt (USD 2,072mn), discounted back to 12m forward at a <strong>19.0% cost of equity</strong> ($5.0\%\ R_f + 2.0\ \beta \times 7.0\%\ \text{ERP}$). Uses 13.0x as a discount to <code>DLR</code>/<code>EQIX</code> (18.5x/20.7x CY27E) for non-REIT cash conversion and execution risk, and a premium to <code>IREN</code> (7.4x CY27E) because <code>IREN</code> owns depreciating GPUs <em>(p. 19)</em>.
+  * <em>Cross-check Probability-Weighted Pipeline NAV:</em> USD 426mn prob-weighted ARR $\times$ 85% modified-gross NOI margin = USD 362mn NOI $\times$ 13.0x (7.7% cap rate) = USD 4,704mn gross EV, less USD 13mn/MW capex (USD 2,824mn; note p. 17 prose prints typo "USD 2.8 mn" for USD 2.8bn) = USD 1,881mn stabilized value, discounted at 19.0% to NTM+1Y = <strong>USD 1,486mn (~USD 2/share on 617mn shares)</strong> before corporate overhead <em>(pp. 17–18, Exhibit 21)</em>.</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>KEEL</code> Initiation Rating &amp; 12m Target Price</td>
+<td><strong>Neutral</strong>, <strong>USD 2.00 TP</strong> (+21.2% vs. USD 1.65 close); -56% 3m / -75% from late-June peak</td>
+<td>Price as of 5 Nov 2026; 13.0x 2030E EBITDA (USD 343mn) less 2029E net debt (USD 2,072mn) @ 19.0% disc. rate</td>
+<td>Cover, Sec. Investment View &amp; Valuation, pp. 1, 3–4, 19</td>
+</tr>
+<tr>
+<td><code>KEEL</code> Financial Trajectory (2025 -&gt; 2028E)</td>
+<td>Rev: USD 229.3M -&gt; 119.5M -&gt; 94.7M -&gt; 180.5M; Adj. EBITDA: USD 20.3M -&gt; (100.4M) -&gt; (111.3M) -&gt; 32.8M; FCF: (USD 361.7M) -&gt; (320.3M) -&gt; (834.1M) -&gt; (1,103.1M)</td>
+<td>HPC DC revenue starts in 2027E (USD 4.4M) and scales to USD 134.4M in 2028E; LT debt rises USD 572.4M -&gt; USD 2,406.1M</td>
+<td>Key Data, Financial Statements, Exhibit 23, pp. 1–2, 18</td>
+</tr>
+<tr>
+<td><code>KEEL</code> Pipeline &amp; Liquidity vs. Peers</td>
+<td><strong>0 MW-IT leased</strong> (vs. peer median <strong>1,035 MW-IT</strong>; avg 1,028 MW-IT); <strong>2,169–2,177 MW gross</strong> pipeline (vs. peer median 3,541 MW gross in Ex. 19 / 2.6 GW in text); <strong>USD 780M</strong> 3Q26 liquidity</td>
+<td>7 former-BTC-miner developers (<code>APLD</code> 1,410, <code>RIOT</code> 1,151, <code>CORZ</code> 1,120, <code>HUT</code> 949, <code>WULF</code> 839, <code>CIFR</code> 700 gross, <code>KEEL</code> 0); runway through 2028E</td>
+<td>pp. 4, 14–16, Exhibits 17 &amp; 19</td>
+</tr>
+<tr>
+<td>Probability-Weighted Pipeline NAV &amp; Sensitivity</td>
+<td><strong>217.2 MW-IT</strong> (15.1% of 1,441 MW-IT), <strong>USD 426M ARR</strong>, <strong>USD 362M NOI</strong>, <strong>USD 1,486M</strong> NTM+1Y equity value (<strong>~USD 2/sh</strong>); sensitivity range <strong>USD 1.73–3.37/sh</strong></td>
+<td>12.0x–14.5x NOI multiple (8.3%–6.9% cap rate) $\times$ 1.0x–3.5x beta (12.0%–29.5% disc. rate)</td>
+<td>pp. 17–18, Exhibits 21–22</td>
+</tr>
+<tr>
+<td>Industry Supply, Demand &amp; Bottlenecks</td>
+<td>Global DC <strong>273 GW-IT</strong> / US <strong>152 GW-IT</strong> by 2030E; 40 GW/yr demand vs. 36 GW/yr supply (<strong>4 GW/yr shortfall</strong>); grid interconnect <strong>5–7 yrs</strong>; generator lead time <strong>72–96 wks</strong></td>
+<td>451 Research, 650 Group (USD 1.2tn -&gt; USD 2.9tn cloud DC capex), LBNL, WWT</td>
+<td>pp. 4–8, Exhibits 1–7, 9</td>
+</tr>
+<tr>
+<td>Rent Pricing &amp; Community Opposition</td>
+<td>Base rents <strong>USD 1.60–2.40mn/MW-IT</strong> (USD 130–200/kW/mo); US voter opposition <strong>53%</strong> (Apr-26 vs. 14% Mar-25); <strong>79%</strong> PA voter local opposition; <strong>USD 130bn</strong> DC projects blocked/delayed in 1Q26</td>
+<td>Change Research, Franklin &amp; Marshall (Aug-26), Data Center Watch, GS comps</td>
+<td>pp. 8–9, 16–17, Exhibits 10–11, 20</td>
+</tr>
+<tr>
+<td>Illustrative 100 MW-IT Lease IRR &amp; Sensitivity</td>
+<td><strong>12.1% unlevered IRR</strong> vs. <strong>30.4% levered IRR</strong> (85% LTC, 6.5% debt, 10% YoC, 7.0% exit cap); +500 bps LTC -&gt; <strong>39.1%</strong>; +50 bps rate -&gt; <strong>28.3%</strong>; +50 bps YoC -&gt; <strong>33.3%</strong></td>
+<td>Hypothetical USD 1,500M capex, 12m build powered-shell project</td>
+<td>p. 12, Exhibits 14–16</td>
+</tr>
+<tr>
+<td>Data Center Peer Valuation Comps</td>
+<td><code>DLR</code> 18.5x / <code>EQIX</code> 20.7x / <code>IREN</code> 7.4x CY27E EV/EBITDA; Former-BTC-miner median <strong>14.5x</strong> CY27E, <strong>9.3x</strong> CY28E, <strong>5.1x</strong> CY29E (<code>KEEL</code>: 28.5x CY28E, 3.7x CY29E)</td>
+<td>FactSet / Visible Alpha / GS estimates as of 5 Nov 2026</td>
+<td>p. 19, Exhibit 24</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* <strong>Pre-revenue execution &amp; lease delay risk <em>(pp. 3, 19)</em>:</strong> <code>KEEL</code> has no signed HPC leases and already slipped its May 2026 target of 3 leases by YE 2026; prolonged lease negotiations could strain liquidity despite USD 780mn cash/liquidity through 2028E.
+* <strong>Pennsylvania permitting concentration <em>(pp. 3, 16, 19)</em>:</strong> 2.0 GW (nearly all non-Quebec capacity, including 1.513 GW under application at Scrubgrass/Panther Creek) faces heightened PA state/local permitting friction and 79% polled local opposition.
+* <strong>Undisclosed lease economics &amp; counterparty credit <em>(pp. 8, 11, 19)</em>:</strong> Headline $/MW-IT rents mask wide dispersion in tenant credit quality, IG credit wrappers, SLA breach penalties, and cost-overrun pass-throughs; weaker leases (lower rent, riskier neocloud tenants, shorter tenor) are explicit downside risks.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Extreme back-end weighting &amp; negative equity book value path:</strong> <code>KEEL</code>'s USD 2.00 target price relies on 2030E EBITDA (USD 343mn) and 2029E net debt (USD 2,072mn), while GS forecasts cumulative 2026E–2028E FCF of <strong>-USD 2,257.5mn</strong>, common equity turning negative (<strong>-USD 54.4mn</strong> in 2028E), and net debt/EBITDA spiking to <strong>63.3x</strong> in 2028E <em>(pp. 1–2)</em>. Any equity dilution to fund the 15–20% equity sleeve of USD 2.8bn build capex is not explicitly modeled in the flat 617.3mn diluted share count (2026E–2028E, p. 1) and would compress per-share NAV.
+2. <strong>Internal numeric / editorial discrepancies in the PDF:</strong> (a) Cover/Valuation list <code>KEEL</code> price as USD 1.65 <em>(p. 1, 20)</em> while Exhibit 24 lists USD 1.69 <em>(p. 19)</em>; (b) p. 17 states build capex is "USD 2.8 mn" (typo for USD 2,824mn in Exhibit 21); (c) p. 12 prose states every 25 bps interest rate move shifts levered IRR by ~200 bps, whereas Exhibit 16 shows +50 bps rate moves IRR by -208 bps (~104 bps per 25 bps); (d) pipeline totals vary slightly between Exhibit 17 table (2,169 MW), 10-Q footnote (2,177 MW), and text (2.2 GW).
+3. <strong>Sell-side banking conflict &amp; single-stock scope:</strong> Goldman Sachs discloses &gt;=1% beneficial ownership and investment banking compensation/client relationships with <code>KEEL</code> in the past 12 months <em>(p. 20)</em>. Further, a single-stock Neutral rating offers no direct cross-sectional portfolio signal without testing the underlying mechanism across the full miner-to-HPC peer cohort.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Among US-listed former Bitcoin miners pivoting to AI/HPC data centers, <strong>contracted lease visibility (<code>Leased MW-IT / Total Gross Pipeline MW</code>) and IG-backed lease announcements</strong> drive positive cross-sectional risk-adjusted excess returns and insulate equity prices from interest-rate/credit-spread widening, whereas <strong>uncontracted, permitting-exposed pipeline developers (<code>0</code> leased MW-IT)</strong> behave as high-beta, rate-sensitive real options that underperform during credit-spread tightening or permitting shocks. A reduced-form test must preserve: (1) strict point-in-time lease-announcement and 10-Q pipeline dates (no hindsight on which miners later signed hyperscale leases), (2) joint factor controls for <strong>Bitcoin spot returns</strong>, <strong>QQQ/AI-capex beta</strong>, and <strong>HY/IG credit spreads + 10Y UST yields</strong>, and (3) separation of catalyst announcement returns from post-announcement drift/execution risk. Detail discardable: bespoke 2030E site-by-site probability weights (MOS/Panther Creek/Scrubgrass) that cannot be observed systematically across all peers.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<p><strong>Available data and instruments (<code>proposed_test</code>):</strong>
+* <strong>Universe &amp; instruments:</strong> Liquid US-listed equities in the GS peer set — former BTC miner converters (<code>APLD</code>, <code>CIFR</code>, <code>CORZ</code>, <code>HUT</code>, <code>IREN</code>, <code>RIOT</code>, <code>WULF</code>, <code>KEEL</code>) plus stabilized DC REIT benchmarks (<code>DLR</code>, <code>EQIX</code>), paired with <code>IBIT</code>/<code>BTC-USD</code> (crypto beta control), <code>QQQ</code> (tech beta), and <code>HYG</code>/<code>LQD</code> + <code>IEF</code> (credit spread &amp; duration controls).
+* <strong>Data sources:</strong> Daily CRSP/Yahoo/Polygon total returns and ADTV (all peers have multi-billion market caps except <code>KEEL</code> USD 1.0bn with USD 103.8mn 3m ADTV; p. 1, 19); SEC 8-K / press-release timestamps for &gt;50 MW-IT HPC lease signings (Exhibit 10 dates Mar-24 to Sep-26) and quarterly 10-Q filings for energized/contracted MW and cash/debt.
+* <strong>Signal timestamp and first eligible trade:</strong> Event/filing timestamp at day-$t$ after-hours or pre-market press release / 10-Q filing; earliest systematic rebalance at $t+1$ close (or $t+1$ open for event-study drift, skipping announcement gap to test post-announcement investability).
+* <strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Long/short dollar-neutral or beta-neutral leg (long top-half contracted <code>Leased MW / EV</code> or <code>Leased MW / Pipeline</code> vs. short bottom-half uncontracted developers, or long event-signers vs. sector ETF/uncontracted peers); model 10 bps one-way equity slippage/commission + 150–300 bps annualized short-borrow cost on volatile former-miner names.</p>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<p><strong>Question and null (<code>proposed_test</code>):</strong>
+1. <em>Cross-sectional visibility factor:</em> Does a point-in-time contracted-capacity ratio (<code>Contracted HPC MW-IT / Total Pipeline MW</code>, updated only after public 8-K/10-Q filings) predict higher risk-adjusted excess returns (and lower downside beta to HY credit-spread widening) across former BTC miners over 2024–2026+?
+2. <em>Event-study hypothesis:</em> Do initial/major (&gt;50 MW-IT) HPC lease announcements generate statistically significant positive cumulative abnormal returns (CAR) over $[+1, +20]$ and $[+1, +60]$ trading days post-announcement (excluding the day-0 announcement jump) when controlling for <code>BTC</code> and <code>QQQ</code>?
+* <strong>Null ($H_0$):</strong> Post-announcement CAR($+1, +20$) $\le 0$ and the contracted-vs-uncontracted spread portfolio delivers Sharpe $\le 0$ (or alpha $\le 0$ in a 3-factor regression on <code>SPY</code>, <code>BTC</code>, and $\Delta\text{HY OAS}$).
+* <strong>Market-data proxy and sample:</strong> Daily returns for the 8 former-miner converters + <code>DLR</code>/<code>EQIX</code> from Jan 2024 – Nov 2026 (expanding as new 8-K leases occur; note Exhibit 10 shows first major &gt;50 MW-IT miner HPC deals began ~Mar 2024).
+* <strong>Signal and parameter specification:</strong> Binary / continuous point-in-time <code>Has_Signed_HPC_Lease</code> ($&gt;50$ MW-IT) and <code>Leased_Share = Contracted_MW_IT / (Pipeline_Gross_MW / 1.5)</code>; zero free hyperparameters.
+* <strong>Benchmark and position rule:</strong> Equal-weighted long (<code>Leased_Share</code> &gt; median) vs. equal-weighted short (<code>Leased_Share</code> &lt; median, or <code>Has_Signed_HPC_Lease == 0</code>), rebalanced monthly at $t+1$ close; benchmarks: (i) equal-weight peer basket, (ii) <code>DLR</code>/<code>EQIX</code> REIT index, (iii) <code>BTC</code>-hedged peer basket.
+* <strong>OOS / look-ahead controls / execution:</strong> Strict filing-date timestamps from SEC EDGAR 8-K/10-Q; exclude day-0 announcement return in drift tests; use rolling 60-day OLS betas for <code>BTC</code>/<code>SPY</code> hedging so zero future covariance leaks.
+* <strong>Costs and primary metrics:</strong> 10 bps/leg transaction cost + 200 bps/yr short borrow; track net annualized Sharpe, <code>BTC</code>+<code>SPY</code>+<code>HY_OAS</code>-adjusted alpha ($t$-stat), max drawdown, and $[+1, +20]$ / $[+1, +60]$ post-lease CAR.
+* <strong>Robustness and predeclared continuation/failure criteria:</strong>
+  * <em>Continue:</em> Positive post-announcement drift ($t &gt; 2.0$ on $[+1, +20]$ or $[+1, +60]$ CAR) or contracted-vs-uncontracted net Sharpe $\ge 0.7$ with significantly lower downside beta during HY OAS widening episodes ($p &lt; 0.05$).
+  * <em>Stop / Kill:</em> If post-announcement returns are 100% captured in the day-0 gap (zero investable drift) and contracted vs. uncontracted peers show no statistical differentiation once <code>BTC</code> beta is hedged.</p>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued</strong> — Single-company Goldman Sachs equity model (<code>Quantum</code> proprietary database and internal 2030E <code>KEEL</code> operating model) is proprietary and non-academic; public SEC filings and Exhibit 17–24 disclosures suffice for the L5.C peer cross-sectional/event study.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<p><strong>Related papers / projects (evidence versus proposal):</strong>
+* <strong>Macro &amp; rates sensitivity (<code>HSBC_2026_Meet_DUSTIN_US_Treasury_ML_v0.1.1.md</code>, <code>Luo_2011_v0.1.1.md</code>):</strong> <em>Proposal:</em> Exhibit 16 demonstrates that levered AI data center equity IRRs lose ~104–208 bps per +25/+50 bps rise in borrowing rates (anchored to 10Y UST + IG spread). Integrating a 10Y UST directional/volatility signal (<code>DUSTIN</code>) as a conditioning state variable could directly inform timing/hedging for rate-sensitive, pre-revenue infrastructure developers like <code>KEEL</code>.
+* <strong>Tail risk &amp; equity drawdown regimes (<code>Baele_Bekaert_2026_Stock_Market_Cycles_v0.1.1.md</code>, <code>Ilmanen_Maloney_2026_Understanding_Return_Expectations_v0.1.1.md</code>):</strong> <em>Proposal:</em> <code>KEEL</code>'s -75% peak-to-trough drawdown over 4 months <em>(p. 3)</em> illustrates how negative-FCF, high-beta real-option equities suffer asymmetric crash dynamics when credit spreads widen or permitting headlines hit—reinforcing the need for crash/regime conditioning in thematic AI-infrastructure sleeves.</p>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<p><strong>Source-backed claim (<code>author_reported</code>):</strong> Goldman Sachs initiates <code>KEEL</code> at Neutral (USD 2.00 TP vs. USD 1.65) because its 2.2 GW gross powered-land pipeline (~USD 1.49bn probability-weighted NAV, ~USD 2/share) and USD 780mn 3Q26 liquidity are balanced by 0 MW-IT of contracted HPC leases (vs. 1,035 MW-IT peer median), heavy Pennsylvania permitting concentration (2.0 GW; 79% voter opposition; YE 2026 3-lease target slipped), and steep 2027E–2028E capex/negative-FCF financing requirements <em>(pp. 1–4, 14–19)</em>.</p>
+<p><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Run the L5.C event study and point-in-time <code>Leased_Share</code> cross-sectional spread across the 8 former-Bitcoin-miner HPC converters (<code>APLD</code>, <code>CIFR</code>, <code>CORZ</code>, <code>HUT</code>, <code>IREN</code>, <code>RIOT</code>, <code>WULF</code>, <code>KEEL</code>) over 2024–2026+ using SEC 8-K lease-signing dates, controlling for <code>BTC</code>, <code>SPY</code>, and credit-spread changes.</p>
+<p><strong>Verdict and decision owner:</strong> Pending review — <strong>Fundamental single-name reference + testable thematic factor candidate.</strong> As a single stock, <code>KEEL</code> is a catalyst-driven Neutral/watchlist name (key trigger: Moses Lake 4Q26 completion / first signed lease); for the quant vault, the report's durable value lies in its levered data-center unit economics (Exhibits 14–16) and the testable spread between contracted vs. uncontracted powered-land developers.</p>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Frontmatter tagged by ticker (<code>KEEL</code>), primary/secondary topics (<code>Equities &amp; AI Infrastructure</code>, <code>Data Centers &amp; HPC</code>, <code>Bitcoin Miner Conversions</code>), peer tickers, and valuation methods</td>
+<td>Automated ingestion / 2026-12-07</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture GS Neutral thesis, 2.2 GW pipeline breakdown, 0 MW-IT vs 1,035 MW-IT peer gap, PA permitting risk, 100 MW-IT levered IRR model, 2030E TP &amp; prob-weighted NAV, and FCF/dilution/conflict caveats</td>
+<td>Automated ingestion / 2026-12-07</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>L5.A–C define an EDGAR 8-K/10-Q point-in-time <code>Leased_Share</code> factor &amp; post-lease CAR test across the 8-stock peer cohort with <code>BTC</code>/<code>SPY</code>/<code>HY_OAS</code> controls, costs, and continue/kill criteria</td>
+<td>Automated ingestion / 2026-12-07</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>pass</td>
+<td>All metrics, table figures, exhibits (Exhibits 1–24), and page numbers (pp. 1–20) verified against extracted full text; internal PDF discrepancies explicitly flagged in L4</td>
+<td>Automated ingestion / 2026-12-07</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<ul>
+<li><strong>Source Drive ID / version:</strong> Local sync <code>00_Inbox/Keel Infrastructure Corp (KEEL)_ Initiate at Neutral as data center pipeline opportunity offset by limited track record.pdf</code> (23 pages, Goldman Sachs Global Investment Research, 6 November 2026); archived to <code>03_Raw/Ng et al. (2026) - Keel Infrastructure Corp (KEEL) - Initiate at Neutral as data center pipeline opportunity offset by limited track record.pdf</code>.</li>
+<li><strong>Schema version:</strong> 0.1.1</li>
+<li><strong>Changes / reviewer:</strong> Initial L0–L7 card drafted (2026-12-07); <code>review_status: pending_review</code>.</li>
+</ul>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-07 18:01 UTC+8</footer>
+</body>
+</html>
