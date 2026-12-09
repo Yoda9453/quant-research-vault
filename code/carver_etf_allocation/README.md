@@ -13,6 +13,7 @@ Baby step: 2 strategies (fast trend EWMAC 8/32, slow trend EWMAC 32/128), long-o
 |---|---|
 | `carver_etf_pipeline.json` | Process spec (7 stages) **and** the config the code reads |
 | `carver_etf_pipeline.py` | The pipeline |
+| `PROCESS.md` | How we built this, design decisions, tests, open items |
 | `make_sample_input.py` | Builds a synthetic test workbook (not market data) |
 | `etf_input_SAMPLE_synthetic.xlsx` | Synthetic input showing the expected layout |
 
