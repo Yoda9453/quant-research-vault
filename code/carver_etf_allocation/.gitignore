@@ -1,0 +1,5 @@
+# outputs and real data stay local
+carver_etf_output*.xlsx
+carver_etf_equity*.png
+etf_input.xlsx
+__pycache__/
