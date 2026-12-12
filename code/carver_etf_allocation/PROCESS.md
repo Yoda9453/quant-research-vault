@@ -43,6 +43,8 @@ update the JSON first → change the code → test on synthetic data → update 
 | D8 | Forecast weights: pool estimates (own / asset class / universe) and average | ETF histories are short (2000s onward); pooling stabilises the 2-rule fit. *Source to verify (checklist #13)* |
 | D9 | Expanding window capped at 30 years, refit every year end; weights used only in the next year | Carver's pure out-of-sample rule; ETF histories are shorter than 30 years anyway |
 | D10 | Costs = half spread + commission (no rolls); expense ratio already inside TR | ETF cost structure differs from futures |
+| D11 | **Never fill missing data** (no previous-close fill). Bloomberg `Days=T`, `Fill=B`, one BDH block per ticker; Python aligns on dates | Filling creates fake 0% days: understates vol (oversized positions), distorts correlations, hides dead ETFs, and double-counts returns in the TR field |
+| D12 | **BIL = cash** (`role = cash`): not traded; idle capital earns its return; Sharpe also reported in excess of it | T-bill vol is ~0, so vol targeting would give it a huge position and crowd out everything else |
 
 ---
 
@@ -51,17 +53,18 @@ update the JSON first → change the code → test on synthetic data → update 
 - Strategies: `trend_fast` EWMAC 8/32, `trend_slow` EWMAC 32/128
 - Long-only, no leverage, 10% buffer, 12% vol target (not reachable under D4 + D5)
 - All ETFs assumed in the base currency (no FX sheet yet)
-- Sharpe ratios on total returns with no risk-free deduction
+- Sharpe ratios on total returns, and in excess of the cash ETF (BIL) when one is set
 
 ---
 
 ## 4. How to run with real data
 
-1. **Bloomberg export** → one workbook, `etf_input.xlsx` (git-ignored, keep it local):
-   - `tr_return`: `Date`, then one column per ETF, daily total return **in %**
-   - `close`: same layout, unadjusted close
-   - `meta`: `instrument`, `asset_class`, `cost_bps_one_way`
-   - Leave holidays blank (not 0). ETF names must match across sheets.
+1. **Bloomberg export**: open `etf_input_TEMPLATE_bloomberg.xlsx` on the terminal, let it load,
+   check the `checks` sheet, save as `etf_input.xlsx` (git-ignored, keep it local).
+   - `bbg_tr_raw`: one block per ticker, `=BDH(ticker,"DAY_TO_DAY_TOT_RETURN_GROSS_DVDS",start,end,"Days=T","Fill=B","Dts=S")`
+   - `bbg_close_raw`: same with `PX_LAST` plus `"CshAdjNormal=N","CshAdjAbnormal=N","CapChg=N"`
+   - `meta`: `instrument`, `role` (trade / cash / exclude), `asset_class`, `cost_bps_one_way`
+   - Never fill blanks. The older single-table layout (`tr_return` / `close`) still works.
 2. **Choose the universe:** one ETF per exposure (no SPY + IVV), no leveraged/inverse ETFs.
    Give each asset class a similar number of ETFs: with `equal`, a class with one ETF gets
    the same share as a class with five.
@@ -105,7 +108,8 @@ From the alignment checklist:
 
 Next steps:
 
-- [ ] Send the ETF list with asset classes → fill the `meta` sheet
+- [x] ETF list (17 ETFs + BIL as cash) and draft `meta` sheet in the Bloomberg template
+- [ ] Replace placeholder costs with Bloomberg average bid-ask
 - [ ] First run on real Bloomberg data; review diagnostics
 - [ ] Decide on leverage / gross cap vs a lower vol target
 - [ ] Add strategies (carry, breakout): one JSON entry + one signal function each
@@ -119,3 +123,4 @@ Next steps:
 |---|---|---|
 | 2026-12-09 | v1.0 | Futures/Bloomberg plan JSON (Google Drive) |
 | 2026-12-09 | v2.0 | ETF long-only adaptation: JSON spec + Python pipeline + synthetic tests; buffer/exposure and stale-position fixes; alignment checklist; this file |
+| 2026-12-12 | v2.1 | Bloomberg template (BDH per ticker, no fill, checks sheet); reader for it; meta `role` column; BIL as cash with excess-of-cash Sharpe |

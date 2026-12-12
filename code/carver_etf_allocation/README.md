@@ -1,4 +1,4 @@
-# Carver ETF Allocation Pipeline (v2.0, long-only)
+# Carver ETF Allocation Pipeline (v2.1, long-only)
 
 Instrument- and forecast-weighting framework adapted from Robert Carver's
 [Fitting blunt instrument weights](https://qoppac.blogspot.com/2026/11/fitting-blunt-instrument-weights.html),
@@ -13,6 +13,7 @@ Baby step: 2 strategies (fast trend EWMAC 8/32, slow trend EWMAC 32/128), long-o
 |---|---|
 | `carver_etf_pipeline.json` | Process spec (7 stages) **and** the config the code reads |
 | `carver_etf_pipeline.py` | The pipeline |
+| `make_bbg_template.py` / `etf_input_TEMPLATE_bloomberg.xlsx` | Bloomberg input template: BDH per ticker, no fill, checks sheet, meta with roles |
 | `PROCESS.md` | How we built this, design decisions, tests, open items |
 | `make_sample_input.py` | Builds a synthetic test workbook (not market data) |
 | `etf_input_SAMPLE_synthetic.xlsx` | Synthetic input showing the expected layout |

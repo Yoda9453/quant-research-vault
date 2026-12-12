@@ -1,11 +1,12 @@
 {
   "framework": "Carver Allocation Pipeline - ETF Long-Only Multi-Strategy",
   "reference": "https://qoppac.blogspot.com/2026/11/fitting-blunt-instrument-weights.html",
-  "version": "2.0",
+  "version": "2.1",
   "notes": [
     "Baby step: 2 strategies (fast / slow trend), long-only, ETF total return data.",
     "This file is both the process spec (stages) and the config read by carver_etf_pipeline.py.",
-    "Add strategies by appending to config.strategies; add ETFs in the Excel meta sheet."
+    "Add strategies by appending to config.strategies; add ETFs in the Excel meta sheet.",
+    "v2.1: reads the Bloomberg template directly (one BDH block per ticker, no fill); meta 'role' column: trade / cash / exclude. The cash ETF (BIL) is not traded: idle capital earns its return and it is the risk-free rate for Sharpe."
   ],
   "design_principles": {
     "allocation_unit": "Vol-targeted ETF subsystem return streams (each ETF trades the blend of all strategies)",
@@ -14,15 +15,17 @@
     "refit_window": "Expanding window, capped at 30 years (rolling after that)",
     "refit_frequency": "Annual, at calendar year end; weights apply out-of-sample to the following year"
   },
-
   "config": {
     "input": {
       "excel_path": "etf_input.xlsx",
+      "sheet_tr_raw": "bbg_tr_raw",
+      "sheet_close_raw": "bbg_close_raw",
       "sheet_tr_return": "tr_return",
       "sheet_close": "close",
       "sheet_meta": "meta",
       "date_column": "Date",
-      "tr_return_in_percent": true
+      "tr_return_in_percent": true,
+      "layout_note": "If bbg_tr_raw and bbg_close_raw exist (Bloomberg template: one Date/value block per ticker), they are used; otherwise tr_return and close (one Date column + one column per ETF)."
     },
     "output": {
       "excel_path": "carver_etf_output.xlsx",
@@ -46,8 +49,18 @@
       "min_periods_days": 20
     },
     "strategies": [
-      {"name": "trend_fast", "type": "ewmac", "fast_span": 8,  "slow_span": 32},
-      {"name": "trend_slow", "type": "ewmac", "fast_span": 32, "slow_span": 128}
+      {
+        "name": "trend_fast",
+        "type": "ewmac",
+        "fast_span": 8,
+        "slow_span": 32
+      },
+      {
+        "name": "trend_slow",
+        "type": "ewmac",
+        "fast_span": 32,
+        "slow_span": 128
+      }
     ],
     "forecast": {
       "target_abs_forecast": 10.0,
@@ -60,12 +73,16 @@
       "first_fit_min_years": 3,
       "max_window_years": 30,
       "min_years_instrument": 1,
-      "fitting_vol_target_annual": 0.20,
+      "fitting_vol_target_annual": 0.2,
       "days_per_year": 256
     },
     "forecast_weights": {
       "max_rule_sr_cost": 0.13,
-      "pooling_levels": ["instrument", "asset_class", "universe"],
+      "pooling_levels": [
+        "instrument",
+        "asset_class",
+        "universe"
+      ],
       "use_reverse_weights_wrapper": false,
       "sr_shrinkage": 0.5,
       "corr_shrinkage": 0.75,
@@ -76,7 +93,10 @@
       "grouping": "asset_class",
       "cluster_target_size": 6,
       "method": "equal",
-      "compare_methods": ["equal", "shrunk_sr"],
+      "compare_methods": [
+        "equal",
+        "shrunk_sr"
+      ],
       "corr_resample": "W-FRI",
       "sr_shrinkage": 0.5,
       "corr_shrinkage": 0.75,
@@ -92,14 +112,20 @@
       "buffer_fraction": 0.1
     }
   },
-
   "stages": [
     {
-      "stage": 1, "id": "data_and_risk",
+      "stage": 1,
+      "id": "data_and_risk",
       "name": "Data Load, Checks & Volatility",
       "frequency": "Daily",
-      "inputs": ["tr_return sheet (daily %)", "close sheet (unadjusted)", "meta sheet (instrument, asset_class, cost_bps_one_way)"],
+      "inputs": [
+        "bbg_tr_raw: BDH DAY_TO_DAY_TOT_RETURN_GROSS_DVDS per ticker (Days=T, Fill=B)",
+        "bbg_close_raw: BDH PX_LAST per ticker (Days=T, Fill=B, unadjusted)",
+        "meta: instrument, role (trade/cash/exclude), asset_class, cost_bps_one_way"
+      ],
       "steps": [
+        "Read each ticker's own Date/value block and align on the union of dates; a date an ETF did not trade stays blank (never filled with the previous close or return).",
+        "Split out the cash instrument (role = cash) and any role = exclude rows.",
         "Align both sheets on Date; convert % returns to decimals; leave holidays as NaN (no forward-fill of returns).",
         "Build a total-return index per ETF = cumprod(1 + r). Used for signals, P&L and % vol.",
         "Duplicate check: pairs with daily-return correlation > threshold -> keep the longer history, drop the other.",
@@ -107,10 +133,15 @@
         "Daily % vol = 0.7 x EWMA(35) vol + 0.3 x 10-year average of that EWMA vol.",
         "Close price is used only to convert target notional into share counts."
       ],
-      "outputs": ["TR index", "daily % vol", "diagnostics sheet"]
+      "outputs": [
+        "TR index",
+        "daily % vol",
+        "diagnostics sheet"
+      ]
     },
     {
-      "stage": 2, "id": "signals",
+      "stage": 2,
+      "id": "signals",
       "name": "Strategy Forecasts (Long-Only)",
       "frequency": "Daily",
       "steps": [
@@ -120,10 +151,15 @@
         "Rule P&L per ETF: position = forecast/10 x (vol target / ETF vol), lagged one day; costs = |change in position| x cost_bps.",
         "Rule SR cost = gross SR - net SR."
       ],
-      "outputs": ["Floored forecasts per ETF x strategy", "Rule gross/net returns", "Rule SR costs"]
+      "outputs": [
+        "Floored forecasts per ETF x strategy",
+        "Rule gross/net returns",
+        "Rule SR costs"
+      ]
     },
     {
-      "stage": 3, "id": "forecast_weights",
+      "stage": 3,
+      "id": "forecast_weights",
       "name": "Forecast Weights (Across Strategies, per ETF)",
       "frequency": "Annual",
       "steps": [
@@ -133,10 +169,14 @@
         "FDM = 1 / sqrt(w' C w) on forecast correlations (negatives floored at 0), capped 2.5.",
         "Combined forecast = FDM x sum(w x f), capped 20, floored 0."
       ],
-      "outputs": ["Forecast weights by year", "FDM by year"]
+      "outputs": [
+        "Forecast weights by year",
+        "FDM by year"
+      ]
     },
     {
-      "stage": 4, "id": "fitting_pnl",
+      "stage": 4,
+      "id": "fitting_pnl",
       "name": "Point-in-Time Fitting P&L",
       "frequency": "Annual",
       "steps": [
@@ -144,10 +184,13 @@
         "Produce one vol-targeted gross return series per ETF (subsystem).",
         "Keep a separate out-of-sample ledger for evaluation (Stage 7)."
       ],
-      "outputs": ["Subsystem fitting returns"]
+      "outputs": [
+        "Subsystem fitting returns"
+      ]
     },
     {
-      "stage": 5, "id": "instrument_weights",
+      "stage": 5,
+      "id": "instrument_weights",
       "name": "Instrument Weights (Across ETFs)",
       "frequency": "Annual",
       "steps": [
@@ -157,30 +200,44 @@
         "Method 'shrunk_sr': in each group, shrink SR 0.5 and weekly corr 0.75, deduct cost SR, long-only max-SR; then same across group portfolios; multiply down.",
         "IDM = 1 / sqrt(w' C w) on weekly subsystem correlations (negatives floored at 0), capped 2.5."
       ],
-      "outputs": ["Instrument weights by year (both methods)", "IDM by year"]
+      "outputs": [
+        "Instrument weights by year (both methods)",
+        "IDM by year"
+      ]
     },
     {
-      "stage": 6, "id": "positions",
+      "stage": 6,
+      "id": "positions",
       "name": "Position Sizing, Buffer & Exposure Cap",
       "frequency": "Daily",
       "steps": [
         "Target notional weight = combined forecast/10 x (target vol / ETF vol) x instrument weight x IDM.",
         "Scale all positions down pro rata if gross exposure > max_gross_exposure (no leverage by default).",
         "Buffer = 10% of the average position; only trade when outside the band, to its nearest edge.",
-        "Shares = notional / unadjusted close."
+        "Shares = notional / unadjusted close.",
+        "Idle capital (1 - gross exposure) earns the cash ETF's daily return."
       ],
-      "outputs": ["Daily position weights", "Latest target shares"]
+      "outputs": [
+        "Daily position weights",
+        "Latest target shares"
+      ]
     },
     {
-      "stage": 7, "id": "evaluation",
+      "stage": 7,
+      "id": "evaluation",
       "name": "Out-of-Sample Backtest",
       "frequency": "On demand",
       "steps": [
         "Each year uses only weights fitted at the prior year end.",
         "Report CAGR, vol, SR, max drawdown, turnover for each instrument-weight method.",
-        "Benchmarks: equal-weight buy-and-hold and inverse-vol buy-and-hold (monthly rebalance)."
+        "Benchmarks: equal-weight buy-and-hold and inverse-vol buy-and-hold (monthly rebalance).",
+        "Sharpe reported both on total returns and in excess of the cash ETF's return."
       ],
-      "outputs": ["Backtest stats", "Daily portfolio returns", "Equity curve chart"]
+      "outputs": [
+        "Backtest stats",
+        "Daily portfolio returns",
+        "Equity curve chart"
+      ]
     }
   ]
 }

@@ -149,11 +149,47 @@ def _read_sheet(xl: pd.ExcelFile, sheet: str, date_col: str) -> pd.DataFrame:
     return df.apply(pd.to_numeric, errors="coerce")
 
 
+def short_name(ticker: str) -> str:
+    """'SPY US Equity' -> 'SPY'; anything else is kept as typed."""
+    t = str(ticker).strip()
+    parts = t.split()
+    return parts[0] if len(parts) >= 2 and parts[-1].lower() in ("equity", "index", "comdty", "curncy") else t
+
+
+def _read_paired_raw(xl: pd.ExcelFile, sheet: str) -> pd.DataFrame:
+    """Bloomberg layout: row 1 = ticker above each 2-column block (Date, value);
+    BDH output from row 2. Each ETF keeps its own trading days, so no misalignment."""
+    raw = pd.read_excel(xl, sheet_name=sheet, header=None)
+    series = {}
+    for j in range(0, raw.shape[1] - 1, 2):
+        tick = raw.iat[0, j]
+        if pd.isna(tick) or str(tick).strip() == "":
+            continue
+        name = short_name(tick)
+        if name in series:
+            raise ValueError(f"{sheet}: ticker {tick} appears twice")
+        dates = pd.to_datetime(raw.iloc[1:, j], errors="coerce")
+        vals = pd.to_numeric(raw.iloc[1:, j + 1], errors="coerce")  # '#N/A N/A' -> NaN
+        s = pd.Series(vals.values, index=dates.values)
+        s = s[s.index.notna()]
+        s = s[~s.index.duplicated(keep="last")].sort_index()
+        series[name] = s
+    if not series:
+        raise ValueError(f"{sheet}: no data found - has Bloomberg finished loading and was the file saved?")
+    df = pd.DataFrame(series)
+    df.index = pd.DatetimeIndex(df.index)
+    return df.sort_index()
+
+
 def load_data(cfg: dict, xlsx: Path):
     inp = cfg["input"]
     xl = pd.ExcelFile(xlsx)
-    ret = _read_sheet(xl, inp["sheet_tr_return"], inp["date_column"])
-    close = _read_sheet(xl, inp["sheet_close"], inp["date_column"])
+    if inp.get("sheet_tr_raw") in xl.sheet_names and inp.get("sheet_close_raw") in xl.sheet_names:
+        ret = _read_paired_raw(xl, inp["sheet_tr_raw"])
+        close = _read_paired_raw(xl, inp["sheet_close_raw"])
+    else:
+        ret = _read_sheet(xl, inp["sheet_tr_return"], inp["date_column"])
+        close = _read_sheet(xl, inp["sheet_close"], inp["date_column"])
     if inp.get("tr_return_in_percent", True):
         ret = ret / 100.0
 
@@ -170,25 +206,43 @@ def load_data(cfg: dict, xlsx: Path):
     meta = pd.DataFrame(index=pd.Index(cols, name="instrument"))
     meta["asset_class"] = d["asset_class"]
     meta["cost_bps_one_way"] = d["cost_bps_one_way"]
+    meta["role"] = "trade"
     if inp.get("sheet_meta") in xl.sheet_names:
         m = pd.read_excel(xl, sheet_name=inp["sheet_meta"])
         m.columns = [str(c).strip().lower() for c in m.columns]
         key = "instrument" if "instrument" in m.columns else m.columns[0]
-        m[key] = m[key].astype(str).str.strip()
+        m = m[m[key].notna()]
+        m[key] = m[key].astype(str).map(short_name)
         m = m.set_index(key)
-        for col in ["asset_class", "cost_bps_one_way"]:
+        for col in ["asset_class", "cost_bps_one_way", "role"]:
             if col in m.columns:
                 s = m[col].reindex(meta.index)
                 meta[col] = s.where(s.notna(), meta[col])
     meta["cost_bps_one_way"] = pd.to_numeric(meta["cost_bps_one_way"]).fillna(d["cost_bps_one_way"])
     meta["asset_class"] = meta["asset_class"].astype(str)
+    meta["role"] = meta["role"].astype(str).str.strip().str.lower()
 
     issues = []
+    # cash instrument (e.g. BIL): not traded; its return is earned on uninvested capital
+    cash_names = list(meta.index[meta["role"] == "cash"])
+    if len(cash_names) > 1:
+        raise ValueError(f"Only one instrument may have role 'cash', found {cash_names}")
+    cash_ret = ret[cash_names[0]].copy() if cash_names else None
+    if cash_names:
+        issues.append((cash_names[0], "cash", "Role 'cash': not traded; return earned on idle capital and used as risk-free rate"))
+    excl = list(meta.index[meta["role"] == "exclude"])
+    for c in excl:
+        issues.append((c, "excluded", "Role 'exclude' in meta sheet; not used"))
+    keep = [c for c in cols if c not in cash_names and c not in excl]
+    ret, close, meta = ret[keep].dropna(how="all"), close[keep], meta.loc[keep]
+    close = close.reindex(ret.index)
+    if cash_ret is not None:
+        cash_ret = cash_ret.reindex(ret.index)
     for c in only_ret:
         issues.append((c, "missing_in_close", "In tr_return but not in close; dropped"))
     for c in only_close:
         issues.append((c, "missing_in_tr_return", "In close but not in tr_return; dropped"))
-    return ret, close, meta, issues
+    return ret, close, meta, issues, cash_ret
 
 
 def live_mask(ret: pd.DataFrame) -> pd.DataFrame:
@@ -416,7 +470,7 @@ def fit_instrument_weights(ctx, sub_g, sub_n, meta, method):
 # =============================================================================
 # Stage 6-7: positions and out-of-sample backtest
 # =============================================================================
-def run_backtest(ctx, periods, fcs, vol, r0, ret, cost, method):
+def run_backtest(ctx, periods, fcs, vol, r0, ret, cost, method, cash_ret=None):
     """periods: list of (start, end, fit) ; returns daily DataFrame of positions + returns."""
     pc = ctx.cfg["portfolio"]
     fc_cfg = ctx.cfg["forecast"]
@@ -472,12 +526,16 @@ def run_backtest(ctx, periods, fcs, vol, r0, ret, cost, method):
     trades = H.diff().abs()
     trades.iloc[0] = H.iloc[0].abs()
     pnl_g = (H.shift(1).fillna(0) * rr).sum(axis=1)
+    if cash_ret is not None:  # idle capital earns the cash ETF's return
+        idle = (1 - H.shift(1).fillna(0).sum(axis=1)).clip(lower=0)
+        pnl_g = pnl_g + idle * cash_ret.reindex(comb.index).fillna(0.0)
     tcost = trades.mul(cost / 1e4, axis=1).sum(axis=1)
     return {"pos": H, "target": target, "comb": comb, "ret_gross": pnl_g,
             "ret_net": pnl_g - tcost, "turnover": trades.sum(axis=1), "W": W, "IDM": IDM}
 
 
-def perf_stats(r: pd.Series, D: int, turnover: pd.Series | None = None) -> dict:
+def perf_stats(r: pd.Series, D: int, turnover: pd.Series | None = None,
+               rf: pd.Series | None = None) -> dict:
     r = r.dropna()
     eq = (1 + r).cumprod()
     yrs = len(r) / D
@@ -488,6 +546,7 @@ def perf_stats(r: pd.Series, D: int, turnover: pd.Series | None = None) -> dict:
         "ann_vol": r.std() * math.sqrt(D),
         "sharpe (no rf)": ann_sr(r, D),
         "max_drawdown": dd.min(),
+        "sharpe (excess of cash)": ann_sr(r - rf.reindex(r.index).fillna(0.0), D) if rf is not None else np.nan,
     }
     if turnover is not None:
         out["turnover_x_capital_per_year"] = turnover.sum() / yrs
@@ -518,7 +577,7 @@ def main():
 
     # ---- Stage 1
     print(f"[1] Loading {xlsx.name}")
-    ret, close, meta, issues = load_data(cfg, xlsx)
+    ret, close, meta, issues, cash_ret = load_data(cfg, xlsx)
     dc = cfg["data_checks"]
     keep, dups = check_duplicates(ret, dc["duplicate_corr_threshold"], dc["duplicate_min_overlap_days"])
     issues += dups
@@ -620,7 +679,7 @@ def main():
         start = fd + pd.Timedelta(days=1)
         end = year_ends[k + 1] if k + 1 < len(year_ends) else last_date
         periods.append((start, end, fits[fd]))
-    bt = {m: run_backtest(ctx, periods, fcs, vol, r0, ret, cost, m) for m in methods}
+    bt = {m: run_backtest(ctx, periods, fcs, vol, r0, ret, cost, m, cash_ret) for m in methods}
 
     oos_idx = bt[methods[0]]["ret_net"].index
     r_oos = ret.loc[oos_idx]
@@ -631,12 +690,12 @@ def main():
 
     stats = {}
     for m in methods:
-        s = perf_stats(bt[m]["ret_net"], D, bt[m]["turnover"])
+        s = perf_stats(bt[m]["ret_net"], D, bt[m]["turnover"], cash_ret)
         s["avg_gross_exposure"] = bt[m]["pos"].sum(axis=1).mean()
         stats[f"Carver ({m}) net"] = s
-        stats[f"Carver ({m}) gross"] = perf_stats(bt[m]["ret_gross"], D)
-    stats["Benchmark: equal-weight buy & hold"] = perf_stats(ew, D)
-    stats["Benchmark: inverse-vol buy & hold"] = perf_stats(inv_vol, D)
+        stats[f"Carver ({m}) gross"] = perf_stats(bt[m]["ret_gross"], D, rf=cash_ret)
+    stats["Benchmark: equal-weight buy & hold"] = perf_stats(ew, D, rf=cash_ret)
+    stats["Benchmark: inverse-vol buy & hold"] = perf_stats(inv_vol, D, rf=cash_ret)
     stats_df = pd.DataFrame(stats).T
 
     # ---- Output tables
@@ -699,7 +758,7 @@ def main():
         cfg_path.name, xlsx.name, f"{ret.index[0].date()} to {ret.index[-1].date()}", main_m,
         "Forecasts floored at 0; negative signal = cash",
         "Weights fitted at each year end are used only for the following year (out-of-sample)",
-        "Computed on total returns without deducting a risk-free rate",
+        "'no rf' = on total returns; 'excess of cash' = net of the cash ETF's return (blank if no cash ETF)",
         "Backtest holds target notional weights (no intra-band drift from price moves)",
     ]})
 
