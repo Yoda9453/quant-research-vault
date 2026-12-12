@@ -1,12 +1,13 @@
 {
   "framework": "Carver Allocation Pipeline - ETF Long-Only Multi-Strategy",
   "reference": "https://qoppac.blogspot.com/2026/11/fitting-blunt-instrument-weights.html",
-  "version": "2.1",
+  "version": "2.3",
   "notes": [
     "Baby step: 2 strategies (fast / slow trend), long-only, ETF total return data.",
     "This file is both the process spec (stages) and the config read by carver_etf_pipeline.py.",
     "Add strategies by appending to config.strategies; add ETFs in the Excel meta sheet.",
-    "v2.1: reads the Bloomberg template directly (one BDH block per ticker, no fill); meta 'role' column: trade / cash / exclude. The cash ETF (BIL) is not traded: idle capital earns its return and it is the risk-free rate for Sharpe."
+    "v2.1: reads the Bloomberg template directly (one BDH block per ticker, no fill); meta 'role' column: trade / cash / exclude. The cash ETF (BIL) is not traded: idle capital earns its return and it is the risk-free rate for Sharpe.",
+    "v2.3: optional shorts (forecast.floor = null); gross exposure counts |positions|; short borrow fee; daily long/short P&L split."
   ],
   "design_principles": {
     "allocation_unit": "Vol-targeted ETF subsystem return streams (each ETF trades the blend of all strategies)",
@@ -67,7 +68,8 @@
       "cap": 20.0,
       "floor": 0.0,
       "scalar_pooled": true,
-      "scalar_min_periods_days": 250
+      "scalar_min_periods_days": 250,
+      "floor_note": "0.0 = long-only (negative signal = cash); null = shorts allowed"
     },
     "fitting": {
       "first_fit_min_years": 3,
@@ -110,7 +112,9 @@
       "target_vol_annual": 0.12,
       "max_gross_exposure": 1.0,
       "borrow_spread_annual": 0.01,
-      "buffer_fraction": 0.1
+      "buffer_fraction": 0.1,
+      "short_borrow_fee_annual": 0.005,
+      "notes": "Gross exposure = sum of |positions| (longs + shorts). Cash = 1 - net position: earns the cash ETF return when positive; pays it + borrow_spread_annual when negative. Short-sale proceeds are assumed to earn the cash rate; shorts pay short_borrow_fee_annual."
     }
   },
   "stages": [

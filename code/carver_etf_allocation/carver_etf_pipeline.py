@@ -499,7 +499,7 @@ def run_backtest(ctx, periods, fcs, vol, r0, ret, cost, method, cash_ret=None):
     avg_pos = (tv_d / v).mul(IDM, axis=0) * W
     avg_pos = avg_pos.fillna(0.0)
     target = comb / 10.0 * avg_pos
-    gross = target.sum(axis=1)
+    gross = target.abs().sum(axis=1)  # longs and shorts both count
     scale = (pc["max_gross_exposure"] / gross).clip(upper=1.0).fillna(1.0)
     target = target.mul(scale, axis=0)
     band = pc["buffer_fraction"] * avg_pos.mul(scale, axis=0)
@@ -515,7 +515,7 @@ def run_backtest(ctx, periods, fcs, vol, r0, ret, cost, method, cash_ret=None):
         new = np.where(prev < lo, lo, np.where(prev > hi, hi, prev))
         new = np.where(tradable[t], new, prev)
         new = np.where(excluded[t], 0.0, new)
-        g = new.sum()
+        g = np.abs(new).sum()
         if g > cap_g:  # buffer must never breach the gross exposure cap
             new = new * cap_g / g
         H[t] = new
@@ -525,17 +525,24 @@ def run_backtest(ctx, periods, fcs, vol, r0, ret, cost, method, cash_ret=None):
     rr = r0.loc[comb.index]
     trades = H.diff().abs()
     trades.iloc[0] = H.iloc[0].abs()
-    pnl_g = (H.shift(1).fillna(0) * rr).sum(axis=1)
-    # idle capital earns the cash ETF's return; borrowed capital (gross > 100%)
-    # pays the cash rate plus a borrowing spread
+    Hl = H.shift(1).fillna(0)
+    pnl_long = (Hl.clip(lower=0) * rr).sum(axis=1)
+    pnl_short = (Hl.clip(upper=0) * rr).sum(axis=1)
+    pnl_g = pnl_long + pnl_short
+    # cash = 1 - net position (longs use cash, short-sale proceeds add to it).
+    # Positive cash earns the cash ETF's return; negative cash (leverage) pays it
+    # plus borrow_spread_annual. Shorts also pay short_borrow_fee_annual.
     cash_d = cash_ret.reindex(comb.index).fillna(0.0) if cash_ret is not None else 0.0
     net_cash = 1 - H.shift(1).fillna(0).sum(axis=1)
     spread_d = pc.get("borrow_spread_annual", 0.01) / ctx.D
     financing = net_cash.clip(lower=0) * cash_d - (-net_cash).clip(lower=0) * (cash_d + spread_d)
+    short_fee = Hl.clip(upper=0).abs().sum(axis=1) * pc.get("short_borrow_fee_annual", 0.005) / ctx.D
+    financing = financing - short_fee
     pnl_g = pnl_g + financing
     tcost = trades.mul(cost / 1e4, axis=1).sum(axis=1)
     return {"pos": H, "target": target, "comb": comb, "ret_gross": pnl_g, "financing": financing,
-            "ret_net": pnl_g - tcost, "turnover": trades.sum(axis=1), "W": W, "IDM": IDM}
+            "ret_net": pnl_g - tcost, "turnover": trades.sum(axis=1), "W": W, "IDM": IDM,
+            "pnl_long": pnl_long, "pnl_short": pnl_short}
 
 
 def perf_stats(r: pd.Series, D: int, turnover: pd.Series | None = None,
@@ -695,7 +702,8 @@ def main():
     stats = {}
     for m in methods:
         s = perf_stats(bt[m]["ret_net"], D, bt[m]["turnover"], cash_ret)
-        s["avg_gross_exposure"] = bt[m]["pos"].sum(axis=1).mean()
+        s["avg_gross_exposure"] = bt[m]["pos"].abs().sum(axis=1).mean()
+        s["avg_net_exposure"] = bt[m]["pos"].sum(axis=1).mean()
         stats[f"Carver ({m}) net"] = s
         stats[f"Carver ({m}) gross"] = perf_stats(bt[m]["ret_gross"], D, rf=cash_ret)
     stats["Benchmark: equal-weight buy & hold"] = perf_stats(ew, D, rf=cash_ret)
@@ -739,7 +747,7 @@ def main():
         "buffered_weight_of_capital": H,
         "notional": H * cap,
         "close": last_close,
-        "shares": np.floor(H * cap / last_close),
+        "shares": np.trunc(H * cap / last_close),
     })
     latest.index.name = "instrument"
     latest.loc["CASH", "buffered_weight_of_capital"] = 1 - H.sum()
@@ -752,7 +760,10 @@ def main():
     daily = pd.DataFrame({f"Carver_{m}_net": bt[m]["ret_net"] for m in methods})
     daily["EqualWeight_BH"] = ew
     daily["InverseVol_BH"] = inv_vol
-    daily["gross_exposure_" + main_m] = bt[main_m]["pos"].sum(axis=1)
+    daily["long_pnl_" + main_m] = bt[main_m]["pnl_long"]
+    daily["short_pnl_" + main_m] = bt[main_m]["pnl_short"]
+    daily["net_exposure_" + main_m] = bt[main_m]["pos"].sum(axis=1)
+    daily["gross_exposure_" + main_m] = bt[main_m]["pos"].abs().sum(axis=1)
     daily.index.name = "Date"
 
     readme = pd.DataFrame({"item": [
@@ -760,7 +771,7 @@ def main():
         "Weights timing", "Sharpe", "Position drift",
     ], "detail": [
         cfg_path.name, xlsx.name, f"{ret.index[0].date()} to {ret.index[-1].date()}", main_m,
-        "Forecasts floored at 0; negative signal = cash",
+        "Forecasts floored at 0; negative signal = cash" if fc_cfg.get("floor") is not None else "No: shorts allowed (forecast floor = null)",
         "Weights fitted at each year end are used only for the following year (out-of-sample)",
         "'no rf' = on total returns; 'excess of cash' = net of the cash ETF's return (blank if no cash ETF)",
         "Backtest holds target notional weights (no intra-band drift from price moves)",
