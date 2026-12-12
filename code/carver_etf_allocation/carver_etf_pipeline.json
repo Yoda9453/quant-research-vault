@@ -109,6 +109,7 @@
       "capital": 10000000,
       "target_vol_annual": 0.12,
       "max_gross_exposure": 1.0,
+      "borrow_spread_annual": 0.01,
       "buffer_fraction": 0.1
     }
   },
@@ -215,7 +216,7 @@
         "Scale all positions down pro rata if gross exposure > max_gross_exposure (no leverage by default).",
         "Buffer = 10% of the average position; only trade when outside the band, to its nearest edge.",
         "Shares = notional / unadjusted close.",
-        "Idle capital (1 - gross exposure) earns the cash ETF's daily return."
+        "Idle capital (1 - gross exposure) earns the cash ETF's daily return; borrowed capital (gross > 100%) pays the cash return plus borrow_spread_annual."
       ],
       "outputs": [
         "Daily position weights",

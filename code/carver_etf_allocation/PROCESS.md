@@ -45,6 +45,7 @@ update the JSON first → change the code → test on synthetic data → update 
 | D10 | Costs = half spread + commission (no rolls); expense ratio already inside TR | ETF cost structure differs from futures |
 | D11 | **Never fill missing data** (no previous-close fill). Bloomberg `Days=T`, `Fill=B`, one BDH block per ticker; Python aligns on dates | Filling creates fake 0% days: understates vol (oversized positions), distorts correlations, hides dead ETFs, and double-counts returns in the TR field |
 | D12 | **BIL = cash** (`role = cash`): not traded; idle capital earns its return; Sharpe also reported in excess of it | T-bill vol is ~0, so vol targeting would give it a huge position and crowd out everything else |
+| D13 | **Leverage pays for borrowing**: gross > 100% pays the cash return + `borrow_spread_annual` (default 1%) | Without it leverage was free in the backtest. On the 12 Dec 2026 data a 150% cap gives ~7.5% realised vol, not 12%; reaching 12% needs ~1.8x average and up to ~4.8x gross, mostly in bond ETFs |
 
 ---
 
@@ -123,4 +124,5 @@ Next steps:
 |---|---|---|
 | 2026-12-09 | v1.0 | Futures/Bloomberg plan JSON (Google Drive) |
 | 2026-12-09 | v2.0 | ETF long-only adaptation: JSON spec + Python pipeline + synthetic tests; buffer/exposure and stale-position fixes; alignment checklist; this file |
+| 2026-12-12 | v2.2 | Borrowing cost on leverage; leverage / vol-target sweep on real data (see D13) |
 | 2026-12-12 | v2.1 | Bloomberg template (BDH per ticker, no fill, checks sheet); reader for it; meta `role` column; BIL as cash with excess-of-cash Sharpe |

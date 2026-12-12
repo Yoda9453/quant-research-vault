@@ -526,11 +526,15 @@ def run_backtest(ctx, periods, fcs, vol, r0, ret, cost, method, cash_ret=None):
     trades = H.diff().abs()
     trades.iloc[0] = H.iloc[0].abs()
     pnl_g = (H.shift(1).fillna(0) * rr).sum(axis=1)
-    if cash_ret is not None:  # idle capital earns the cash ETF's return
-        idle = (1 - H.shift(1).fillna(0).sum(axis=1)).clip(lower=0)
-        pnl_g = pnl_g + idle * cash_ret.reindex(comb.index).fillna(0.0)
+    # idle capital earns the cash ETF's return; borrowed capital (gross > 100%)
+    # pays the cash rate plus a borrowing spread
+    cash_d = cash_ret.reindex(comb.index).fillna(0.0) if cash_ret is not None else 0.0
+    net_cash = 1 - H.shift(1).fillna(0).sum(axis=1)
+    spread_d = pc.get("borrow_spread_annual", 0.01) / ctx.D
+    financing = net_cash.clip(lower=0) * cash_d - (-net_cash).clip(lower=0) * (cash_d + spread_d)
+    pnl_g = pnl_g + financing
     tcost = trades.mul(cost / 1e4, axis=1).sum(axis=1)
-    return {"pos": H, "target": target, "comb": comb, "ret_gross": pnl_g,
+    return {"pos": H, "target": target, "comb": comb, "ret_gross": pnl_g, "financing": financing,
             "ret_net": pnl_g - tcost, "turnover": trades.sum(axis=1), "W": W, "IDM": IDM}
 
 
