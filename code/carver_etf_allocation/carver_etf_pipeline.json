@@ -1,13 +1,14 @@
 {
   "framework": "Carver Allocation Pipeline - ETF Long-Only Multi-Strategy",
   "reference": "https://qoppac.blogspot.com/2026/11/fitting-blunt-instrument-weights.html",
-  "version": "2.3",
+  "version": "2.4",
   "notes": [
     "Baby step: 2 strategies (fast / slow trend), long-only, ETF total return data.",
     "This file is both the process spec (stages) and the config read by carver_etf_pipeline.py.",
     "Add strategies by appending to config.strategies; add ETFs in the Excel meta sheet.",
     "v2.1: reads the Bloomberg template directly (one BDH block per ticker, no fill); meta 'role' column: trade / cash / exclude. The cash ETF (BIL) is not traded: idle capital earns its return and it is the risk-free rate for Sharpe.",
-    "v2.3: optional shorts (forecast.floor = null); gross exposure counts |positions|; short borrow fee; daily long/short P&L split."
+    "v2.3: optional shorts (forecast.floor = null); gross exposure counts |positions|; short borrow fee; daily long/short P&L split.",
+    "v2.4: signal registry (ewmac, breakout); breakout_fast (40d) and breakout_slow (160d) added; long-only floor moved to the combined forecast."
   ],
   "design_principles": {
     "allocation_unit": "Vol-targeted ETF subsystem return streams (each ETF trades the blend of all strategies)",
@@ -61,15 +62,26 @@
         "type": "ewmac",
         "fast_span": 32,
         "slow_span": 128
+      },
+      {
+        "name": "breakout_fast",
+        "type": "breakout",
+        "lookback": 40
+      },
+      {
+        "name": "breakout_slow",
+        "type": "breakout",
+        "lookback": 160
       }
     ],
     "forecast": {
       "target_abs_forecast": 10.0,
       "cap": 20.0,
       "floor": 0.0,
+      "floor_level": "combined",
+      "floor_note": "floor 0.0 = long-only, null = shorts allowed. floor_level 'combined' (default): signals keep negative values and offset each other, only the combined forecast is floored; 'rule': each signal floored (v2.0-2.3)",
       "scalar_pooled": true,
-      "scalar_min_periods_days": 250,
-      "floor_note": "0.0 = long-only (negative signal = cash); null = shorts allowed"
+      "scalar_min_periods_days": 250
     },
     "fitting": {
       "first_fit_min_years": 3,
@@ -150,9 +162,9 @@
       "name": "Strategy Forecasts (Long-Only)",
       "frequency": "Daily",
       "steps": [
-        "EWMAC raw = (EWMA_fast(TR) - EWMA_slow(TR)) / (TR x daily % vol).",
+        "Signals from the registry: EWMAC raw = (EWMA_fast - EWMA_slow) / (price x daily % vol); breakout raw = 40 x (price - midpoint of rolling high/low) / (high - low), smoothed with span lookback/4.",
         "Forecast scalar: expanding, pooled across ETFs, so average |forecast| = 10.",
-        "Cap at +/-20, then floor at 0 (long-only).",
+        "Cap at +/-20. Long-only floor at 0 is applied to the COMBINED forecast (Stage 3), not to each signal.",
         "Rule P&L per ETF: position = forecast/10 x (vol target / ETF vol), lagged one day; costs = |change in position| x cost_bps.",
         "Rule SR cost = gross SR - net SR."
       ],

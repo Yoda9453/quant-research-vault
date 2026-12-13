@@ -295,6 +295,26 @@ def ewmac_raw(price: pd.DataFrame, vol: pd.DataFrame, fast: int, slow: int) -> p
     return (f - s) / (price * vol)
 
 
+def breakout_raw(price: pd.DataFrame, lookback: int, smooth: int | None = None) -> pd.DataFrame:
+    """Carver's breakout: where the price sits in its rolling high-low range,
+    -20 at the low, +20 at the high, then smoothed (span = lookback / 4)."""
+    smooth = smooth or max(int(lookback / 4), 1)
+    mp = int(math.ceil(lookback / 2))
+    hi = price.rolling(lookback, min_periods=mp).max()
+    lo = price.rolling(lookback, min_periods=mp).min()
+    rng = (hi - lo).where(hi > lo)
+    raw = 40.0 * (price - (hi + lo) / 2) / rng
+    return raw.ewm(span=smooth, min_periods=int(math.ceil(smooth / 2))).mean()
+
+
+# Signal registry: type -> function(price, vol, params). Add new signals here,
+# then list them in config.strategies with their parameters.
+SIGNALS = {
+    "ewmac": lambda price, vol, p: ewmac_raw(price, vol, p["fast_span"], p["slow_span"]),
+    "breakout": lambda price, vol, p: breakout_raw(price, p["lookback"], p.get("smooth")),
+}
+
+
 def scale_forecast(raw: pd.DataFrame, fc_cfg: dict) -> pd.DataFrame:
     a = raw.abs()
     mp = fc_cfg["scalar_min_periods_days"]
@@ -308,7 +328,10 @@ def scale_forecast(raw: pd.DataFrame, fc_cfg: dict) -> pd.DataFrame:
         avg = a.expanding(min_periods=mp).mean()
         scaled = raw * (fc_cfg["target_abs_forecast"] / avg)
     out = scaled.clip(-fc_cfg["cap"], fc_cfg["cap"])
-    if fc_cfg.get("floor") is not None:
+    # floor_level "rule": floor each signal (v2.0-2.3 behaviour). "combined" (default):
+    # signals keep their negative values so they can offset each other; only the
+    # combined forecast is floored, in combine().
+    if fc_cfg.get("floor") is not None and fc_cfg.get("floor_level", "combined") == "rule":
         out = out.clip(lower=fc_cfg["floor"])
     return out
 
@@ -613,9 +636,9 @@ def main():
     fcs, rule_g, rule_n = {}, {}, {}
     fit_tv = cfg["fitting"]["fitting_vol_target_annual"] / ctx.sqrtD
     for s in cfg["strategies"]:
-        if s["type"] != "ewmac":
-            raise ValueError(f"Unknown strategy type {s['type']}")
-        raw = ewmac_raw(tr_index, vol, s["fast_span"], s["slow_span"])
+        if s["type"] not in SIGNALS:
+            raise ValueError(f"Unknown strategy type {s['type']}; available: {sorted(SIGNALS)}")
+        raw = SIGNALS[s["type"]](tr_index, vol, s)
         fcs[s["name"]] = scale_forecast(raw, fc_cfg).where(live)
         rule_g[s["name"]], rule_n[s["name"]] = position_returns(
             fcs[s["name"]], vol, r0, cost / 1e4, fit_tv)

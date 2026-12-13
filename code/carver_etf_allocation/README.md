@@ -1,4 +1,4 @@
-# Carver ETF Allocation Pipeline (v2.1, long-only)
+# Carver ETF Allocation Pipeline (v2.4, long-only)
 
 Instrument- and forecast-weighting framework adapted from Robert Carver's
 [Fitting blunt instrument weights](https://qoppac.blogspot.com/2026/11/fitting-blunt-instrument-weights.html),
@@ -54,8 +54,9 @@ diagnostics, daily returns) and an equity-curve PNG.
 
 ## Adding strategies
 
-Append to `config.strategies` in the JSON. Currently supported type: `ewmac`.
-New rule types (e.g. carry, breakout) need one function in Stage 2.
+Append to `config.strategies` in the JSON. Supported types: `ewmac` (`fast_span`, `slow_span`) and
+`breakout` (`lookback`, optional `smooth`). A new type is one function added to the `SIGNALS`
+registry in the code.
 
 ## Known simplifications
 
