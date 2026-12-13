@@ -370,6 +370,8 @@ def fit_forecast_weights(ctx, win, fcs, rule_gross, rule_net, meta, insts):
     """Stage 3 for one fit date. Returns {inst: (weights Series, fdm, cost Series)}."""
     fwc = ctx.cfg["forecast_weights"]
     rules = list(fcs.keys())
+    group_key = fwc.get("grouping", "none")
+    rule_group = {s["name"]: s.get(group_key, s["name"]) for s in ctx.cfg["strategies"]}
     D = ctx.D
     stats = {}
     for i in insts:
@@ -402,25 +404,44 @@ def fit_forecast_weights(ctx, win, fcs, rule_gross, rule_net, meta, insts):
         if not kept:
             out[i] = (pd.Series(0.0, index=rules), 1.0, cost)
             continue
-        ws = []
-        for level in fwc["pooling_levels"]:
-            if level == "instrument":
-                src = (st["sr"], st["corr"], st["years"])
-            elif level == "asset_class":
-                src = pooled(by_class[by_class == by_class[i]].index)
-            else:
-                src = pooled(list(stats.keys()))
-            if src is None:
-                continue
-            sr, corr, yrs = src
-            sr_sh, c_sh = shrink_inputs(sr[kept].values, corr.loc[kept, kept].values, yrs,
-                                        fwc["sr_shrinkage"], fwc["corr_shrinkage"],
-                                        fwc["full_shrinkage_years"])
-            ws.append(max_sr_weights(sr_sh - cost[kept].values, c_sh))
-        w = np.mean(ws, axis=0)
-        w = w / w.sum()
+        def fit_subset(sub):
+            """Pooled, shrunk max-SR fit over the rules in sub (averaged across pooling levels)."""
+            if len(sub) == 1:
+                return np.ones(1)
+            ws = []
+            for level in fwc["pooling_levels"]:
+                if level == "instrument":
+                    src = (st["sr"], st["corr"], st["years"])
+                elif level == "asset_class":
+                    src = pooled(by_class[by_class == by_class[i]].index)
+                else:
+                    src = pooled(list(stats.keys()))
+                if src is None:
+                    continue
+                sr, corr, yrs = src
+                sr_sh, c_sh = shrink_inputs(sr[sub].values, corr.loc[sub, sub].values, yrs,
+                                            fwc["sr_shrinkage"], fwc["corr_shrinkage"],
+                                            fwc["full_shrinkage_years"])
+                ws.append(max_sr_weights(sr_sh - cost[sub].values, c_sh))
+            w = np.mean(ws, axis=0)
+            return w / w.sum()
+
         weights = pd.Series(0.0, index=rules)
-        weights[kept] = w
+        if fwc.get("grouping", "none") == "none":
+            weights[kept] = fit_subset(kept)
+        else:
+            # Handcrafted hierarchy: equal weight across groups (e.g. fast vs slow),
+            # then equal or shrunk-SR weights inside each group.
+            groups = {}
+            for r in kept:
+                groups.setdefault(rule_group.get(r, r), []).append(r)
+            for members in groups.values():
+                if fwc.get("group_method", "equal") == "equal":
+                    inner = np.ones(len(members)) / len(members)
+                else:
+                    inner = fit_subset(members)
+                weights[members] = inner / len(groups)
+        w = weights[kept].values
         fcor = pd.DataFrame({r: fcs[r][i].loc[win] for r in kept}).corr(min_periods=20).values
         fdm = div_multiplier(w, fcor, fwc["fdm_cap"]) if len(kept) > 1 else 1.0
         out[i] = (weights, fdm, cost)

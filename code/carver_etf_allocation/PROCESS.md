@@ -49,6 +49,7 @@ update the JSON first → change the code → test on synthetic data → update 
 | D14 | **Shorts tested, kept off by default** (`forecast.floor = null` turns them on; gross counts longs + shorts; shorts pay `short_borrow_fee_annual`, proceeds earn the cash rate) | On the 12 Dec 2026 data (2008+), the short side lost 0.8-2.3% a year: Sharpe vs cash fell from 0.56 to 0.33 unlevered. Shorts paid off only in crisis years (2008 +13%, 2022 +9% vs +4.5%, -1.4% long-only). Most of these ETFs carry a positive risk premium, so shorting them has a running cost |
 | D15 | **Long-only floor moved to the combined forecast** (`floor_level = combined`) | Signals can now offset each other before the floor. On 12 Dec 2026 data (2008+, unlevered) Sharpe vs cash rose from 0.56 to 0.60 with the same two EWMAC rules |
 | D16 | **Breakout fast (40d) and slow (160d) added** via a signal registry (`SIGNALS` in the code) | Breakout is ~0.94 correlated with the EWMAC rule of the same speed, so it adds robustness more than diversification: 4 rules gave Sharpe 0.56 vs 0.60 for 2 EWMAC rules. The max-SR fit put ~76% on breakout_slow. Next: cluster rules by speed in the forecast weights, or add a genuinely different signal (carry, relative momentum) |
+| D17 | **Forecast weights grouped by style** (50% EWMAC / 50% breakout, fast vs slow fitted inside each with pooling + shrinkage). Speed grouping (50% fast / 50% slow) tested and rejected | 2008+, unlevered, Sharpe vs cash: 2 EWMAC fitted 0.60; 4 rules one fit 0.56 (76% on one rule); speed groups 0.53 (forces 50% into weaker, costlier fast signals, turnover 5.3 to 8.0); **style groups 0.58, no rule above 50%**. Differences of 0.02-0.05 are within noise; style grouping chosen for robustness |
 
 ---
 
@@ -117,7 +118,7 @@ Next steps:
 - [ ] First run on real Bloomberg data; review diagnostics
 - [ ] Decide on leverage / gross cap vs a lower vol target
 - [x] Breakout added (v2.4)
-- [ ] Cluster rules by speed in forecast weights (fast vs slow), so near-duplicate rules can't take most of the weight
+- [x] Group rules in forecast weights (v2.5: by style; speed grouping tested, worse)
 - [ ] Add a different signal (carry needs extra Bloomberg yield data; relative momentum needs prices only): one function in `SIGNALS` + one JSON entry
 - [ ] Add an FX sheet if non-base-currency ETFs are used
 
@@ -129,6 +130,7 @@ Next steps:
 |---|---|---|
 | 2026-12-09 | v1.0 | Futures/Bloomberg plan JSON (Google Drive) |
 | 2026-12-09 | v2.0 | ETF long-only adaptation: JSON spec + Python pipeline + synthetic tests; buffer/exposure and stale-position fixes; alignment checklist; this file |
+| 2026-12-13 | v2.5 | Grouped forecast weights (style default, speed option); see D17 |
 | 2026-12-13 | v2.4 | Signal registry; breakout fast/slow; floor on combined forecast (D15, D16) |
 | 2026-12-12 | v2.3 | Optional shorts, long/short P&L split, short borrow fee (see D14) |
 | 2026-12-12 | v2.2 | Borrowing cost on leverage; leverage / vol-target sweep on real data (see D13) |

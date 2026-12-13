@@ -1,14 +1,15 @@
 {
   "framework": "Carver Allocation Pipeline - ETF Long-Only Multi-Strategy",
   "reference": "https://qoppac.blogspot.com/2026/11/fitting-blunt-instrument-weights.html",
-  "version": "2.4",
+  "version": "2.5",
   "notes": [
     "Baby step: 2 strategies (fast / slow trend), long-only, ETF total return data.",
     "This file is both the process spec (stages) and the config read by carver_etf_pipeline.py.",
     "Add strategies by appending to config.strategies; add ETFs in the Excel meta sheet.",
     "v2.1: reads the Bloomberg template directly (one BDH block per ticker, no fill); meta 'role' column: trade / cash / exclude. The cash ETF (BIL) is not traded: idle capital earns its return and it is the risk-free rate for Sharpe.",
     "v2.3: optional shorts (forecast.floor = null); gross exposure counts |positions|; short borrow fee; daily long/short P&L split.",
-    "v2.4: signal registry (ewmac, breakout); breakout_fast (40d) and breakout_slow (160d) added; long-only floor moved to the combined forecast."
+    "v2.4: signal registry (ewmac, breakout); breakout_fast (40d) and breakout_slow (160d) added; long-only floor moved to the combined forecast.",
+    "v2.5: forecast weights grouped (default by style: EWMAC vs breakout, 50/50), with the pooled shrunk fit choosing fast vs slow inside each style. Speed grouping also available."
   ],
   "design_principles": {
     "allocation_unit": "Vol-targeted ETF subsystem return streams (each ETF trades the blend of all strategies)",
@@ -55,23 +56,31 @@
         "name": "trend_fast",
         "type": "ewmac",
         "fast_span": 8,
-        "slow_span": 32
+        "slow_span": 32,
+        "speed": "fast",
+        "style": "ewmac"
       },
       {
         "name": "trend_slow",
         "type": "ewmac",
         "fast_span": 32,
-        "slow_span": 128
+        "slow_span": 128,
+        "speed": "slow",
+        "style": "ewmac"
       },
       {
         "name": "breakout_fast",
         "type": "breakout",
-        "lookback": 40
+        "lookback": 40,
+        "speed": "fast",
+        "style": "breakout"
       },
       {
         "name": "breakout_slow",
         "type": "breakout",
-        "lookback": 160
+        "lookback": 160,
+        "speed": "slow",
+        "style": "breakout"
       }
     ],
     "forecast": {
@@ -91,6 +100,9 @@
       "days_per_year": 256
     },
     "forecast_weights": {
+      "grouping": "style",
+      "group_method": "shrunk_sr",
+      "grouping_note": "grouping names a key on each strategy ('style' or 'speed') or 'none'. Groups get equal weight; inside a group, group_method 'equal' or 'shrunk_sr' (pooled, shrunk max-SR fit). Default style + shrunk_sr: 50% EWMAC / 50% breakout, speeds fitted inside each (v2.5 test: best 4-rule setup).",
       "max_rule_sr_cost": 0.13,
       "pooling_levels": [
         "instrument",
@@ -182,6 +194,7 @@
       "steps": [
         "Drop a strategy for an ETF if its SR cost > 0.13.",
         "Fit three times (ETF own, asset-class pooled, universe pooled) on gross rule returns; shrink SR 0.5 and corr 0.75 (more with < 5 years); deduct the ETF's own SR cost after shrinkage.",
+        "Group rules by the strategy key named in forecast_weights.grouping (default 'style': ewmac / breakout; 'speed' also available). Equal weight across groups; inside each group the pooled shrunk fit below (group_method = shrunk_sr) or equal.",
         "Long-only max-SR optimisation, weights sum to 1; average the three weight vectors.",
         "FDM = 1 / sqrt(w' C w) on forecast correlations (negatives floored at 0), capped 2.5.",
         "Combined forecast = FDM x sum(w x f), capped 20, floored 0."
