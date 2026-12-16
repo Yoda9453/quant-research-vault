@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Investment Clock — Special Report #1: Making Money from Macro — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Trevor Greetham, Michael Hartnett</div><div class="meta-item"><strong>Date</strong>2004-11-10</div><div class="meta-item"><strong>Primary Topic</strong>Macro Regimes &amp; Tactical Asset Allocation</div><div class="meta-item"><strong>Role</strong>macro_regime_framework_and_tactical_allocation</div><div class="meta-item"><strong>Horizon</strong>multi_quarter_macro_cycles</div><div class="meta-item"><strong>Universe</strong>US Broad Asset Classes (Bonds, S&amp;P 500, GSCI Commodities, 3M T-Bills), US Equity Sectors/Industries (Datastream), US Yield Curve, G10/EM FX, and 10 Global Equity Markets (Apr 1973–Jul 2004)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-pass" title="q4_traceability: pass">Q4: pass</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Four-Quadrant Cycle Classification</span><span class="tag">OECD Output Gap &amp; CPI Turning-Point Dating</span><span class="tag">One-Way ANOVA</span><span class="tag">One-Sided Paired t-Tests</span><span class="tag">Diffusion Scorecard Indicators</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="the-investment-clock-special-report-1-making-money-from-macro">The Investment Clock — Special Report #1: Making Money from Macro</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> Does classifying the U.S. economic cycle into four phases defined by the <em>direction</em> of the output gap (growth relative to trend) and the <em>direction</em> of headline CPI inflation explain historical cross-asset, equity sector, yield curve, FX, and country return rotation—even without accounting for valuation? <em>(Highlights, p. 1; Secs. 2–3, pp. 4–8)</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong>
+1. <strong>Four-phase cross-asset rotation (<code>Sec. 4, Tables 4–5 &amp; 14–16, pp. 10–11, 21–22</code>):</strong> Across 375 months from April 1973 to July 2004, each Investment Clock phase exhibits statistically distinct geometric annual real total returns (one-way ANOVA confidence <strong>99.90%–99.99%</strong> across all four asset classes; Table 15, p. 21):
+   - <strong>I. Reflation</strong> (Growth $\downarrow$, Inflation $\downarrow$; 58 mos, 15%): <strong>Bonds</strong> lead at <strong>+9.8%</strong> p.a. vs. Commodities <strong>-11.9%</strong> (paired $t$-test 97.3% confidence; Stocks +6.4%, Cash +3.3%).
+   - <strong>II. Recovery</strong> (Growth $\uparrow$, Inflation $\downarrow$; 131 mos, 35%): <strong>Stocks</strong> lead at <strong>+19.9%</strong> p.a. vs. Commodities <strong>-7.9%</strong> and Cash <strong>+2.1%</strong> (100.0% confidence vs. both; Bonds +7.0%).
+   - <strong>III. Overheat</strong> (Growth $\uparrow$, Inflation $\uparrow$; 100 mos, 27%): <strong>Commodities</strong> lead at <strong>+19.7%</strong> p.a. vs. Bonds <strong>+0.2%</strong> (100.0% confidence; Stocks +6.0%, Cash +1.2%).
+   - <strong>IV. Stagflation</strong> (Growth $\downarrow$, Inflation $\uparrow$; 86 mos, 23%): <strong>Cash</strong> (-0.3% real) beats <strong>Stocks</strong> (-11.7%, 96.0% confidence) and Bonds (-1.9%), while <strong>Commodities</strong> surge <strong>+28.6%</strong> driven by 1970s oil shocks (Table 4, p. 10; Table 16, p. 22).
+2. <strong>Sector, fixed income, FX, and country read-throughs (<code>Sec. 4 &amp; Appendix I, Tables 6–10 &amp; 17–24, pp. 12–16, 22–26</code>):</strong> Phase classification significantly explains 5 of 10 U.S. equity sectors (led by Consumer Discretionary at 99.9% ANOVA confidence and Oil &amp; Gas at 98.8%, yielding 40 pair trades at $\ge 95\%$ confidence), yield curve level shifts (95.2% ANOVA; Reflation "Bull Steepening" at +182 bps slope, 96.1% conf.), JPY/AUD strength during U.S. Overheat (96.9%–97.0% conf.), and unhedged equity country rotation (Canada, Eurozone, Japan, U.S., South Africa at 91.7%–99.7% ANOVA conf.).
+3. <strong>Real-time operational heuristic (<code>Sec. 5, Charts 10–11, Tables 12–13, pp. 17–20</code>):</strong> Because ex-post OECD output gap turning points are unsuitable for live timing, the authors outline two 4-factor diffusion "Scorecards" (Growth Scorecard for 6-month GDP direction; Inflation Scorecard for 6-month CPI direction) alongside 3-month average ISM $&gt; 55$ and CPI relative to its 12-month moving average.</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> The historical back-test (<code>pp. 7–16, 21–26</code>) is <strong>strictly an ex-post regime attribution study, not a causal trading rule</strong>, as the authors explicitly acknowledge (<em>"We are not testing a real-time, quantitative trading rule,"</em> pp. 1, 17). Identifying major cycle peaks and troughs using full-sample OECD output gap estimates (absorbing "mini-cycles" such as 1981–82) and CPI turning points introduces severe <strong>ex-post look-ahead bias</strong> and ignores OECD output gap revisions, macro release lags, and transaction costs. Furthermore, the proposed live Scorecards (<code>Tables 12–13, p. 20</code>) are never back-tested in the report.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong> Economies deviate around a long-run sustainable growth path determined by labor, capital, and productivity; operating below potential generates disinflationary pressure, while operating above potential triggers disruptive inflation <em>(Sec. 2, p. 4)</em>. Financial markets repeatedly mistake cyclical deviations for permanent shifts in trend growth, causing assets to become mispriced at cycle extremes just before corrective central bank policy takes effect <em>(p. 4)</em>. Mapping growth on a North–South axis and inflation on an East–West axis decomposes asset behavior along two intuitive drivers <em>(Sec. 2, pp. 5–6)</em>:
+* <strong>Cyclicality (North vs. South):</strong> Rising growth favors real-activity assets (Stocks, Commodities) and cyclical equity sectors; slowing growth favors defensive/duration assets (Bonds, Cash, defensive equities).
+* <strong>Duration / Discount-Rate vs. Pricing Power (West vs. East):</strong> Falling inflation lowers discount rates and rewards long-duration financial assets and Growth stocks; rising inflation favors real assets (Commodities), Cash (rising short rates), and short-duration Value sectors with pricing power.
+* <strong>Policy Reaction Function:</strong> Central banks cut aggressively in Reflation ($-324$ bps/yr Fed Funds; Table 8, p. 14), stay accommodative in Recovery ($-60$ bps/yr) until spare capacity is exhausted, and hike into Overheat ($+122$ bps/yr) and oil-shock Stagflation ($+86$ bps/yr), driving predictable bond-yield and sector rotations.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong>
+1. <strong>Why <em>second-derivative</em> (direction of output gap &amp; inflation) beats level-only regimes:</strong> Because markets are forward-looking, equities rally most strongly (<code>+19.9%</code> real) during <strong>Recovery</strong> when the output gap may still be negative in <em>level</em> terms, simply because growth is accelerating while inflation continues falling (giving earnings recovery without Fed tightening). Conversely, waiting for negative output gap levels misses the equity sell-off during <strong>Stagflation</strong> (<code>-11.7%</code> real).
+2. <strong>Structural fragility of fixed regime mappings:</strong> The report relies heavily on the 1973–1982 oil-shock era (driving Commodities' <code>+28.6%</code> real return in Stagflation and the Fed's <code>+86</code> bps/yr average Stagflation hikes, which the authors note reversed under Greenspan; p. 14). Similarly, Telecoms behaved like "Growth Cyclicals" due to the late-1990s bubble (<code>p. 12, 23</code>), illustrating that sector-to-quadrant mappings evolve with market composition and monetary regimes.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Sample Period (<code>Sec. 3, p. 8</code>):</strong> April 1973 to July 2004 (375 monthly observations; start coincides with the first output gap peak in the authors' dataset).
+* <strong>Ex-Post Regime Classification (<code>Sec. 3, pp. 7–8</code>):</strong>
+  * <em>Growth Cycle:</em> Quarterly U.S. OECD output gap estimates define major cyclical peaks and troughs (absorbing minor interruptions like the 1981–82 double-dip recession). Monthly turning points within each turning-point quarter are pinpointed using the ISM manufacturing confidence survey <em>(p. 7, Chart 4)</em>.
+  * <em>Inflation Cycle:</em> Major peaks and troughs in U.S. headline Consumer Price Index (CPI) year-on-year inflation (BLS; <em>pp. 7–8, Chart 5</em>).
+  * <em>Phase Assignment:</em> Each calendar month $t$ is assigned to Phase I–IV according to $(\text{sign}(\Delta \text{OutputGap}), \text{sign}(\Delta \text{CPI}_{yoy}))$: I Reflation $(-,-)$, II Recovery $(+,-)$, III Overheat $(+,+)$, IV Stagflation $(-,+)$. Note that external shocks (e.g., 1986 OPEC collapse, 1997–98 Asia Crisis, 2002–03 Iraq War oil spike) can cause the clock to step backward or skip phases <em>(Sec. 3, p. 8; Chart 6, p. 9)</em>.
+* <strong>Return &amp; Statistical Methodology (<code>Sec. 4 &amp; Appendix I, pp. 10–16, 21–26</code>):</strong>
+  * <em>Asset classes:</em> Geometric average annualized real total returns (CPI-deflated, including income) for ML U.S. Treasury/Agencies Master Index (Bonds), S&amp;P 500 Composite (Stocks), GSCI Total Return Index (Commodities), and 3-Month T-Bills (Cash).
+  * <em>Sectors &amp; Industries:</em> Datastream U.S. indices for 10 broad sectors (covering 92% of market cap) and 35 Level-4 industries, measured as geometric annualized returns <em>relative to the U.S. market</em>.
+  * <em>Fixed Income:</em> Annualized actual basis-point changes in Fed Funds, 3M T-Bill, 2Y, and 10Y+ nominal yields; Yield Curve Slope $= 10\text{Y} - 3\text{M}$; Yield Curve Level $=$ aggregate curve shift.
+  * <em>FX &amp; Global Equities:</em> Datastream bilateral FX annualized changes; unhedged USD total returns relative to Datastream World Index across 10 countries.
+  * <em>Hypothesis Testing:</em> Monthly return distributions across the 4 phases tested via one-way <strong>ANOVA $F$-statistics</strong> (population homogeneity across phases) and <strong>one-sided paired $t$-tests</strong> (pairwise asset/sector/country dominance).
+* <strong>Proposed Live Scorecards (<code>Sec. 5, pp. 17–20, Tables 12–13</code>):</strong>
+  * <em>ML Growth Scorecard (range $[-4, +4]$):</em> Sum of 4 indicators scored $\{-1, 0, +1\}$: (1) Central Bank stance ($+1$ if last rate move down, $-1$ if up, $0$ if unchanged for 12m); (2) OECD Leading Indicators, (3) Business Confidence, and (4) Consensus GDP Forecast (each $+1$ if above both 6m and 12m MAs, $-1$ if below both, else $0$).
+  * <em>ML Inflation Scorecard (range $[-4, +4]$):</em> Sum of 4 indicators scored $\{-1, 0, +1\}$: (1) OECD Output Gap ($+1$ if $\ge 1\%$ above trend, $-1$ if $\ge 1\%$ below trend, else $0$); (2) Oil Price in local currency, (3) Prices Paid Survey, and (4) Consensus CPI Forecast (each $+1$ if above both 6m and 12m MAs, $-1$ if below both, else $0$).</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phase frequency &amp; avg duration</td>
+<td>Reflation: <strong>15%</strong> (58m, avg 19.0m); Recovery: <strong>35%</strong> (131m, 21.8m); Overheat: <strong>27%</strong> (100m, 20.0m); Stagflation: <strong>23%</strong> (86m, 17.2m)</td>
+<td>U.S. Apr 1973–Jul 2004 (375 months; avg 19.5m/phase, ~6-yr cycle)</td>
+<td>Sec. 3, Table 3, p. 8</td>
+</tr>
+<tr>
+<td>Real asset returns (% p.a., geom.)</td>
+<td><strong>Reflation:</strong> Bonds <strong>9.8</strong>, Stocks 6.4, Cmdty -11.9, Cash 3.3; <strong>Recovery:</strong> Stocks <strong>19.9</strong>, Bonds 7.0, Cash 2.1, Cmdty -7.9; <strong>Overheat:</strong> Cmdty <strong>19.7</strong>, Stocks 6.0, Cash 1.2, Bonds 0.2; <strong>Stagflation:</strong> Cmdty 28.6, Cash <strong>-0.3</strong>, Bonds -1.9, Stocks -11.7</td>
+<td>Full sample overall: Stocks 6.1, Cmdty 5.8, Bonds 3.5, Cash 1.5</td>
+<td>Sec. 4, Tables 4–5 &amp; 14, pp. 10–11, 21</td>
+</tr>
+<tr>
+<td>Asset class ANOVA &amp; Clock-opposite $t$-tests</td>
+<td>ANOVA conf.: Bonds <strong>99.93%</strong> ($F=5.83$), Stocks <strong>99.90%</strong> ($5.57$), Cmdty <strong>99.99%</strong> ($8.31$), Cash <strong>99.99%</strong> ($13.22$). Opposite $t$-tests: Bonds$&gt;$Cmdty <strong>97.3%</strong> (Refl.), Stocks$&gt;$Cash <strong>100.0%</strong> (Recov.), Cmdty$&gt;$Bonds <strong>100.0%</strong> (Overh.), Cash$&gt;$Stocks <strong>96.0%</strong> (Stagfl.)</td>
+<td>Monthly U.S. real total returns, Apr 1973–Jul 2004</td>
+<td>Appendix I, Tables 15–16, pp. 21–22</td>
+</tr>
+<tr>
+<td>U.S. broad equity sectors (rel. to market, % p.a.)</td>
+<td><strong>Refl.:</strong> Staples +13.3, Financials +11.0, Cons. Disc. +8.9 vs. Oil &amp; Gas -12.8; <strong>Recov.:</strong> Cons. Disc. +3.8, Telecoms +3.7, Tech +3.3 vs. Pharma -4.5, Oil &amp; Gas -4.4; <strong>Overh.:</strong> Tech +4.7, Industrials +4.3, Oil &amp; Gas +4.2 vs. Cons. Disc. -5.8; <strong>Stagfl.:</strong> Oil &amp; Gas +14.7, Pharma +11.6, Utilities +6.4 vs. Tech -12.5, Cons. Disc. -8.9</td>
+<td>5/10 sectors ANOVA $&gt;90\%$: Cons. Disc. <strong>99.9%</strong> ($F=6.54$), Oil &amp; Gas <strong>98.8%</strong> ($3.67$), Staples <strong>94.7%</strong>, Pharma <strong>91.3%</strong>, Tech <strong>91.1%</strong>; 40 pair trades $\ge 95\%$ conf.</td>
+<td>Sec. 4, Table 6, p. 12; Appendix I, Tables 17–18, pp. 22–23</td>
+</tr>
+<tr>
+<td>U.S. Level-4 industries (35 industries)</td>
+<td>Extremes include <strong>General Retail</strong> (+24.8% Refl., -10.1% Overh.), <strong>Tobacco</strong> (+20.6% Stagfl., -6.9% Recov.), <strong>Gas Distribution</strong> (+18.8% Stagfl., -26.8% Refl.)</td>
+<td>Top 10 / Bottom 10 relative to U.S. market, Apr 1973–Jul 2004</td>
+<td>Sec. 4, Table 7, p. 13</td>
+</tr>
+<tr>
+<td>U.S. nominal yield curve shifts (bps/yr)</td>
+<td><strong>Refl.:</strong> FF -324, 10Y+ -43, Slope <strong>+182</strong> (Bull 95.4% / Steepening 96.1% conf.); <strong>Recov.:</strong> FF -60, 10Y+ -45, Slope +12; <strong>Overh.:</strong> FF +122, 10Y+ +54, Slope <strong>-48</strong> (Bear 87.4% / Flattening 52.4%); <strong>Stagfl.:</strong> FF +86, 10Y+ +20, Slope -32</td>
+<td>ANOVA: Curve Level <strong>95.2%</strong> ($F=2.66$), Slope 81.8% ($F=1.63$); only Reflation Bull Steepening $\ge 95\%$</td>
+<td>Sec. 4, Table 8, p. 14; Appendix I, Tables 19–20, p. 24</td>
+</tr>
+<tr>
+<td>Bilateral FX (% p.a.) &amp; Global Equity Countries (rel. to World, USD % p.a.)</td>
+<td><strong>FX:</strong> USD strongest in Refl./Recov.; Overheat JPY <strong>+9.9%</strong> (96.9% conf.) &amp; AUD <strong>+7.0%</strong> (97.0% conf.) vs. USD. <strong>Countries:</strong> Refl. Singapore +18.5, US +4.7; Recov. HK +9.3, Switz. +4.4; Overh. Japan +10.5 (weak $t$-stat); Stagfl. South Africa +25.9, Canada +13.8, Australia +9.3</td>
+<td>FX ANOVA $&gt;90\%$: EUR/JPY 99.6%, USD/AUD 98.8%, USD/JPY 98.0%, USD/GBP 93.5%. Country ANOVA $&gt;90\%$: Canada 99.7%, Eurozone 98.1%, Japan 94.6%, US 94.3%, S. Africa 91.7%</td>
+<td>Sec. 4, Tables 9–10, pp. 15–16; Appendix I, Tables 21–24, pp. 24–26</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* <strong>Not a real-time quantitative trading rule (<code>Highlights, p. 1; Sec. 5, p. 17</code>):</strong> Historical results evaluate ex-post identified macro phases to prove <em>conditional payoff</em>, not real-time regime forecasting.
+* <strong>OECD output gap estimation lag &amp; noise (<code>Sec. 3, p. 7; Sec. 5, pp. 17–18</code>):</strong> OECD output gaps are quarterly and backward-looking; the clock does not always move clockwise and steps backward during disinflationary supply shocks (<code>p. 8</code>).
+* <strong>Weak statistical support for some sub-universes (<code>Sec. 4 &amp; Appendix I, pp. 12–16, 22–26</code>):</strong> Basic Materials (21.3% ANOVA), Utilities (56.8%), Telecoms (65.3%), yield curve slope (81.8%), several FX crosses (e.g., USD/CAD 42.0%), and Overheat country rankings lack statistical significance.
+* <strong>Regime-specific distortions (<code>Sec. 4, pp. 10, 14, 23</code>):</strong> Stagflation commodity returns (+28.6%) and Fed rate hikes (+86 bps/yr) were dominated by 1970s oil shocks (under Greenspan, the Fed eased in mild Stagflation), and Telecoms' Recovery behavior reflected the late-1990s TMT bubble.</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>Severe ex-post look-ahead bias in the 1973–2004 back-test:</strong> Pinpointing turning points using full-sample OECD output gap estimates (and manually absorbing the 1981–82 recession as a "mini-cycle") and full-sample CPI turning points guarantees hindsight knowledge of whether a 1–2 month dip is noise or a cyclical peak/trough. Real-time OECD output gaps are famously subject to massive end-of-sample revisions (Orphanides &amp; van Norden 2002).
+2. <strong>Unverified Scorecard predictive power:</strong> The Growth and Inflation Scorecards (<code>Tables 12–13, p. 20</code>) are presented with only 6 months of 2004 snapshots and visual charts (<code>Charts 10–11</code>)—no out-of-sample return back-test, transition matrix, or turnover/whipsaw analysis is provided.
+3. <strong>Serial correlation &amp; overlapping monthly observations in ANOVA / $t$-tests:</strong> Treating 375 monthly returns as independent draws within ~19.5-month regimes ignores autocorrelation in inflation, bond yields, and persistent macro shocks, likely overstating $t$-statistics and ANOVA confidence levels.
+4. <strong>Post-2004 structural shifts:</strong> Since 2004, the zero-lower-bound / QE era (2009–2021), changes in GSCI roll-yield dynamics, and the shift in stock-bond return correlation from negative (2000–2021) back to positive (2022–2023) directly test whether Reflation/Stagflation bond-equity dynamics generalize out-of-sample.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Strictly causal, release-lagged indicators of the <strong>joint direction (or momentum) of real growth and inflation</strong> contain out-of-sample cross-asset allocation signal—specifically separating disinflationary growth (favoring equities/cyclicals) from inflationary slowdown/overheat (favoring commodities/cash/defensives and hurting equities/nominal bonds). A reduced-form test must preserve: (1) the two-dimensional (Growth momentum $\times$ Inflation momentum) four-quadrant state space, (2) strictly point-in-time / release-lagged observables (replacing ex-post OECD output gap turning points), and (3) a multi-asset investable rotation universe (Equities, Long Treasuries, Commodities, T-Bills). Detail discardable: ex-post mini-cycle smoothing, manual OECD output gap peak/trough dating, and Datastream 35-industry granularity.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<p><strong>Available data and instruments (<code>proposed_test</code>):</strong>
+* <strong>Data:</strong> Point-in-time / publication-lagged U.S. macro proxies from FRED/ALFRED: ISM Manufacturing PMI (or CFNAI / Industrial Production YoY), Headline CPI YoY (and/or 10Y breakeven / oil price), plus daily/monthly ETF total returns (<code>SPY</code>, <code>IEF</code>/<code>TLT</code>, <code>DBC</code> or <code>GSG</code> / Bloomberg Commodity Index TR prior to 2006, <code>BIL</code> / 3M T-Bill).
+* <strong>Signal timestamp and first eligible trade:</strong> Compute end-of-month macro regime probabilities/scores using only data released on or before month-end $t$ (applying realistic release lags: e.g., ISM on 1st business day of $t+1$, CPI mid-month $t+1$ for month $t$ -&gt; use month $t-1$ CPI at month $t$ close, or rebalance on the 15th/month-end after CPI release). Execute at next available close ($t+1$).
+* <strong>Positions, cash, costs, leverage, liquidity, other constraints:</strong> Long-only 100% allocated across the 4 ETFs (either top-1 winner-take-all or soft/tilted allocation over a 25/25/25/25 or 60/40 risk-parity base); zero leverage; transaction cost 5–10 bps one-way (higher for commodities ETF/roll).
+* <strong>Deviations from paper:</strong> Replaces ex-post OECD output gap + ISM turning-point hindsight with a <strong>strictly causal rule</strong> (e.g., 3M ISM vs. 50/55 or 3M vs. 12M MA for Growth direction, and CPI YoY vs. 12M MA or causal Scorecard diffusion index for Inflation direction), and evaluates <strong>2004–2026 strictly out-of-sample</strong> relative to the paper's publication date.</p>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<p><strong>Question and null (<code>proposed_test</code>):</strong>
+Does a <strong>strictly causal, release-lagged 4-quadrant Investment Clock tactical asset allocation rule</strong> (1973–2026 full period and <strong>2005–2026 pure post-publication OOS</strong>) outperform static Risk Parity (volatility-weighted Bonds/Stocks/Commodities/Cash) and 60/40 (<code>SPY</code>/<code>IEF</code>) in net Sharpe ratio and drawdown control?
+* <strong>Null ($H_0$):</strong> Causal Investment Clock quadrant tilts deliver $\le 0$ net risk-adjusted alpha (Sharpe / Sortino) over static equal-risk or 60/40 benchmarks, and post-2004 asset-class return rankings across quadrants fail a non-parametric/block-bootstrap ANOVA ($p &gt; 0.05$).
+* <strong>Market-data proxy and sample:</strong> Monthly U.S. asset total returns (1973-04–2026-11 using FRED/Shiller/GSCI/BCOM + ETFs post-2006), split into In-Sample Replication (<code>1973-04 – 2004-07</code>) and Pure Out-of-Sample (<code>2004-08 – 2026-11</code>).
+* <strong>Signal and parameter specification:</strong> Zero-tuning causal baseline:
+  - <em>Growth signal ($G_t$):</em> 3-month average of ISM Manufacturing PMI minus 12-month average (or CFNAI 3-month MA $&gt; 0$ vs. $&lt; 0$; robustness check with OECD CLI PIT / Jungle Rock Fuzzy Growth momentum $\Delta G_t$).
+  - <em>Inflation signal ($\Pi_t$):</em> Latest released headline CPI YoY minus its 12-month moving average (strictly lagged by 1 month to respect BLS publication date).
+  - <em>Hysteresis / anti-whipsaw control:</em> Require 2 consecutive months in a new quadrant (or continuous soft-tilted weights proportional to standardized $(G_t, \Pi_t)$ z-scores) vs. raw 1-month switching.
+* <strong>Benchmark and position rule:</strong>
+  - <em>Rule 1 (Pure Clock):</em> 100% into phase winner (<code>IEF</code>/<code>TLT</code> in Reflation, <code>SPY</code> in Recovery, <code>DBC</code>/<code>GSG</code> in Overheat, <code>BIL</code> in Stagflation).
+  - <em>Rule 2 (Clock Tilt over Risk Parity):</em> Baseline inverse-volatility weighted (Bonds, Stocks, Commodities) $\pm 20\%$ tactical tilt toward phase winner and away from Clock opposite.
+  - <em>Benchmarks:</em> Static 60/40 (<code>SPY</code>/<code>IEF</code>), Equal-Risk-Contribution (All Weather style) static portfolio, and 12-month cross-asset time-series momentum.
+* <strong>OOS / look-ahead controls / execution:</strong> Strict release-lagged macro timestamps (no revised OECD output gap); parameters fixed ex ante from Greetham &amp; Hartnett's paper logic (12m MA comparison); test 2004-08–2026-11 completely untouched.
+* <strong>Costs and primary metrics:</strong> 10 bps one-way transaction cost; Net Sharpe, Sortino, Max Drawdown, Calmar ratio, annualized turnover, and block-bootstrapped phase-return separation $p$-values.
+* <strong>Robustness and predeclared continuation/failure criteria:</strong>
+  - <strong>Pursue</strong> if post-2004 OOS Clock-Tilted Risk Parity beats static Risk Parity by $\ge +0.15$ net Sharpe or reduces max drawdown by $\ge 20\%$ with positive conditional spread in at least 3 of 4 phases.
+  - <strong>Revise/Stop</strong> if causal macro-lagged regime switches cause excessive whipsaw turnover (eroding net Sharpe below static Risk Parity), or if post-2004 OOS phase rankings collapse (e.g., due to QE bond/equity correlation shifts).</p>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued (<code>proposed_test</code>):</strong> Replicating the exact 1973–2004 ex-post tables (<code>Tables 4–10</code>) is not prioritized because OECD output gap vintages from 2004 are non-causal and Datastream historical indices are proprietary; instead, reproducing the quadrant conditional return table on FRED/ALFRED causal proxies (<code>1973–2004</code> vs. <code>2004–2026</code>) directly tests both the original intuition and its survival out-of-sample.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<p><strong>Related papers / projects (evidence versus proposal):</strong>
+* <strong>Macro-Regime Measurement &amp; Quadrants (<code>Jungle Rock 2026</code> — <em>Hierarchical Fuzzy Indicator of U.S. Growth Conditions</em> &amp; <em>Macro Regimes: The New Jungle Rock Quadrant</em>):</strong> Directly builds on the Merrill Lynch / Gavekal four-quadrant Growth $\times$ Inflation lineage. Jungle Rock (2026) solves Greetham &amp; Hartnett's exact missing link on the Growth leg (replacing ex-post OECD output gaps with a point-in-time ALFRED fuzzy growth indicator), creating an immediate <code>proposed_test</code> pairing Jungle Rock's continuous growth score + momentum with an inflation momentum leg.
+* <strong>Expectations, Carry &amp; Macro Regimes (<code>Ilmanen &amp; Maloney 2026</code>, <em>Understanding Return Expectations</em>):</strong> Contextualizes why macro-regime asset allocation must account for time-varying starting yields/valuations (e.g., 2004–2021 low-yield bonds vs. 1970s–1980s high-yield bonds) and why Inflation shocks flip the stock–bond correlation from negative (Reflation/Recovery) to positive (Overheat/Stagflation).
+* <strong>Regime-Switching &amp; Tail Risk (<code>Baele &amp; Bekaert 2026</code>; <code>Ilmanen et al. 2021</code>):</strong> Contrasts top-down macro-fundamental cycle dating (17–22 month average phases) with price-based equity cycle dating ($\tau=8$ months, 2–3 day directional sub-regimes). Combining slow macro-quadrant conditioning (e.g., Stagflation risk) with fast price/trend tail-hedging is a natural cross-paper synthesis.</p>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<p><strong>Source-backed claim (<code>author_reported</code>):</strong> Using ex-post OECD output gap and U.S. CPI turning points over April 1973–July 2004 (375 months), Merrill Lynch's four-phase Investment Clock separates U.S. real asset class returns at $&gt;99.9\%$ ANOVA confidence—Reflation favors Bonds (+9.8% p.a.), Recovery favors Stocks (+19.9% p.a.), Overheat favors Commodities (+19.7% p.a.), and Stagflation favors Cash (-0.3% vs. Stocks -11.7%) and oil-led Commodities (+28.6%)—alongside significant sector, yield curve, JPY/AUD, and equity country rotations.</p>
+<p><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Run the L5.C causal, release-lagged Investment Clock horse race (<code>1973–2004</code> vs. untouched <code>2004–2026</code> post-publication OOS) testing ISM/CFNAI + lagged CPI momentum tilts over Risk Parity (<code>SPY</code>/<code>IEF</code>/<code>DBC</code>/<code>BIL</code>), and compare discrete quadrant switching against continuous fuzzy/z-score tilts.</p>
+<p><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>Foundational macro-regime canon, non-causal as published.</strong> Essential conceptual backbone for tactical asset allocation and macro-quadrant research in the Vault, but requires causal point-in-time proxy implementation and post-2004 out-of-sample testing before any signal value can be credited.</p>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Frontmatter populated with authors, date (<code>2004-11-10</code>), primary/secondary topics, 5 method tags, role, horizon, and universe.</td>
+<td>Automated ingestion / 2026-12-16</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 capture the 4-phase Growth $\times$ Inflation theory, 1973–2004 dataset, Scorecards, Tables 1–24 findings, and ex-post look-ahead caveats.</td>
+<td>Automated ingestion / 2026-12-16</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>L5.A–C define release-lagged causal proxies (<code>ISM</code>/<code>CFNAI</code> + lagged <code>CPI</code>), liquid ETF implementation (<code>SPY</code>/<code>IEF</code>/<code>DBC</code>/<code>BIL</code>), 10 bps costs, pure post-2004 OOS split, and pursue/stop criteria.</td>
+<td>Automated ingestion / 2026-12-16</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>pass</td>
+<td>All figures, ANOVA $F$-stats, paired $t$-test confidence levels, and Scorecard rules trace directly to verified sections, Tables 1–24, Charts 1–12, and pages 1–28.</td>
+<td>Automated ingestion / 2026-12-16</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<p><strong>Source Drive ID / version:</strong> Local sync <code>00_Inbox/BofA Investment Clock.pdf</code> (28 pages; originally <em>Merrill Lynch Special Report #1: The Investment Clock — Making Money from Macro</em>, <code>RC#60431501</code>, dated 10 November 2004).
+<strong>Schema version:</strong> 0.1.1
+<strong>Changes / reviewer:</strong> Initial L0–L7 card drafted (2026-12-16); <code>review_status: pending_review</code>.</p>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-16 18:01 UTC+8</footer>
+</body>
+</html>
