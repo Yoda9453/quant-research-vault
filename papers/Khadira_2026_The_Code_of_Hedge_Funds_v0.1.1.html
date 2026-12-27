@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Code of Hedge Funds: How a Quantitative Fund Works: Models, Methods and Systems — Quant Research Vault</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-text: #1d4ed8;
+  --pass-bg: #dcfce7;
+  --pass-text: #166534;
+  --warn-bg: #fef9c3;
+  --warn-text: #854d0e;
+  --fail-bg: #fee2e2;
+  --fail-text: #991b1b;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --pass-bg: #14532d;
+    --pass-text: #bbf7d0;
+    --warn-bg: #713f12;
+    --warn-text: #fef08a;
+    --fail-bg: #7f1d1d;
+    --fail-text: #fecaca;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: #172554;
+  --accent-text: #93c5fd;
+  --pass-bg: #14532d;
+  --pass-text: #bbf7d0;
+  --warn-bg: #713f12;
+  --warn-text: #fef08a;
+  --fail-bg: #7f1d1d;
+  --fail-text: #fecaca;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand span.pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.theme-btn {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+.hero {
+  margin-bottom: 1.75rem;
+}
+.hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.stat-chip strong { color: var(--text); }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.select-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.topic-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.topic-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.section-title {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.35;
+}
+.card h3 a { color: var(--text); }
+.card h3 a:hover { color: var(--accent); text-decoration: none; }
+.card-authors {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+.card-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0.25rem;
+  flex: 1;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tag {
+  font-size: 0.72rem;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+.tag.topic {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+.badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+.badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Paper detail layout */
+.detail-layout {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; }
+}
+.sidebar {
+  position: sticky;
+  top: 4.5rem;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.83rem;
+}
+.sidebar h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.sidebar ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.sidebar ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+.sidebar li { margin-bottom: 0.35rem; }
+.sidebar a { color: var(--text-muted); }
+.sidebar a:hover { color: var(--accent); }
+.article-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .article-wrap { padding: 1.25rem; }
+}
+.meta-panel {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+  font-size: 0.84rem;
+}
+.meta-item strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.markdown-body h1 {
+  font-size: 1.7rem;
+  line-height: 1.3;
+  margin-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+.markdown-body h2 {
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.markdown-body h3 { font-size: 1.04rem; margin-top: 1.35rem; }
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+  font-size: 0.88rem;
+  display: block;
+  overflow-x: auto;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown-body th {
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.markdown-body code {
+  background: var(--surface-alt);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.markdown-body pre {
+  background: var(--surface-alt);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.markdown-body pre code { background: transparent; padding: 0; }
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  display: none;
+}
+footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+</style>
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+  
+<script>
+(function() {
+  const saved = localStorage.getItem('qrv-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('qrv-theme', next);
+}
+</script>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      &larr; Quant Research Vault
+      <span class="pill">Paper Wiki</span>
+    </a>
+    <button class="theme-btn" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+  <div class="detail-layout">
+    <aside class="sidebar">
+      <h4>Sections</h4>
+      <div class="toc">
+<ul>
+<li><a href="#l0-research-in-one-minute">L0 — Research in One Minute</a></li>
+<li><a href="#l1-economic-intuition">L1 — Economic Intuition</a></li>
+<li><a href="#l2-model-construction">L2 — Model Construction</a></li>
+<li><a href="#l3-empirical-findings">L3 — Empirical Findings</a></li>
+<li><a href="#l4-research-evaluation">L4 — Research Evaluation</a></li>
+<li><a href="#l5-practical-research-lab">L5 — Practical Research Lab</a><ul>
+<li><a href="#l5a-core-mechanism">L5.A — Core Mechanism</a></li>
+<li><a href="#l5b-practical-implementation">L5.B — Practical Implementation</a></li>
+<li><a href="#l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</a></li>
+<li><a href="#l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</a></li>
+</ul>
+</li>
+<li><a href="#l6-research-connections">L6 — Research Connections</a></li>
+<li><a href="#l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</a></li>
+<li><a href="#quality-gate-log">Quality Gate Log</a></li>
+<li><a href="#source-and-revision-log">Source and Revision Log</a></li>
+</ul>
+</div>
+
+    </aside>
+    <main class="article-wrap">
+      <div class="meta-panel"><div class="meta-item"><strong>Authors</strong>Mamoune Khadira</div><div class="meta-item"><strong>Date</strong>2026-04</div><div class="meta-item"><strong>Primary Topic</strong>Quantitative Research Methodology &amp; Portfolio Risk</div><div class="meta-item"><strong>Role</strong>foundational_quant_handbook_and_research_protocol</div><div class="meta-item"><strong>Horizon</strong>microseconds_to_multi_year</div><div class="meta-item"><strong>Universe</strong>Cross-Asset Institutional Quantitative Strategies (Equities, Futures, FX, Rates, Credit, Commodities, Options, Digital Assets)</div><div class="meta-item"><strong>Review Status</strong><span class="badge badge-warn">pending_review</span></div><div class="meta-item"><strong>Experiment</strong><span class="badge badge-warn">proposed</span></div><div class="meta-item"><strong>Quality Gates</strong><div class="tags"><span class="badge badge-pass" title="q1_searchability: pass">Q1: pass</span> <span class="badge badge-pass" title="q2_comprehension: pass">Q2: pass</span> <span class="badge badge-pass" title="q3_testability: pass">Q3: pass</span> <span class="badge badge-pass" title="q4_traceability: pass">Q4: pass</span></div></div><div class="meta-item" style="grid-column: 1 / -1;"><strong>Methods</strong><div class="tags"><span class="tag">Fundamental Law of Active Management</span><span class="tag">Square-Root Market Impact Law</span><span class="tag">Almgren-Chriss Optimal Execution</span><span class="tag">Deflated Sharpe Ratio &amp; PBO</span><span class="tag">Purged &amp; Embargoed Cross-Validation</span><span class="tag">Estimated-Edge Fractional Kelly</span><span class="tag">Brownian Drawdown Distribution</span><span class="tag">Hawkes &amp; Avellaneda-Stoikov Microstructure</span></div></div></div>
+      <article class="markdown-body">
+        <h1 id="the-code-of-hedge-funds-how-a-quantitative-fund-works-models-methods-and-systems">The Code of Hedge Funds: How a Quantitative Fund Works: Models, Methods and Systems</h1>
+<h2 id="l0-research-in-one-minute">L0 — Research in One Minute</h2>
+<p><strong>Question:</strong> What mathematical, statistical, execution, portfolio-construction, and operational rules govern an institutional quantitative fund—and specifically, how do estimation error, multiple-testing selection bias, concave market impact, and drawdown physics bound real-world strategy capacity, sizing, and survival? <em>(Preface, pp. vi–viii [PDF pp. 6–8]; Ch. 1, pp. 2–11 [PDF pp. 20–29])</em></p>
+<p><strong>Author-reported claim and findings (<code>author_reported</code>):</strong>
+1. <strong>A quantitative fund's four core tasks &amp; exclusions (<code>Ch. 1, pp. 2–11 [PDF pp. 20–29]</code>):</strong> A quant fund measures small statistical edges honestly ($\mathbb{E}[\pi_t] &gt; 0$ on $\mathcal{F}_{t-1}$-measurable positions net of costs $c_t$), combines independent signals ($\text{IR} \approx \text{IC}\sqrt{\text{BR}}$), executes below signal value, and survives estimation and funding errors. It explicitly excludes chart patterns, textbook retail oscillators/overlays, discretionary overrides, forecasts without error bars, stop-losses mistaken for alpha, martingale doubling-down, and zero-cost backtests (<code>Sec. 1.5, pp. 6–7 [PDF pp. 24–25]</code>).
+2. <strong>Sharp closed-form limits on estimation, fitting, and capacity (<code>Preface, p. vii [PDF p. 7]; Ch. 7, 14, 18, 19, 22, 23</code>):</strong>
+   - <em>Estimated-edge Kelly penalty (<code>Prop. 22.3, p. 169 [PDF p. 187]</code>):</em> Sizing at full estimated Kelly from a $T$-year track record costs $1/(2T)$ of annual log-growth regardless of $(\mu, \sigma)$, underperforms cash unless $t = \text{SR}\sqrt{T} &gt; 1$, and achieves maximum expected growth at optimal shrinkage fraction $c^* = \frac{t^2}{1+t^2}$ (e.g., half-Kelly $c^*=0.5$ at $t=1$).
+   - <em>Square-root impact capacity bound (<code>Prop. 14.2, p. 102 [PDF p. 120]</code>):</em> Under $\Pi(A) = \alpha A - kA^{3/2}$, profit-maximizing scale $\sqrt{A^*} = 2\alpha/(3k)$ surrenders exactly <strong>two-thirds</strong> of gross return to market impact (net $= \alpha/3$), and net return hits zero at $A_0 = \frac{9}{4}A^*$.
+   - <em>Backtest overfitting &amp; selection inflation (<code>Prop. 18.1, pp. 137–138 [PDF pp. 155–156]; Secs. 19.3–19.4, pp. 143–144 [PDF pp. 161–162]</code>):</em> Fitting $k$ uncorrelated weights over $T$ years inflates $\text{SR}_{\text{in}} \approx \sqrt{\text{SR}^2 + k/T}$ and degrades $\text{SR}_{\text{out}} \approx \text{SR}^2/\text{SR}_{\text{in}}$; selecting the best of $N=1{,}000$ worthless 5-year strategies produces expected $\text{SR}_0 = 1.45$ (simulated $1.48$), giving an observed $\widehat{\text{SR}}=1.5$ a Deflated Sharpe Ratio of only $0.54$.
+   - <em>Drawdown &amp; ordinary loss experience (<code>Prop. 23.4, Table 23.1, pp. 176–178 [PDF pp. 194–196]; Table 24.1, p. 183 [PDF p. 201]</code>):</em> Stationary Brownian drawdown is exponential with mean $\mathbb{E}[D] = \sigma/(2\,\text{SR})$; an $\text{SR}=1.0$ strategy at $\sigma=10\%$ expects a $17.9\%$ 10-year max drawdown (95th pct $28.5\%$) and loses on $47.5\%$ of days and $38.6\%$ of months.
+3. <strong>End-to-end operational &amp; crisis architecture (<code>Ch. 12–28 &amp; Appendices A–D, pp. 85–240 [PDF pp. 103–258]</code>):</strong> Synthesizes order-book microstructure (queue priority, Hawkes self-excitation, Glosten–Milgrom, Kyle, Avellaneda–Stoikov, markouts), strategy families (stat-arb, momentum/trend, carry, value, VRP/dispersion), ML pitfalls (cutoff look-ahead in LLMs, purged/embargoed CV), bitemporal data hygiene, and 12 market crises (1987–2025) into a 28-question investment committee checklist (<code>Appendix D, pp. 238–240 [PDF pp. 256–258]</code>).</p>
+<p><strong>Caveat (<code>analyst_inference</code>):</strong> Because the work is an educational monograph rather than an empirical research paper, it <strong>deliberately withholds all production code, parameter calibrations, and live strategy returns</strong> (<em>"close to three hundred listings of production code... None of that is printed here,"</em> <code>Preface, pp. vi–vii [PDF pp. 6–7]</code>), and several closed-form theorems (e.g., <code>Prop. 18.1</code>, <code>Prop. 22.3</code>, <code>Prop. 23.4</code>) assume i.i.d. Gaussian returns and known constant volatility $\sigma$—meaning real-world heavy tails, autocorrelation, and parameter non-stationarity worsen drawdowns and estimation penalties relative to the textbook formulas.</p>
+<h2 id="l1-economic-intuition">L1 — Economic Intuition</h2>
+<p><strong>Author's explanation (<code>author_reported</code>):</strong>
+1. <strong>Why financial risk is dominated by sampling error and endogenous liquidity:</strong> First moments cannot be estimated precisely inside a career—standard error of the annual mean is $\sigma/\sqrt{T}$ regardless of sampling frequency (<code>Prop. 3.2, p. 23 [PDF p. 41]</code>), whereas volatility converges as $\sigma/\sqrt{2n}$. Consequently, quantitative funds trust volatility and covariance estimates far more than drift forecasts, rely on breadth ($\text{IR} \approx \text{IC}\sqrt{\text{BR}}$) rather than high hit rates on a few bets, and treat leverage as an adversary (<code>Ch. 1, 3, 22</code>).
+2. <strong>Two distinct economic engines (<code>Sec. 1.8, pp. 9–10 [PDF pp. 27–28]; Appendix A, pp. 221–226 [PDF pp. 239–244]</code>):</strong> <em>Liquidity provision</em> earns the spread net of adverse selection ("winner's curse" on fills) and is volume-constrained, whereas <em>return forecasting</em> pays spread and market impact to capture risk premia, structural flows, or behavioural under-reaction and is capacity-constrained. In every non-zero-sum or zero-sum transfer, survival requires naming who is on the other side and why they accept the worse price (<code>Sec. 2.3, pp. 15–16 [PDF pp. 33–34]; Sec. 16.1, p. 117 [PDF p. 135]; App. A.5, pp. 224–225 [PDF pp. 242–243]</code>).
+3. <strong>Why crises break statistical models (<code>Ch. 28, pp. 210–219 [PDF pp. 228–237]</code>):</strong> Correlations are endogenous to shared leverage and forced deleveraging ("correlation appears only on the day"), liquidity is a state rather than a constant property, and mechanical rebalancing rules (portfolio insurance, vol-targeting, inverse-VIX ETPs, risk-limit stop-outs) create self-reinforcing feedback loops.</p>
+<p><strong>Analyst inference (<code>analyst_inference</code>):</strong>
+1. <strong>Unifying the Vault's research philosophy:</strong> Khadira's closed-form approximations bridge academic papers and production reality. For example, his $c^* = t^2/(1+t^2)$ rule (<code>Prop. 22.3</code>) turns vague advice ("use half-Kelly") into a quantitative shrinkage schedule tied directly to out-of-sample $t$-statistics, while <code>Prop. 18.1</code> ($\text{SR}_{\text{in}}^2 \approx \text{SR}^2 + k/T$) gives an exact parameter-budgeting rule that prevents multi-factor or ML overfitting during Vault signal evaluation.
+2. <strong>Complementarity vs. correlation ceiling (<code>Eq. 21.4</code>):</strong> His multi-strategy ceiling $\text{SR}_{\text{comb}} \to S/\sqrt{\rho}$ explains why adding a 15th equity factor with $\rho=0.3$ barely moves portfolio Sharpe (capped at $1.83 S$), motivating orthogonal macro, trend, and volatility sleeves—provided crisis correlation $\rho_{\text{stress}}$ does not collapse diversification when funding tightens.</p>
+<h2 id="l2-model-construction">L2 — Model Construction</h2>
+<p><strong>Original inputs, sample, equations, timing and methods (<code>author_reported</code>):</strong>
+* <strong>Scope &amp; Structure (<code>Contents, pp. ix–xvi [PDF pp. 9–16]</code>):</strong> 28 chapters across 8 parts: (I) Fund structure &amp; market ecology; (II) Return statistics, stochastic calculus, volatility (Parkinson/RV, EWMA, GARCH, Heston, SABR, Rough $H\approx 0.1$), HMM/Kalman filtering, Random Matrix Theory / Marchenko–Pastur ($q=N/T$) &amp; copulas, Monte Carlo variance reduction; (III) Derivatives &amp; vol surfaces (SVI, model-free variance swap); (IV) LOB microstructure (OFI, queue value, Hawkes), market making (Glosten–Milgrom, Kyle, Avellaneda–Stoikov, VPIN/markouts), square-root impact &amp; Almgren–Chriss; (V) Strategy families; (VI) Research hygiene, DSR/PBO, ML, signal combination &amp; decay; (VII) Portfolio construction, VaR/ES, Brownian drawdown, attribution; (VIII) Bitemporal data, low-latency, model/ops risk, 12 historical crises, plus Appendices A–D.
+* <strong>Key Closed-Form Equations &amp; Protocols (<code>Appendix C, pp. 233–237 [PDF pp. 251–255]</code>):</strong>
+  * <em>Strategy Profit &amp; Measurability (<code>Eq. 1.1, p. 2 [PDF p. 20]</code>):</em> $\pi_t = w_{t-1}^\top r_t - c_t(w_{t-1}, w_{t-2})$, $w_{t-1}$ $\mathcal{F}_{t-1}$-measurable.
+  * <em>Sample Covariance Volatility Inflation (<code>Prop. 7.3, p. 50 [PDF p. 68]</code>):</em> For $q = N/T &lt; 1$, minimum-variance optimizer predicts $\sqrt{1-q}\,\sigma_*$ while realizing $\sigma_*/\sqrt{1-q}$ (ratio $1/(1-q)$).
+  * <em>Market Impact &amp; Optimal Capacity (<code>Eqs. 14.1–14.3, Prop. 14.2, pp. 101–102 [PDF pp. 119–120]</code>):</em> Peak impact $I(Q) = Y\sigma_d\sqrt{Q/V}$, average execution cost $\frac{2}{3}I(Q)$, net profit $\Pi(A) = \alpha A - kA^{3/2}$, optimal capital $\sqrt{A^*} = 2\alpha/(3k)$ with net return $\alpha/3$.
+  * <em>Almgren–Chriss Liquidation Trajectory (<code>Eqs. 14.4–14.6, pp. 103–104 [PDF pp. 121–122]</code>):</em> $x_k = X\frac{\sinh(\kappa(T-t_k))}{\sinh(\kappa T)}$, $\kappa \approx \sqrt{\lambda\sigma^2/\eta}$.
+  * <em>Overfitting Budget &amp; Deflated Sharpe (<code>Eqs. 18.1, 19.4–19.6, 19.8, pp. 138, 143–146 [PDF pp. 156, 161–164]</code>):</em> $\text{SR}_{\text{in}} \approx \sqrt{\text{SR}^2 + k/T}$, $\text{SR}_{\text{out}} \approx \text{SR}^2/\text{SR}_{\text{in}}$; $\text{SR}_0 = m_N/\sqrt{T}$ where $m_N \approx (1-\gamma)\Phi^{-1}(1-1/N) + \gamma\Phi^{-1}(1-1/(Ne))$; $\text{DSR} = \Phi\left(\frac{\widehat{\text{SR}}-\text{SR}_0}{\text{se}(\widehat{\text{SR}})}\right)$; Bayesian posterior mean $\frac{\widehat{\text{SR}}/s^2 + m_0/\tau^2}{1/s^2 + 1/\tau^2}$.
+  * <em>Signal Combination, Turnover &amp; Strategy Limit (<code>Eqs. 21.1–21.4, pp. 156–161 [PDF pp. 174–179]</code>):</em> $\alpha_i = \text{IC}\cdot\sigma_i\cdot z_i$; $\text{IC}_{\text{comb}}^2 = \frac{a^2+b^2-2\rho ab}{1-\rho^2}$; AR(1) score turnover $= \sqrt{2(1-\phi)}\sqrt{2/\pi}$; equal-risk multi-strategy SR $= S\sqrt{\frac{N}{1+(N-1)\rho}} \to S/\sqrt{\rho}$.
+  * <em>Estimated-Edge Kelly &amp; Ruin/Drawdown (<code>Props. 22.3, 22.5, 23.4, pp. 169–170, 177 [PDF pp. 187–188, 195]</code>):</em> $\mathbb{E}[g]-r = c\,\text{SR}^2 - \frac{c^2}{2}(\text{SR}^2 + 1/T)$, optimal multiplier $c^* = \frac{t^2}{1+t^2}$; ruin/drawdown reach probability $P(\text{reach } d) = d^{2/c - 1}$; stationary drawdown $P(D &gt; x) = \exp(-2\,\text{SR}\,x/\sigma)$ with $\mathbb{E}[D] = \sigma/(2\,\text{SR})$ and recovery time $x/\mu$.
+* <strong>Verification Method (<code>Preface, p. vii [PDF p. 7]</code>):</strong> Independent numerical recomputation of all worked examples and Monte Carlo confirmation of closed-form formulas (e.g., 4M track records in Ex. 22.4, 200k–40k paths in Ch. 23, 200×1,000 noise sims in Ex. 19.3, 2M dice arrivals in Ex. A.1).</p>
+<h2 id="l3-empirical-findings">L3 — Empirical Findings</h2>
+<p><em>(Note: Because this is a theoretical/methodological monograph with simulation-verified calculations rather than a proprietary backtest, the table below records verified analytical &amp; Monte Carlo benchmarks reported by the author.)</em></p>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Reported value</th>
+<th>Sample / comparator</th>
+<th>Source locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heavy-tail crash frequency (Normal vs. Student-$t_4$)</td>
+<td>$P(r &lt; -5\sigma)$: <strong>$2.9\times 10^{-7}$</strong> (1 in 13,800 yrs) Normal vs. <strong>$1.06\times 10^{-3}$</strong> (1 in 3.8 yrs) Student-$t_4$ (~<strong>3,700×</strong> higher); DJIA Oct 19, 1987 ($-22.6\%$) $= 10^{-113}$ under Normal</td>
+<td>Unit-variance Student-$t_4$; empirical daily tail index $\alpha \in [3, 5]$</td>
+<td>Sec. 3.3, Ex. 3.1, pp. 22–23 [PDF pp. 40–41]</td>
+</tr>
+<tr>
+<td>Mean vs. volatility estimation horizon</td>
+<td>$\mu=6\%, \sigma=16\% \implies T=\mathbf{28\text{ yrs}}$ for $t=2$ ($\mathbf{256\text{ yrs}}$ if $\mu=2\%$); vol relative SE is <strong>15%</strong> in 1m ($n=21$) and <strong>4.5%</strong> in 1y ($n=252$)</td>
+<td>Independent returns; sampling frequency helps $\sigma$, not $\mu$</td>
+<td>Sec. 3.4, Prop. 3.2, Ex. 3.3, p. 23 [PDF p. 41]</td>
+</tr>
+<tr>
+<td>HMM regime detection speed (KL divergence)</td>
+<td>Calm ($0.6\%$/d) vs. Turbulent ($2.0\%$/d): <strong>$3.85$</strong> log-odds/day (<strong>1–2 days</strong> to detect; reverse $0.75$/d $\approx$ 1 wk). Equal-vol means differing by $25\%$/yr: <strong>$0.005$</strong> log-odds/day (<strong>~600 days</strong>)</td>
+<td>Gaussian 2-state HMM log-odds rate $D(b_j \| b_i)$</td>
+<td>Sec. 6.3, Eq. 6.2, Ex. 6.3, p. 44 [PDF p. 62]</td>
+</tr>
+<tr>
+<td>Sample covariance MVO volatility bias</td>
+<td>Predicted vol $\sqrt{1-q}\,\sigma_*$ vs. realized $\sigma_*/\sqrt{1-q}$ (ratio $1/(1-q)$); at $q=N/T=0.5$, realized vol is <strong>$2.00\times$</strong> predicted (sim $N=200, T=400$ gives $0.51$ &amp; $2.00$ variance factors)</td>
+<td>Gaussian returns, min-variance portfolio ($q=0.2 \implies +25\%$, $q=0.1 \implies +11\%$)</td>
+<td>Sec. 7.4, Prop. 7.3, Ex. 7.4, p. 50 [PDF p. 68]</td>
+</tr>
+<tr>
+<td>Student-$t$ copula tail dependence vs. Gaussian</td>
+<td>Gaussian $\lambda_L = \mathbf{0}$; Student-$t_4$ ($\rho=0.5$): $\lambda_L = \mathbf{0.25}$; Student-$t_4$ ($\rho=0$): $\lambda_L = \mathbf{0.08}$</td>
+<td>Lower tail limit $\lambda_L$</td>
+<td>Sec. 7.7, Eq. 7.6, Ex. 7.5, p. 53 [PDF p. 71]</td>
+</tr>
+<tr>
+<td>Queue position &amp; Hawkes endogenous flow</td>
+<td>Resting order EV $= \frac{3}{4}f - \frac{1}{4}$ ticks (<strong>profitable iff $f &gt; 1/3$</strong>); Hawkes $n=0.8 \implies \mathbf{80\%}$ endogenous (100k-event sim gives $5.1$/s vs. $5.0$ theoretical)</td>
+<td>1-tick spread book; exponential Hawkes ($\mu=1,\alpha=2,\beta=2.5$)</td>
+<td>Secs. 12.5–12.6, Prop. 12.2, Ex. 12.3, pp. 88–90 [PDF pp. 106–108]</td>
+</tr>
+<tr>
+<td>Strategy capacity under square-root impact</td>
+<td>Optimal $A^* = (2\alpha/(3k))^2$: impact consumes <strong>$\frac{2}{3}$ of gross $\alpha$</strong> (net $= \alpha/3$); zero net at $A_0 = \frac{9}{4}A^*$. Ex.: $\alpha=10\%, k=0.002 \implies A^*=\$1{,}111\text{M}$ ($3.3\%$ net), $A_0=\$2{,}500\text{M}$</td>
+<td>Profit function $\Pi(A) = \alpha A - kA^{3/2}$</td>
+<td>Sec. 14.3, Prop. 14.2, Ex. 14.3, p. 102 [PDF p. 120]</td>
+</tr>
+<tr>
+<td>Weight fitting inflation &amp; Deflated Sharpe</td>
+<td>$k=10, T=5$: noise gives $\text{SR}_{\text{in}}=\mathbf{1.41}$ (sim $1.40$); true $\text{SR}=1.0$ gives $\text{SR}_{\text{in}}=\mathbf{1.73}$ (sim $1.68$), $\text{SR}_{\text{out}}=\mathbf{0.58}$ (sim $0.56$). Best of $N=1{,}000$ noise runs over 5 yrs: $\text{SR}_0=\mathbf{1.45}$ (200-run sim $1.48$); observed $1.5 \implies \text{DSR}=\mathbf{0.54}$</td>
+<td>Uncorrelated streams; Bayesian prior $\mathcal{N}(0.3,0.5^2)$ shrinks 3-yr $\widehat{\text{SR}}=1.5 \to \mathbf{0.81}$</td>
+<td>Secs. 18.6 &amp; 19.3–19.7, Prop. 18.1, Exs. 18.2, 19.3–19.6, pp. 137–146 [PDF pp. 155–164]</td>
+</tr>
+<tr>
+<td>Estimated-edge Kelly growth &amp; drawdown</td>
+<td>Optimal multiplier $c^* = \frac{t^2}{1+t^2}$; for $\text{SR}=0.5$ over 10 yrs ($t=1.58$): full Kelly gives <strong>7.5%</strong> vs. $c^*=0.71$ giving <strong>8.9%</strong> (4M-path sim within $0.01\text{ pp}$); at 4 yrs ($t=1$), full Kelly $= \mathbf{0\%}$, half Kelly $= \mathbf{6.25\%}$. Drawdown $P(d=0.5)$: <strong>50%</strong> at $c=1$, <strong>12.5%</strong> at $c=0.5$, <strong>0.8%</strong> at $c=0.25$</td>
+<td>Known $\sigma$, estimated $\hat{\mu}$; Table 22.1 growth retained: $100\%/75\%/44\%$</td>
+<td>Secs. 22.6–22.7, Props. 22.3 &amp; 22.5, Ex. 22.4, Table 22.1, pp. 168–170 [PDF pp. 186–188]</td>
+</tr>
+<tr>
+<td>Stationary &amp; 10-year max drawdown norms</td>
+<td>$\sigma=10\%, \text{SR}=1.0$: $\mathbb{E}[D]=\mathbf{5\%}$, $P(D&gt;10\%)=\mathbf{13.5\%}$, 10-yr max DD mean <strong>17.9%</strong> (95th pct <strong>28.5%</strong>); $\text{SR}=0.5$: 10-yr mean <strong>24.4%</strong> (95th pct <strong>41.4%</strong>). Stopping $\text{SR}=1$ at $1.5\sigma$ kills <strong>$&gt;50\%$</strong> of valid strategies</td>
+<td>40,000 simulated Gaussian paths (Table 23.1); 200,000 paths (Ex. 23.5)</td>
+<td>Sec. 23.5, Prop. 23.4, Ex. 23.5, Table 23.1, pp. 176–178 [PDF pp. 194–196]</td>
+</tr>
+<tr>
+<td>Sharpe ratio implied loss frequency</td>
+<td>$\text{SR}=1.0$: <strong>47.5%</strong> losing days, <strong>38.6%</strong> losing months, <strong>15.9%</strong> losing years; $\text{SR}=2.0$: <strong>28.2%</strong> losing months ($P(\text{0 losing months in 5 yrs}) \approx 2\times 10^{-9}$)</td>
+<td>Normal independent returns, $\Phi(-\text{SR}\sqrt{h})$</td>
+<td>Sec. 24.3, Table 24.1, pp. 182–183 [PDF pp. 200–201]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="l4-research-evaluation">L4 — Research Evaluation</h2>
+<p><strong>Author's limitations (<code>author_reported</code>):</strong>
+* <strong>Withheld operational detail (<code>Preface, pp. vi–vii [PDF pp. 6–7]</code>):</strong> ~300 production code listings, specific parameter choices, data-cleaning rules, and proprietary trading strategies are deliberately omitted, leaving only models, orders of magnitude, failure modes, and audit criteria.
+* <strong>Gaussian / independence idealizations in closed-form results (<code>Secs. 19.1, 22.6–22.7, 23.5</code>):</strong> Closed-form drawdown tables (<code>Table 23.1</code>), Sharpe confidence intervals (<code>Eq. 19.1</code>), and Kelly shrinkage (<code>Prop. 22.3</code>) assume normal i.i.d. returns and known variance; negative skew, volatility clustering, and autocorrelation widen confidence intervals (<code>Eq. 19.2</code>), inflate naive annualized Sharpe (e.g., $+20\%$ at monthly $\rho_1 = 0.2$; <code>p. 142</code>), and deepen drawdowns (<code>p. 178</code>).
+* <strong>Unobserved crowding &amp; non-stationarity (<code>Secs. 3.5, 21.7, 28.13</code>):</strong> Risk models calibrated on calm histories miss endogenous crisis correlation, forced liquidations, and policy jumps (<code>Ch. 28</code>), and sequential monitoring of a dying weak signal ($\text{IC}=0.02, \text{SD}=0.10$) still takes ~100 trading days to cross $2\sigma$ (<code>Ex. 21.3, pp. 159–160 [PDF pp. 177–178]</code>).</p>
+<p><strong>Analyst concerns (<code>analyst_inference</code>):</strong>
+1. <strong>No empirical validation on live or historical asset panels:</strong> While all numerical examples are verified by Monte Carlo simulation, the book does not test whether its proposed remedies (e.g., <code>c* = t^2/(1+t^2)</code> Kelly shrinkage vs. fixed half-Kelly, or <code>Eq. 18.1</code> weight-shrinkage rules) improve realized out-of-sample growth on actual multi-asset or equity datasets featuring regime shifts, fat tails, and time-varying $\sigma$.
+2. <strong>Known-$\sigma$ assumption in Proposition 22.3:</strong> In <code>Prop. 22.3</code>, $\sigma$ is treated as known while $\mu$ is estimated. In real portfolios where $\Sigma$ is also estimated (<code>Prop. 7.3</code>), error in $\hat{\Sigma}^{-1}$ compounds estimation loss in $f^* = \hat{\Sigma}^{-1}\hat{\mu}$ beyond $1/(2T)$, requiring combined mean + covariance shrinkage (or factor/HRP constraints) rather than scalar $t^2/(1+t^2)$ alone.
+3. <strong>Calibration dependence of the square-root impact constant $Y$ and capacity $k$:</strong> <code>Prop. 14.2</code> treats turnover and $k$ as fixed multiples of AUM $A$. In practice, managers alter rebalancing bands and holding horizons as AUM grows (<code>Sec. 14.3</code> notes halving turnover quadruples $A^*$), making capacity a joint function of optimizer cost aversion $\kappa(w-w_0)$ (<code>Eq. 22.9</code>) and execution schedule.</p>
+<h2 id="l5-practical-research-lab">L5 — Practical Research Lab</h2>
+<h3 id="l5a-core-mechanism">L5.A — Core Mechanism</h3>
+<p><strong>Falsifiable relationship and what a proxy must preserve (<code>proposed_test</code>):</strong>
+Khadira's two sharpest quantitative risk-sizing predictions—(1) <strong>estimated-edge Kelly shrinkage</strong> ($c^* = \frac{t^2}{1+t^2}$, <code>Prop. 22.3</code>) outperforms both full estimated Kelly ($c=1$, which destroys growth when $t \le 1$) and arbitrary fixed scaling on out-of-sample geometric wealth growth when edges are noisy, and (2) <strong>equal/shrunk factor weighting + cost-penalized rebalancing</strong> avoids the $k/T$ overfitting drag (<code>Prop. 18.1</code>) and $1/(1-q)$ covariance volatility understatement (<code>Prop. 7.3</code>) of unconstrained MVO. A reduced-form test must preserve: (a) strictly causal rolling estimation of $(\hat{\mu}_t, \hat{\sigma}_t, \hat{\Sigma}_t)$ and $t_t = \widehat{\text{SR}}_t\sqrt{T_{\text{eff}}}$, (b) realized net geometric growth (compound return after realistic costs and financing), and (c) multi-year walk-forward evaluation across regimes including 2008, 2020, and 2022. Detail discardable: HFT order-book Hawkes/queue execution and options deep-hedging machinery.</p>
+<h3 id="l5b-practical-implementation">L5.B — Practical Implementation</h3>
+<p><strong>Available data and instruments (<code>proposed_test</code>):</strong>
+* <em>Data:</em> Daily total-return series for a liquid multi-asset futures/ETF universe (e.g., 10–15 liquid CME futures or ETFs: <code>SPY</code>, <code>QQQ</code>, <code>IWM</code>, <code>EFA</code>, <code>EEM</code>, <code>IEF</code>, <code>TLT</code>, <code>LQD</code>, <code>GLD</code>, <code>DBC</code>, <code>USO</code>, plus 3M T-bill <code>TB3MS</code> / <code>BIL</code> financing rate), 2000–2026 (or extended futures back to 1990).
+* <em>Signal timestamp and first eligible trade:</em> Compute causal rolling signal scores (e.g., 12M/3M time-series momentum + carry/trend blend as in <code>Ch. 16</code>) and rolling estimation $t$-statistics using close-of-day $t$ data; execute portfolio weights at $t+1$ close (enforcing <code>Def. 1.1</code> $\mathcal{F}_{t-1}$ measurability and the <code>Sec. 18.4</code> 1-day delay test).
+* <em>Positions, cash, costs, leverage, liquidity, other constraints:</em> Gross leverage capped at $2.0\times$ (or $3.0\times$ in sensitivity test); borrow/financing charged at <code>TB3MS</code> + 50 bps spread on leveraged notional; transaction cost modeled as linear spread (3 bps ETF / 1 bp futures) plus square-root impact proxy (<code>Eq. 14.1</code> scaled by ADV at test AUM tiers $\$10\text{M}$, $\$100\text{M}$, $\$1\text{B}$); no-trade buffer (<code>Eq. 22.9</code>) vs. unbuffered daily/monthly rebalance.
+* <em>Deviations from book:</em> Replaces unknown constant $\sigma$ in <code>Prop. 22.3</code> with causal rolling EWMA/HAR volatility (<code>Sec. 5.2–5.3</code>), and caps $c^*$ at a drawdown-aware floor/ceiling (comparing pure $c^*_t = t_t^2/(1+t_t^2)$ against $0.5\,c^*_t$ for survival per <code>Prop. 22.5</code>).</p>
+<h3 id="l5c-minimum-viable-experiment">L5.C — Minimum Viable Experiment</h3>
+<p><strong>Question and null (<code>proposed_test</code>):</strong>
+In a walk-forward multi-asset trend/carry portfolio with noisy estimated expected returns, does Khadira's <strong>estimation-adjusted Kelly rule</strong> ($f_t = c^*_t \hat{\mu}_t / \hat{\sigma}_t^2$ with $c^*_t = \frac{t_t^2}{1+t_t^2}$, or half of $c^*_t$, paired with shrunk covariance / risk-parity base weights) deliver higher out-of-sample geometric net growth rate, higher Calmar ratio, and lower probability of $&gt;25\%$ drawdown than (a) unshrunk full estimated Kelly ($c=1$), (b) static half-Kelly ($c=0.5$), and (c) unconstrained rolling Markowitz MVO (<code>Eq. 22.2</code>)?
+* <em>Null ($H_0$):</em> Out-of-sample net CAGR (geometric growth minus financing) and risk-adjusted Calmar/Sharpe of <code>c*</code>-shrunk sizing do not exceed static half-Kelly ($c=0.5$) or full estimated Kelly ($c=1$), and unconstrained MVO realizes volatility within $\pm 10\%$ of its in-sample predicted volatility (contradicting <code>Prop. 7.3</code>).
+* <em>Market-data proxy and sample:</em> Daily total returns on 12 liquid cross-asset ETFs/futures (2003–2026); burn-in estimation window $T = 3$ or $5$ years (rolling/expanding), pure walk-forward OOS evaluation 2008–2026 (including GFC, 2020 Dash-for-Cash, and 2022 inflation shock).
+* <em>Signal and parameter specification:</em> Standardized multi-horizon trend signal ($1\text{M}, 3\text{M}, 12\text{M}$ excess returns divided by 60-day EWMA vol $\lambda=0.94$) across assets, combined with equal weights (<code>Sec. 21.3</code>); portfolio-level expected Sharpe $\widehat{\text{SR}}_t$ and $t_t = \widehat{\text{SR}}_t\sqrt{T_{\text{roll}}}$ computed causally over trailing $T_{\text{roll}} \in \{3, 5\}$ years (or Bayesian shrunk posterior <code>Eq. 19.8</code> with prior $m_0=0.3, \tau=0.5$).
+* <em>Benchmark and position rule:</em> Compare 5 sizing/construction rules on the <em>identical</em> underlying signal:
+  1. Unconstrained rolling MVO (<code>Eq. 22.2</code>) using sample $\hat{\Sigma}_t$ ($q = N/T$).
+  2. Full estimated Kelly ($c=1.0$).
+  3. Static half-Kelly ($c=0.5$).
+  4. Khadira optimal estimation-adjusted Kelly ($c^*_t = t_t^2/(1+t_t^2)$) on Ledoit–Wolf shrunk $\hat{\Sigma}_t$.
+  5. Conservative half-$c^*_t$ ($0.5\,t_t^2/(1+t_t^2)$) + no-trade rebalance buffer.
+* <em>OOS / look-ahead controls / execution:</em> Strictly causal $\mathcal{F}_{t-1}$ signals (<code>Def. 1.1</code>); 1-day execution lag test (<code>Sec. 18.4</code>); block-bootstrap confidence intervals; zero hyperparameter tuning on OOS period.
+* <em>Costs and primary metrics:</em> 5 bps one-way baseline + 2× cost stress test (<code>Sec. 18.4</code>) + AUM capacity curve (<code>Eq. 14.3</code>); track OOS geometric CAGR, Net Sharpe, DSR (<code>Eq. 19.6</code>), Max Drawdown vs. <code>Table 23.1</code> theoretical prediction, realized/predicted volatility ratio (<code>Prop. 7.3</code>), and annual turnover.
+* <em>Robustness and predeclared continuation/failure criteria:</em> <strong>Pursue</strong> as the Vault's standard portfolio-sizing &amp; validation wrapper if <code>c*</code>-shrunk (or <code>0.5 c*</code>) beats full Kelly ($c=1$) by $\ge +150\text{ bps}$/yr net CAGR or reduces max drawdown by $\ge 25\%$ without losing $&gt;10\%$ growth vs. static half-Kelly, AND <code>Prop. 7.3</code> volatility understatement is empirically confirmed ($&gt;1.15\times$ for unconstrained MVO vs. $\approx 1.0\times$ shrunk). <strong>Revise/Stop</strong> if time-varying $t_t$ induces pro-cyclical leverage whipsaw (buying high after lucky windows and cutting after drawdowns) that underperforms static $c=0.5$ in net CAGR and Calmar.</p>
+<h3 id="l5d-academic-replication-optional">L5.D — Academic Replication (Optional)</h3>
+<p><strong>Not pursued (<code>proposed_test</code>):</strong> Individual closed-form theorems and worked examples are already simulation-verified in the text (<code>Preface, p. vii</code>); rather than re-running synthetic textbook simulations, applying Khadira's <strong>Appendix D 28-question checklist</strong>, <strong>DSR (<code>Eq. 19.6</code>)</strong>, <strong>Prop. 18.1 overfitting budget</strong>, and <strong>Prop. 22.3 Kelly shrinkage</strong> as a standardized Python evaluation harness for existing Vault strategies provides immediate empirical value.</p>
+<h2 id="l6-research-connections">L6 — Research Connections</h2>
+<p><strong>Related papers / projects (evidence versus proposal):</strong>
+* <strong>Portfolio Construction &amp; Trade Sizing (<code>Schmidt_2026_Advances_in_Portfolio_Construction_v0.1.1.md</code>, <code>Strub_Trade_Sizing_Tail_Risk_Control_v0.1.md</code>, <code>Halperin_2026_Three_Matrices_OMD_Portfolio_v0.1.1.md</code>):</strong> Khadira's <code>Ch. 22</code> provides the analytical benchmark (MVO error maximization <code>Prop. 7.3</code>, HRP, Risk Parity, and estimated-edge Kelly <code>Props. 22.3 &amp; 22.5</code>) against which advanced covariance/dynamic portfolio constructors and drawdown-control sizing rules in the Vault should be evaluated.
+* <strong>Statistical Significance, ML &amp; Overfitting (<code>Bai_Pukthuanthong_2026_ML_Classification_Loss_Function_v0.1.1.md</code>, <code>Hull_et_al_2024_Micro_Alphas_v0.1.1.md</code>):</strong> Directly reinforces <code>Ch. 18–20</code>'s warnings on purged/embargoed CV, custom loss functions aligned with net Sharpe/turnover (<code>Sec. 20.6</code>), weak cross-sectional $R^2$ (<code>Sec. 20.1</code>), and tracking trial counts $N$ for DSR (<code>Eq. 19.6</code>).
+* <strong>Tail Risk, Copulas &amp; Regime Filtering (<code>Das_Fasen-Hartmann_2023_Heavy_Tailed_Risks_Gaussian_Copula_v0.1.1.md</code>, <code>Baele_Bekaert_2026_Stock_Market_Cycles_v0.1.1.md</code>, <code>Ilmanen_Maloney_2026_Understanding_Return_Expectations_v0.1.1.md</code>):</strong> Khadira's <code>Sec. 7.7</code> (Gaussian vs. Student copula tail dependence), <code>Sec. 6.3</code> (KL speed limit on mean-regime detection vs. volatility regimes), and <code>Ch. 16–17</code> (carry/VRP negative skew vs. trend convexity; 2022 bond-equity correlation flip) connect directly to the Vault's tail-hedging and macro-regime papers (<code>proposed_test</code>: embed Khadira's <code>Appendix D</code> + <code>DSR</code> + <code>14.3</code> capacity curve as a unified backtest audit module across Vault experiments).</p>
+<h2 id="l7-claim-next-test-verdict">L7 — Claim / Next Test / Verdict</h2>
+<p><strong>Source-backed claim (<code>author_reported</code>):</strong> Across 28 chapters, Khadira formalizes the quantitative hedge fund pipeline—from $\mathcal{F}_{t-1}$-measurable strategy design, order-book microstructure, and square-root market-impact capacity ($\frac{2}{3}$ of gross return surrendered at profit-maximizing size $A^*$) to overfitting budgets ($\text{SR}_{\text{in}}^2 \approx \text{SR}^2 + k/T$), Deflated Sharpe testing, estimated-edge fractional Kelly sizing ($c^* = t^2/(1+t^2)$), Brownian drawdown expectations ($\mathbb{E}[D]=\sigma/(2\,\text{SR})$), and 12 historical crisis mechanisms—showing that edge estimation error, implementation cost, and funding/crowding risk dominate signal complexity.</p>
+<p><strong>Proposed falsifiable next test (<code>proposed_test</code>):</strong> Implement the L5.C walk-forward horse race on 12 liquid cross-asset ETFs/futures (2003–2026) comparing <code>c* = t^2/(1+t^2)</code> estimation-adjusted Kelly (and <code>0.5 c*</code> with turnover buffering) against full estimated Kelly, static half-Kelly, and unconstrained MVO, while simultaneously packaging <code>Prop. 18.1</code>, <code>Prop. 14.2</code>, <code>Prop. 22.3</code>, <code>Prop. 23.4</code>, and <code>DSR</code> into a reusable Vault strategy-audit script.</p>
+<p><strong>Verdict and decision owner:</strong> <strong>Pending review</strong> — <strong>Core Vault reference &amp; methodological standard.</strong> Does not supply proprietary alpha signals by design, but establishes the canonical mathematical benchmarks for sizing, capacity, backtest deflation, drawdown tolerance, and pre-capital due diligence (<code>Appendix D</code>) for all empirical strategies in the Vault.</p>
+<h2 id="quality-gate-log">Quality Gate Log</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Reviewer/date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 Searchability</td>
+<td>pass</td>
+<td>Frontmatter populated with author (<code>Mamoune Khadira</code>), date (<code>2026-04</code>), DOI/SSRN/ORCID, primary/secondary topics, 8 method tags, role, horizon, and universe.</td>
+<td>Automated ingestion / 2026-12-27</td>
+</tr>
+<tr>
+<td>Q2 Comprehension</td>
+<td>pass</td>
+<td>L0–L4 synthesize all 8 parts (Ch. 1–28) and Appendices A–D, highlighting the Preface's core results on capacity, overfitting, Kelly estimation error, drawdown physics, and historical crises.</td>
+<td>Automated ingestion / 2026-12-27</td>
+</tr>
+<tr>
+<td>Q3 Testability</td>
+<td>pass</td>
+<td>L5.A–C translate <code>Prop. 22.3</code>, <code>Prop. 7.3</code>, <code>Eq. 14.1</code>, and <code>Sec. 18.4</code> into a causal 12-asset walk-forward experiment (2003–2026) with explicit baselines, costs, and pursue/stop criteria.</td>
+<td>Automated ingestion / 2026-12-27</td>
+</tr>
+<tr>
+<td>Q4 Traceability</td>
+<td>pass</td>
+<td>Every closed-form equation, theorem, simulation check, and numerical example cites exact chapters, sections, propositions, tables, and book/PDF page numbers (<code>pp. 1–240</code> / <code>PDF pp. 1–258</code>).</td>
+<td>Automated ingestion / 2026-12-27</td>
+</tr>
+</tbody>
+</table>
+<h2 id="source-and-revision-log">Source and Revision Log</h2>
+<p><strong>Source Drive ID / version:</strong> Local sync <code>00_Inbox/7779101.pdf</code> -&gt; archived to <code>03_Raw/Khadira (2026) - The Code of Hedge Funds - How a Quantitative Fund Works - Models, Methods and Systems.pdf</code> (275 PDF pages; April 2026 edition; SSRN abstract 6635378; DOI <code>10.5281/zenodo.19732419</code>).
+<strong>Schema version:</strong> 0.1.1
+<strong>Changes / reviewer:</strong> Initial L0–L7 card drafted (2026-12-27); <code>review_status: pending_review</code>.</p>
+      </article>
+    </main>
+  </div>
+  <footer>Quant Research Vault · Auto-generated on 2026-12-27 18:02 UTC+8</footer>
+</body>
+</html>
